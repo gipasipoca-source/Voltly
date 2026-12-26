@@ -220,7 +220,7 @@ public class MainActivity extends Activity implements Runnable {
                 runOnUiThread(() -> web.loadUrl(page() + "#dettagli"));
             }
 
-            /** Tema scelto: "auto", "light", "dark", "amoled", "dynamic" o "newspaper" (Giornale). */
+            /** Tema scelto: "auto", "light", "dark", "amoled", "dynamic", "newspaper" (Giornale) o "dieselpunk". */
             @JavascriptInterface
             public String getTheme() {
                 return Theme.get(MainActivity.this);
@@ -572,6 +572,11 @@ public class MainActivity extends Activity implements Runnable {
         int bg = night ? Theme.BG_DARK : Theme.BG_LIGHT;
         // Giornale: carta avorio o carta nera, secondo il chiaro o scuro di Android.
         if (Theme.newspaper(this)) bg = night ? Theme.PAPER_DARK : Theme.PAPER_LIGHT;
+        // Dieselpunk: verde petrolio scuro, sempre, e icone chiare nelle barre di sistema (solo l'app: Theme.night() resta quello di Android per il widget).
+        if (Theme.dieselpunk(this)) {
+            night = true;
+            bg = Theme.DIESEL_BG;
+        }
         if (Theme.dynamic(this)) {
             // Dinamico: stesso sfondo della pagina; senza colori di sistema resta chiaro o scuro di Android (già impostato sopra).
             DynamicColors.Result r = dynamicColors();

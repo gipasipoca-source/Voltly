@@ -41,7 +41,7 @@
       delete root.dataset.theme;
       return;
     }
-    if (t === 'light' || t === 'dark' || t === 'amoled') root.dataset.theme = t;
+    if (t === 'light' || t === 'dark' || t === 'amoled' || t === 'dieselpunk') root.dataset.theme = t;
     else delete root.dataset.theme;
   };
   try { applyTheme(window.app && window.app.getTheme && window.app.getTheme()); } catch (e) {}
@@ -213,6 +213,40 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
 :root[data-theme=newspaper] .gl{stroke-dasharray:2 4;opacity:.7}
 :root[data-theme=newspaper] .cf0{fill:var(--cl1);fill-opacity:.07}
 :root[data-theme=newspaper] .cf1{fill:var(--cl2);fill-opacity:.16}
+
+/* Dieselpunk (solo nell'app): macchinari anni '30-'40 in stile art déco. Verde petrolio scuro, metallo scuro con bordo d'ottone, ottone, rame, verde acqua ossidato, testo crema.
+   Stesse variabili CSS degli altri temi; la scheda della batteria diventa un manometro disegnato con <canvas> (vedi lo script "Dieselpunk"). Il widget non cambia. */
+:root[data-theme=dieselpunk]{color-scheme:dark;--bg:#0e1a1a;--card:#182726;--text:#f2e8cc;--label:#e4d8b6;--muted:#b4ab90;--line:#43432a;--edge:rgba(201,162,39,.85);--glass:rgba(20,34,33,.95);--sel:rgba(201,162,39,.22);--track:#091313;--accent:#c9a227;--onacc:#0e1a1a;--thumb:#2d3d3a;--ok:#4fb8a3;--chg:#3fa391;--okSoft:rgba(79,184,163,.18);--low:#ec7f5f;--cl1:#c9a227;--cl2:#4fb8a3;--copper:#b87333;--brassHi:#e6cb73;--stripe:repeating-linear-gradient(90deg,rgba(201,162,39,.05) 0,rgba(201,162,39,.05) 1px,transparent 1px,transparent 22px);--serif:Georgia,'Noto Serif','Droid Serif','Times New Roman',serif}
+/* Fondo con righine d'ottone appena visibili: ferme dietro a tutto, con lo stesso punto di partenza anche sotto la testata */
+:root[data-theme=dieselpunk] body::before{content:'';position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;pointer-events:none;background-image:var(--stripe)}
+:root[data-theme=dieselpunk] #hdr{background-image:var(--stripe)}
+/* Schede: metallo scuro, bordo d'ottone con filetto di rame all'interno, quattro rivetti agli angoli */
+:root[data-theme=dieselpunk] .card,:root[data-theme=dieselpunk] .tile,:root[data-theme=dieselpunk] .rem,:root[data-theme=dieselpunk] .dlg{border-radius:10px;
+  background:radial-gradient(circle,#e3cb79 0 1.6px,#8a6a18 2.6px,transparent 3.4px) left 7px top 7px/8px 8px no-repeat,radial-gradient(circle,#e3cb79 0 1.6px,#8a6a18 2.6px,transparent 3.4px) right 7px top 7px/8px 8px no-repeat,radial-gradient(circle,#e3cb79 0 1.6px,#8a6a18 2.6px,transparent 3.4px) left 7px bottom 7px/8px 8px no-repeat,radial-gradient(circle,#e3cb79 0 1.6px,#8a6a18 2.6px,transparent 3.4px) right 7px bottom 7px/8px 8px no-repeat,linear-gradient(165deg,#243736,#182726 46%,#122020);
+  box-shadow:inset 0 0 0 1px var(--edge),inset 0 0 0 4px #122020,inset 0 0 0 5px rgba(184,115,51,.6),0 3px 12px rgba(0,0,0,.55)}
+:root[data-theme=dieselpunk] nav{border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.6),inset 0 0 0 1px var(--edge),inset 0 0 0 3px #122020,inset 0 0 0 4px rgba(184,115,51,.6)}
+:root[data-theme=dieselpunk] nav button{border-radius:11px}
+:root[data-theme=dieselpunk] nav button.on{box-shadow:inset 0 0 0 1px rgba(201,162,39,.7)}
+/* Titoli in serif di sistema (nessun file font), ottone chiaro; sotto il titolo grande una doppia riga ottone e rame */
+:root[data-theme=dieselpunk] #title,:root[data-theme=dieselpunk] #bar{font-family:var(--serif);color:var(--brassHi)}
+:root[data-theme=dieselpunk] h2{font-family:var(--serif);color:var(--accent);letter-spacing:.05em;text-transform:uppercase}
+:root[data-theme=dieselpunk] .don h3,:root[data-theme=dieselpunk] .dlg h3,:root[data-theme=dieselpunk] .dbody h4,:root[data-theme=dieselpunk] #limVal{font-family:var(--serif)}
+:root[data-theme=dieselpunk] #title::after{content:'';box-sizing:border-box;position:absolute;left:24px;right:24px;top:100%;margin-top:8px;height:5px;border-top:1px solid var(--accent);border-bottom:1px solid var(--copper)}
+:root[data-theme=dieselpunk] #apply{border-radius:12px;background:linear-gradient(180deg,#e3c95e,#c9a227 55%,#a2831c);box-shadow:inset 0 0 0 1px #f0dd90,0 2px 6px rgba(0,0,0,.5)}
+:root[data-theme=dieselpunk] #apply.done{background:var(--okSoft);box-shadow:inset 0 0 0 1px var(--ok)}
+:root[data-theme=dieselpunk] .don .dbtn{border-radius:12px}
+:root[data-theme=dieselpunk] .seg{border-radius:14px}
+:root[data-theme=dieselpunk] .seg button{border-radius:11px}
+/* Grafico: griglia tratteggiata leggera e riempimento leggero sotto le linee */
+:root[data-theme=dieselpunk] .gl{stroke-dasharray:2 4;opacity:.7}
+:root[data-theme=dieselpunk] .cf0{fill:var(--cl1);fill-opacity:.09}
+:root[data-theme=dieselpunk] .cf1{fill:var(--cl2);fill-opacity:.16}
+/* Scheda della batteria: con gli altri temi il canvas non c'è; con Dieselpunk il manometro prende il posto di percentuale, stato e barra.
+   Gli elementi veri restano nella pagina (la pagina li aggiorna come sempre) ma fuori vista, così li legge anche TalkBack. */
+#gauge{display:none}
+:root[data-theme=dieselpunk] #hero{position:relative;padding:16px 12px}
+:root[data-theme=dieselpunk] #gauge{display:block;width:100%;max-width:340px;aspect-ratio:1/1;margin:0 auto}
+:root[data-theme=dieselpunk] #hero #pct,:root[data-theme=dieselpunk] #hero #state,:root[data-theme=dieselpunk] #hero .track{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -220,7 +254,8 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
 <div id="remind"></div>
 
 <section class="on" id="t-stato">
-  <div class="card pad">
+  <div class="card pad" id="hero">
+    <canvas id="gauge" aria-hidden="true"></canvas>
     <div id="pct">--</div>
     <div id="state" data-i18n="reading">Lettura in corso…</div>
     <div class="track"><div id="fill"></div></div>
@@ -285,7 +320,7 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
   <h2 data-i18n="appearance">Aspetto</h2>
   <div class="card pad">
     <div class="seg full" id="themeSeg" style="margin-bottom:12px">
-      <button data-t="auto" data-i18n="auto">Automatico</button><button data-t="light" data-i18n="theme_light">Chiaro</button><button data-t="dark" data-i18n="dark">Scuro</button><button data-t="amoled" data-i18n="amoled">Amoled</button><button data-t="dynamic" data-i18n="dynamic">Dinamico</button><button data-t="newspaper" data-i18n="theme_newspaper">Giornale (segue il dispositivo)</button>
+      <button data-t="auto" data-i18n="auto">Automatico</button><button data-t="light" data-i18n="theme_light">Chiaro</button><button data-t="dark" data-i18n="dark">Scuro</button><button data-t="amoled" data-i18n="amoled">Amoled</button><button data-t="dynamic" data-i18n="dynamic">Dinamico</button><button data-t="dieselpunk" data-i18n="theme_dieselpunk">Dieselpunk</button><button data-t="newspaper" data-i18n="theme_newspaper">Giornale (segue il dispositivo)</button>
     </div>
     <p id="dynNote" hidden data-i18n="requires_android_12_or_higher">Richiede Android 12 o superiore</p>
     <p data-i18n="auto_follows_the_android_theme_amoled">Automatico segue il tema di Android. Amoled usa il nero puro, che sugli schermi OLED spegne i pixel e risparmia batteria. La scelta vale anche per il widget.</p>
@@ -639,6 +674,9 @@ function update(d){
   var fill = document.getElementById('fill');
   fill.style.width = (level || 0) + '%';
   fill.style.background = level !== null && level <= 20 ? 'var(--low)' : 'var(--ok)';
+  // Dieselpunk: il manometro prende gli stessi valori (con gli altri temi non c'è e questa riga non fa nulla)
+  window.gaugeData = {level: level, text: el('state').textContent, plugged: d.plugged > 0, nd: ND};
+  if (window.gauge) window.gauge.set(level, window.gaugeData.text, window.gaugeData.plugged, ND);
 
   document.getElementById('tiles').innerHTML = [
     ['temperature', unit(temp,1,'°C')],
@@ -1060,7 +1098,184 @@ window.showDevice = function(o){
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) refresh(); });
 })();
 
-// ---- Tema: automatico (segue Android), chiaro, scuro, amoled o dinamico (Android 12+)
+// ---- Dieselpunk: manometro analogico al posto della scheda della batteria (solo con data-theme=dieselpunk; con gli altri temi il canvas non c'è e non si disegna nulla).
+// Tutto disegnato con <canvas>, nessuna immagine: ottone, rivetti, scala 0-100, lancetta che ruota sul livello vero e si muove in modo fluido quando cambia.
+(function(){
+  var cv = document.getElementById('gauge');
+  if (!cv || !cv.getContext) return;
+  var ctx = cv.getContext('2d');
+  var SERIF = "Georgia,'Noto Serif','Droid Serif','Times New Roman',serif";
+  var A0 = 0.75 * Math.PI, SWEEP = 1.5 * Math.PI;      // 0% in basso a sinistra, 100% in basso a destra: 270 gradi
+  var data = {level: null, text: '', plugged: false, nd: '--'};  // ultimo valore dato dalla pagina
+  var S = 0, base = null, hub = null, cur = 0, target = 0, raf = 0, prev = 0;
+  var reduce = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : {matches: false};
+
+  function on(){ return document.documentElement.dataset.theme === 'dieselpunk'; }
+  function css(n, d){ var v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v || d; }
+  function layer(size){ var c = document.createElement('canvas'); c.width = c.height = size; return c; }
+  function ang(v){ return A0 + SWEEP * Math.max(0, Math.min(100, v)) / 100; }
+  function annulus(g, m, r1, r2, fill){ g.beginPath(); g.arc(m, m, r1, 0, 2 * Math.PI); g.arc(m, m, r2, 0, 2 * Math.PI, true); g.fillStyle = fill; g.fill(); }
+  function metal(g, size, light, mid, dark){          // sfumatura diagonale: chiaro, medio, scuro, medio, chiaro
+    var gr = g.createLinearGradient(0, 0, size, size);
+    gr.addColorStop(0, light); gr.addColorStop(.28, mid); gr.addColorStop(.55, dark); gr.addColorStop(.78, mid); gr.addColorStop(1, light);
+    return gr;
+  }
+  function rivet(g, x, y, r){
+    var gr = g.createRadialGradient(x - r * .35, y - r * .35, r * .1, x, y, r);
+    gr.addColorStop(0, '#f3e3a0'); gr.addColorStop(.55, '#b8921f'); gr.addColorStop(1, '#5e4710');
+    g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI); g.fillStyle = gr; g.fill();
+    g.lineWidth = Math.max(.5, r * .18); g.strokeStyle = 'rgba(0,0,0,.45)'; g.stroke();
+  }
+  function diamond(g, x, y, r, fill){
+    g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r * .75, y); g.lineTo(x, y + r); g.lineTo(x - r * .75, y); g.closePath();
+    g.fillStyle = fill; g.fill(); g.lineWidth = Math.max(.6, r * .12); g.strokeStyle = 'rgba(0,0,0,.55)'; g.stroke();
+  }
+
+  // Parte che non si muove: cornice, scala, numeri. Si rifà solo se cambia la misura o il tema.
+  function buildBase(){
+    var c = layer(S), g = c.getContext('2d'), m = S / 2, i, a, r;
+    var text = css('--text', '#f2e8cc'), accent = css('--accent', '#c9a227'), low = css('--low', '#ec7f5f'), ok = css('--ok', '#4fb8a3');
+    // cornice: ottone largo, filetto scuro, filetto di rame (doppio bordo art déco)
+    annulus(g, m, .495 * S, .448 * S, metal(g, S, '#f0dc8e', '#c9a227', '#6f540f'));
+    annulus(g, m, .448 * S, .441 * S, '#091212');
+    annulus(g, m, .441 * S, .424 * S, metal(g, S, '#dba26a', '#b87333', '#6a3f17'));
+    // rivetti sulla cornice (non sopra i rombi in alto e in basso) e rombi verde acqua
+    for (i = 0; i < 12; i++){ a = (15 + 30 * i) * Math.PI / 180; rivet(g, m + Math.cos(a) * .4715 * S, m + Math.sin(a) * .4715 * S, .0105 * S); }
+    diamond(g, m, m - .4715 * S, .027 * S, ok); diamond(g, m, m + .4715 * S, .027 * S, ok);
+    // fondo del quadrante: verde petrolio scuro con un po' di luce al centro e raggi sottilissimi
+    var fg = g.createRadialGradient(m, m * .88, S * .02, m, m, .424 * S);
+    fg.addColorStop(0, '#19312f'); fg.addColorStop(.7, '#0f1f1f'); fg.addColorStop(1, '#091414');
+    g.beginPath(); g.arc(m, m, .424 * S, 0, 2 * Math.PI); g.fillStyle = fg; g.fill();
+    g.save(); g.beginPath(); g.arc(m, m, .424 * S, 0, 2 * Math.PI); g.clip();
+    g.strokeStyle = 'rgba(201,162,39,.06)'; g.lineWidth = Math.max(.6, S * .0025);
+    for (i = 0; i < 48; i++){ a = i * Math.PI / 24; g.beginPath(); g.moveTo(m + Math.cos(a) * .23 * S, m + Math.sin(a) * .23 * S); g.lineTo(m + Math.cos(a) * .36 * S, m + Math.sin(a) * .36 * S); g.stroke(); }
+    g.restore();
+    // fascia sul bordo della scala: rossa fino al 20%, ottone dopo
+    g.lineWidth = .008 * S; g.lineCap = 'butt';
+    g.strokeStyle = low; g.beginPath(); g.arc(m, m, .417 * S, ang(0), ang(20)); g.stroke();
+    g.strokeStyle = 'rgba(201,162,39,.55)'; g.beginPath(); g.arc(m, m, .417 * S, ang(20), ang(100)); g.stroke();
+    // tacche: ogni 2 (piccole), ogni 10 (medie), ogni 20 (grandi)
+    g.lineCap = 'round';
+    for (i = 0; i <= 50; i++){
+      var big = i % 10 === 0, mid = i % 5 === 0;
+      var len = big ? .06 : mid ? .04 : .022;
+      g.lineWidth = (big ? .0085 : mid ? .0055 : .0032) * S;
+      g.strokeStyle = big ? '#ecd37f' : mid ? accent : 'rgba(242,232,204,.55)';
+      a = A0 + SWEEP * i / 50;
+      g.beginPath(); g.moveTo(m + Math.cos(a) * .408 * S, m + Math.sin(a) * .408 * S); g.lineTo(m + Math.cos(a) * (.408 - len) * S, m + Math.sin(a) * (.408 - len) * S); g.stroke();
+    }
+    // numeri 0, 20, 40, 60, 80, 100 e il segno %
+    g.fillStyle = text; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 ' + (.062 * S) + 'px ' + SERIF;
+    for (i = 0; i <= 5; i++){ a = ang(i * 20); g.fillText(String(i * 20), m + Math.cos(a) * .295 * S, m + Math.sin(a) * .295 * S); }
+    g.fillStyle = 'rgba(242,232,204,.7)'; g.font = '600 ' + (.05 * S) + 'px ' + SERIF; g.fillText('%', m, m - .295 * S);
+    // riflesso del vetro, appena accennato
+    g.save(); g.beginPath(); g.arc(m, m, .424 * S, 0, 2 * Math.PI); g.clip();
+    var rg = g.createLinearGradient(0, m - .42 * S, 0, m);
+    rg.addColorStop(0, 'rgba(255,255,255,.08)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.beginPath(); g.ellipse(m, m - .2 * S, .38 * S, .21 * S, 0, 0, 2 * Math.PI); g.fillStyle = rg; g.fill();
+    g.restore();
+    return c;
+  }
+  // Medaglione al centro: copre il perno della lancetta e regge la percentuale
+  function buildHub(){
+    var c = layer(S), g = c.getContext('2d'), m = S / 2;
+    g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = .02 * S; g.shadowOffsetY = .006 * S;
+    g.beginPath(); g.arc(m, m, .215 * S, 0, 2 * Math.PI); g.fillStyle = '#0c1818'; g.fill(); g.restore();
+    var hg = g.createRadialGradient(m, m * .9, S * .01, m, m, .2 * S);
+    hg.addColorStop(0, '#1c3735'); hg.addColorStop(1, '#0b1616');
+    g.beginPath(); g.arc(m, m, .2 * S, 0, 2 * Math.PI); g.fillStyle = hg; g.fill();
+    annulus(g, m, .215 * S, .199 * S, metal(g, S, '#f0dc8e', '#c9a227', '#6f540f'));
+    annulus(g, m, .192 * S, .186 * S, metal(g, S, '#dba26a', '#b87333', '#6a3f17'));
+    return c;
+  }
+  function size(){
+    var w = Math.round(cv.clientWidth * Math.min(window.devicePixelRatio || 1, 3));
+    if (!w) return false;
+    if (w !== S || !base){ S = w; cv.width = cv.height = S; base = buildBase(); hub = buildHub(); }
+    return true;
+  }
+  function draw(){
+    if (!on() || !size()) return;
+    var m = S / 2, i;
+    var text = css('--text', '#f2e8cc'), label = css('--label', '#e4d8b6'), ok = css('--ok', '#4fb8a3'), low = css('--low', '#ec7f5f'), copper = css('--copper', '#b87333');
+    var isLow = data.level !== null && data.level <= 20, tone = isLow ? low : ok;
+    ctx.clearRect(0, 0, S, S);
+    ctx.drawImage(base, 0, 0);
+    // anello di avanzamento attorno al medaglione: segue la lancetta
+    ctx.lineCap = 'round'; ctx.lineWidth = .014 * S;
+    ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); ctx.arc(m, m, .245 * S, A0, A0 + SWEEP); ctx.stroke();
+    if (cur > .3){ ctx.strokeStyle = tone; ctx.beginPath(); ctx.arc(m, m, .245 * S, A0, ang(cur)); ctx.stroke(); }
+    // lancetta: ottone e ambra, con ombra; il perno sta sotto il medaglione
+    ctx.save(); ctx.translate(m, m); ctx.rotate(ang(cur));
+    ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = .014 * S; ctx.shadowOffsetX = .005 * S; ctx.shadowOffsetY = .008 * S;
+    var ng = ctx.createLinearGradient(0, -.024 * S, 0, .024 * S);
+    ng.addColorStop(0, '#ffd978'); ng.addColorStop(.5, '#f0a62a'); ng.addColorStop(1, '#a86a12');
+    ctx.beginPath(); ctx.moveTo(-.06 * S, 0); ctx.lineTo(0, -.022 * S); ctx.lineTo(.405 * S, 0); ctx.lineTo(0, .022 * S); ctx.closePath();
+    ctx.fillStyle = ng; ctx.fill(); ctx.shadowColor = 'transparent'; ctx.lineWidth = .003 * S; ctx.strokeStyle = 'rgba(40,24,4,.7)'; ctx.stroke();
+    ctx.restore();
+    ctx.drawImage(hub, 0, 0);
+    // percentuale al centro (crema) e fulmine se è collegato un caricatore
+    var num = data.level === null ? data.nd : String(Math.round(data.level));
+    var big = .16 * S, small = .085 * S, gap = .01 * S, w;
+    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillStyle = text;
+    for (;;){
+      ctx.font = '700 ' + big + 'px ' + SERIF; var w1 = ctx.measureText(num).width;
+      ctx.font = '600 ' + small + 'px ' + SERIF; var w2 = data.level === null ? 0 : ctx.measureText('%').width;
+      w = w1 + (w2 ? gap + w2 : 0);
+      if (w <= .33 * S || big < .08 * S) break;
+      big *= .93; small *= .93;
+    }
+    var x0 = m - w / 2, yb = m + .06 * S;
+    ctx.font = '700 ' + big + 'px ' + SERIF; ctx.fillText(num, x0, yb);
+    if (w2){ ctx.font = '600 ' + small + 'px ' + SERIF; ctx.fillText('%', x0 + w1 + gap, yb); }
+    if (data.plugged){
+      var bx = m, by = m - .105 * S, bs = .05 * S;
+      ctx.beginPath(); ctx.moveTo(bx + .2 * bs, by - bs); ctx.lineTo(bx - .6 * bs, by + .15 * bs); ctx.lineTo(bx - .05 * bs, by + .15 * bs);
+      ctx.lineTo(bx - .25 * bs, by + bs); ctx.lineTo(bx + .6 * bs, by - .2 * bs); ctx.lineTo(bx + .05 * bs, by - .2 * bs); ctx.closePath();
+      ctx.fillStyle = '#f0a62a'; ctx.fill();
+    }
+    // stato sotto il medaglione, nello spazio libero in basso, con la spia (verde acqua, rossa se scarica)
+    var st = data.text || '', sf = .058 * S, ty = m + .345 * S;
+    ctx.font = '500 ' + sf + 'px ' + SERIF;
+    var sw = ctx.measureText(st).width, maxw = .4 * S;
+    if (sw > maxw){ sf *= maxw / sw; ctx.font = '500 ' + sf + 'px ' + SERIF; sw = ctx.measureText(st).width; }
+    var lx = m - (sw + .04 * S) / 2;
+    ctx.beginPath(); ctx.arc(lx + .012 * S, ty, .011 * S, 0, 2 * Math.PI); ctx.fillStyle = tone; ctx.fill();
+    ctx.lineWidth = Math.max(.6, .002 * S); ctx.strokeStyle = copper; ctx.stroke();
+    ctx.textBaseline = 'middle'; ctx.fillStyle = label; ctx.fillText(st, lx + .04 * S, ty + .002 * S);
+  }
+  // Lancetta: si avvicina al livello con un'uscita dolce (circa mezzo secondo) e si ferma; fuori dal tema, o a pagina nascosta, non gira nulla.
+  function frame(ts){
+    raf = 0;
+    if (!on()) return;
+    var dt = prev ? Math.min(ts - prev, 250) : 16; prev = ts;
+    cur += (target - cur) * (1 - Math.exp(-dt / 130));
+    if (Math.abs(target - cur) < .04){ cur = target; prev = 0; draw(); return; }
+    draw();
+    raf = requestAnimationFrame(frame);
+  }
+  function go(){
+    if (!on()) return;
+    if (reduce.matches || document.hidden){ cur = target; draw(); return; }
+    if (!raf){ prev = 0; raf = requestAnimationFrame(frame); }
+  }
+  window.gauge = {
+    // La pagina dà livello (0-100 o null), testo dello stato e se c'è un caricatore collegato.
+    set: function(level, text, plugged, nd){
+      data = {level: level === null || level === undefined ? null : Math.max(0, Math.min(100, +level)), text: text || '', plugged: !!plugged, nd: nd || '--'};
+      target = data.level === null ? 0 : data.level;
+      go();
+    },
+    theme: function(){ base = null; if (on()) { draw(); go(); } },
+    state: function(){ return {cur: cur, target: target, size: S, animating: !!raf}; }
+  };
+  window.addEventListener('resize', function(){ if (on()) draw(); });
+  if (window.ResizeObserver) new ResizeObserver(function(){ if (on()) draw(); }).observe(cv);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden && on()){ if (raf) { cancelAnimationFrame(raf); raf = 0; } go(); } });
+  if (window.gaugeData) window.gauge.set(window.gaugeData.level, window.gaugeData.text, window.gaugeData.plugged, window.gaugeData.nd);
+})();
+
+// ---- Tema: automatico (segue Android), chiaro, scuro, amoled, dinamico, Dieselpunk o Giornale (Android 12+)
 (function(){
   var seg = el('themeSeg'), cur = 'auto';
   try { cur = (window.app && window.app.getTheme && window.app.getTheme()) || 'auto'; } catch (x) {}
@@ -1072,6 +1287,7 @@ window.showDevice = function(o){
     cur = t;
     applyTheme(t);
     if (window.fitDonate) fitDonate();
+    if (window.gauge) window.gauge.theme();
     [].forEach.call(seg.querySelectorAll('button'), function(b){ b.classList.toggle('on', b.dataset.t === t); });
   }
   [].forEach.call(seg.querySelectorAll('button'), function(b){

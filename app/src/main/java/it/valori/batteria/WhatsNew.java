@@ -32,6 +32,11 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(34, "2.8.11",
+                    new String[]{
+                            "Nuovo tema Dieselpunk (Dettagli → Aspetto): ottone, rame e verde petrolio in stile art déco anni '30, con la batteria su un manometro analogico dalla lancetta animata. Solo nell'app: il widget non cambia."},
+                    new String[]{
+                            "New Dieselpunk theme (Details → Appearance): 1930s Art Deco brass, copper and deep teal, with the battery on an analog gauge with an animated needle. App only: the widget is unchanged."}),
             new Entry(33, "2.8.10",
                     new String[]{
                             "Corretto il download degli aggiornamenti dall'app dopo il cambio di nome del repository su GitHub (Voltly)."},

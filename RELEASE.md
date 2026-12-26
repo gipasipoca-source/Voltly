@@ -1,6 +1,9 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 2.8.10 (versionCode 33). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 2.8.11 (versionCode 34). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 2.8.11
+- Nuovo tema Dieselpunk (verde petrolio #0E1A1A, ottone #C9A227, rame #B87333, verde acqua ossidato, testo crema; scheda in metallo scuro con bordo d'ottone e rivetti). Con questo tema la scheda grande della batteria diventa un manometro analogico disegnato con `<canvas>` (nessuna immagine): cornice d'ottone a doppio bordo con rivetti, scala 0-100 con tacche e numeri ogni 20, lancetta ottone/ambra che segue il livello vero con un movimento fluido (si ferma da sola, niente animazione continua; con «riduci animazioni» salta subito), percentuale al centro e stato sotto. Con gli altri temi la scheda resta identica (verificato con il confronto pixel a pixel delle posizioni e degli stili con la 2.8.10). Solo nell'app: `Theme.night()` per il widget resta quello di Android, i file del widget non sono toccati. L'app è una pagina in un WebView, non Jetpack Compose: il canvas è quello della pagina.
 
 ## Novità della 2.8.10
 - Corretto l'aggiornamento in app dopo la rinomina del repository su GitHub da `Battery` a `Voltly` (26/12/2026): GitHub scrive il nome nuovo negli indirizzi degli APK e delle pagine, e `UpdateRules` accettava solo `gipasipoca-source/Battery` (diceva «In questa Release non c'è un APK da scaricare nell'app»). Ora `UpdateRules.OWNER_REPO` è `gipasipoca-source/Voltly` e il vecchio nome resta ammesso (`REPO_NAMES`); altri repository, nomi simili, host e schemi diversi restano rifiutati. Le versioni installate fino alla 2.8.9 vanno aggiornate a mano una volta (pagina della Release): dalla 2.8.10 l'aggiornamento in app torna a funzionare.

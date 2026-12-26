@@ -8,12 +8,15 @@ Voltly is a free and open source Android app to check your phone's battery.
 - Battery level, temperature and charging information
 - Resizable home screen widget, from 1x1 to 4x4
 - Battery usage chart for the last 6, 24 or 48 hours
-- Light, dark, AMOLED, Dynamic and Newspaper themes (Dynamic follows your wallpaper colors, Material You, on Android 12 or later; Newspaper is ivory paper with black ink by day and black paper with cream ink by night, and follows your device theme)
+- Light, dark, AMOLED, Dynamic, Dieselpunk and Newspaper themes (Dieselpunk is Art Deco brass, copper and deep teal, with the battery on an analog gauge; Dynamic follows your wallpaper colors, Material You, on Android 12 or later; Newspaper is ivory paper with black ink by day and black paper with cream ink by night, and follows your device theme)
 - Battery level of connected Bluetooth devices, such as earbuds and watches
 - Optional advanced features with Shizuku, for example charge cycles on Samsung devices and per-app battery usage
 - Charge limit on Samsung phones: choose a level from 50% to 100% and charging stops there (requires Shizuku)
 - Updates from GitHub: manual check from the Details tab or automatic (on by default, every hour, only when you open the app), with download and install inside the app; the automatic check can be turned off in Details
 - A what's new window after each update, and a reminder at the top of the app if you postpone an update or the news
+
+## What's new in 2.8.11
+- New Dieselpunk theme (Art Deco brass, copper and deep teal). The main battery card becomes an analog gauge drawn on a canvas, with an animated needle on the real level. App only: the widget and the other themes are unchanged.
 
 ## What's new in 2.8.10
 - Fixed: in-app update downloads work again after the GitHub repository was renamed to Voltly (update once from the Release page, later updates install in the app).

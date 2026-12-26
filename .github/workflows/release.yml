@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Versione da pubblicare, uguale a versionName in app/build.gradle (per esempio 2.8.10)
+        description: Versione da pubblicare, uguale a versionName in app/build.gradle (per esempio 2.8.11)
         required: true
-        default: '2.8.10'
+        default: '2.8.11'
         type: string
 
 # Permessi minimi: contents per creare tag e Release, actions per scaricare l'artefatto.
@@ -33,7 +33,7 @@ jobs:
       - name: Controlla la versione e che tag e Release non esistano già
         run: |
           if ! [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
-            echo "::error::La versione \"$VERSION\" non è valida: usa solo numeri separati da punti, per esempio 2.8.10."
+            echo "::error::La versione \"$VERSION\" non è valida: usa solo numeri separati da punti, per esempio 2.8.11."
             exit 1
           fi
           TAG="v$VERSION"
@@ -132,10 +132,10 @@ jobs:
           Voltly: free and open source battery app for Android.
 
           ## What's new in $VERSION
-          - Fixed: in-app update downloads work again after the GitHub repository was renamed to Voltly. Because older versions refuse the new download link, update to this one once from the Release page; later updates install from inside the app.
+          - New Dieselpunk theme: 1930s Art Deco brass, copper and deep teal on a dark petrol green. The main battery card becomes an analog gauge drawn on a canvas, with ticks and numbers from 0 to 100 and an amber needle that glides to the real battery level. App only: the widget and every other theme are unchanged.
 
           ## Novità della $VERSION
-          - Corretto: il download degli aggiornamenti dall'app funziona di nuovo dopo la rinomina del repository GitHub in Voltly. Le versioni precedenti rifiutano il nuovo indirizzo di scaricamento: aggiorna a questa una volta dalla pagina della Release, poi gli aggiornamenti si installano dall'app.
+          - Nuovo tema Dieselpunk: ottone, rame e verde acqua ossidato su verde petrolio scuro, in stile art déco anni '30. La scheda principale della batteria diventa un manometro analogico disegnato su canvas, con tacche e numeri da 0 a 100 e una lancetta ambra che scivola sul livello vero. Solo nell'app: il widget e gli altri temi non cambiano.
 
           ## Features
           - Charge limit on Samsung phones with Shizuku: choose a level from 50% to 100% and charging really stops there

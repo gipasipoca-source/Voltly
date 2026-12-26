@@ -138,6 +138,7 @@ var I18N = {
     // Scheda Dettagli
     amoled: "Amoled",
     dynamic: "Dinamico",
+    theme_dieselpunk: "Dieselpunk",
     theme_newspaper: "Giornale (segue il dispositivo)",
     requires_android_12_or_higher: "Richiede Android 12 o superiore",
     widget: "Widget",
@@ -328,6 +329,7 @@ var I18N = {
     // Scheda Dettagli
     amoled: "Amoled",
     dynamic: "Dynamic",
+    theme_dieselpunk: "Dieselpunk",
     theme_newspaper: "Newspaper (follows device)",
     requires_android_12_or_higher: "Requires Android 12 or higher",
     widget: "Widget",
