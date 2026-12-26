@@ -32,6 +32,11 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(33, "2.8.10",
+                    new String[]{
+                            "Corretto il download degli aggiornamenti dall'app dopo il cambio di nome del repository su GitHub (Voltly)."},
+                    new String[]{
+                            "Fixed in-app update downloads after the GitHub repository was renamed (Voltly)."}),
             new Entry(32, "2.8.9",
                     new String[]{
                             "Tutti gli slider danno ora un lieve feedback aptico a ogni valore, più marcato a 0%, 50% e 100%."},

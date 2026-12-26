@@ -1,6 +1,9 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 2.8.9 (versionCode 32). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 2.8.10 (versionCode 33). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 2.8.10
+- Corretto l'aggiornamento in app dopo la rinomina del repository su GitHub da `Battery` a `Voltly` (26/12/2026): GitHub scrive il nome nuovo negli indirizzi degli APK e delle pagine, e `UpdateRules` accettava solo `gipasipoca-source/Battery` (diceva «In questa Release non c'è un APK da scaricare nell'app»). Ora `UpdateRules.OWNER_REPO` è `gipasipoca-source/Voltly` e il vecchio nome resta ammesso (`REPO_NAMES`); altri repository, nomi simili, host e schemi diversi restano rifiutati. Le versioni installate fino alla 2.8.9 vanno aggiornate a mano una volta (pagina della Release): dalla 2.8.10 l'aggiornamento in app torna a funzionare.
 
 ## Novità della 2.8.9
 - Feedback aptico su **tutti** gli slider (limite di carica e opacità del widget nella pagina, cursore a pillola delle impostazioni del widget a pressione lunga): un tick di sistema leggero (`CLOCK_TICK`) a ogni valore cambiato dall'utente, un po' più forte (`CONTEXT_CLICK`) a 0%, 50% e 100% (inizio, metà e fine per uno slider senza percentuale). Niente da fermo, all'apertura o quando il valore cambia da solo; segue l'impostazione di sistema del feedback al tocco. Regola in `SliderHaptics.java`; la pagina chiede il tick solo sull'evento `input` (`sliderHaptic` nel ponte). Grafica, valori, range e funzionamento degli slider invariati. L'app non usa Compose: niente `LocalHapticFeedback`, si usa `View.performHapticFeedback`.

@@ -10,7 +10,14 @@ import java.util.Locale;
  * confronto tra versioni e controllo degli indirizzi di GitHub.
  */
 final class UpdateRules {
-    static final String OWNER_REPO = "gipasipoca-source/Battery";
+    /** Nome attuale del repository su GitHub (rinominato da Battery a Voltly il 26/12/2026): lo usano il controllo e la pagina delle Release. */
+    static final String OWNER_REPO = "gipasipoca-source/Voltly";
+    /**
+     * Nomi del repository ammessi negli indirizzi di GitHub, il nome attuale per primo. Dopo una rinomina GitHub scrive negli indirizzi
+     * il nome nuovo (e rimanda dal vecchio): se si rinomina ancora, aggiungere qui il nome nuovo e tenere i vecchi.
+     * Sono tutti dello stesso proprietario: un altro repository non passa.
+     */
+    private static final String[] REPO_NAMES = {OWNER_REPO, "gipasipoca-source/Battery"};
     /** Elenco delle Release: indirizzo di riserva se non c'è niente di meglio e sicuro da aprire. */
     static final String RELEASES_PAGE = "https://github.com/" + OWNER_REPO + "/releases";
 
@@ -63,9 +70,15 @@ final class UpdateRules {
             if (path == null || !path.equals(u.normalize().getRawPath())) return false;
             String low = path.toLowerCase(Locale.ROOT);
             if (low.contains("%2e") || low.contains("%2f") || low.contains("%5c") || low.contains("\\")) return false;
-            String base = "/" + OWNER_REPO.toLowerCase(Locale.ROOT) + "/" + section;
-            if (!low.startsWith(base + "/") && (apk || !low.equals(base))) return false;
-            return !apk || low.endsWith(".apk");
+            boolean mine = false;
+            for (String repo : REPO_NAMES) {
+                String base = "/" + repo.toLowerCase(Locale.ROOT) + "/" + section;
+                if (low.startsWith(base + "/") || (!apk && low.equals(base))) {
+                    mine = true;
+                    break;
+                }
+            }
+            return mine && (!apk || low.endsWith(".apk"));
         } catch (URISyntaxException e) {
             return false;
         }
