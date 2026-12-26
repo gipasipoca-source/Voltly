@@ -55,3 +55,7 @@ If you find it useful and want to support development, you can make a small dona
 
 ## License
 This project is licensed under the GNU GPL-3.0 license. See the LICENSE file for details.
+
+## Support
+
+If you find this app useful and would like to support its development, you can [buy me a coffee on Ko-fi](https://ko-fi.com/simonepola). Thank you! ☕
