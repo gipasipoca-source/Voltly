@@ -18,6 +18,12 @@ Voltly is a free and open source Android app to check your phone's battery.
 - Updates from GitHub: manual check from the Details tab or automatic (on by default, every hour, when you open the app and in the background), with download and install inside the app; the automatic check can be turned off in Details
 - A what's new window after each update, and a reminder at the top of the app if you postpone an update or the news
 
+## What's new in 3.0.0
+- The Dieselpunk theme is redone: the battery gauge (drawn with Canvas only, no images) now looks like real raised metal, with a brushed and lightly oxidized brass and copper bezel, rivets, screws, bevels and consistent lights and shadows, on deep teal.
+- Brass and copper gears on the sides turn slowly in opposite directions, faster while charging. Pipes with valves and steam vents sit at the sides: the vents puff (never a continuous jet) about every 25-35 seconds at rest and every 6-10 seconds while charging, more often and bigger with high power or temperature, and with a stronger pressure vent every now and then when the battery is at 100% while charging.
+- The needle has inertia and a barely visible tremble, with its own shadow on the dial. The percentage is always readable.
+- The animations are light (at most 30 frames per second, at most 40 particles) and stop when the app is in the background, when the card is off screen, or with the system "reduce animations" setting. Other themes and the widget are unchanged.
+
 ## What's new in 2.9.0
 - New Quick Settings tile with the battery percentage, charging state and temperature. Tap it to open Voltly. To add it, swipe down, tap the pencil and drag "Voltly" to the active tiles (Android 13 or later can also add it from Details > Notifications).
 - New charge alert (Details > Notifications): a system notification when the battery reaches the threshold you choose with the slider (50% to 100%, steps of 5, default 80%) while charging. Once per charge, with sound and vibration options, even with the app closed. It is off until you turn it on, and it keeps a small silent notification on, because Android does not let a closed app see battery changes otherwise.

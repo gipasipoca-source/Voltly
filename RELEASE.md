@@ -1,6 +1,13 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 2.9.0 (versionCode 36). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.0.0 (versionCode 37). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.0.0
+- **Tema Dieselpunk, manometro in metallo** (solo nell'app, solo con questo tema; gli altri temi e il widget non cambiano). Tutto è disegnato con `<canvas>` (gradienti, ombre, linee sottili, nessuna immagine e nessuna libreria nuova): cornice di ottone e rame con smussi, rigatura spazzolata e ossido leggero, rivetti e viti in rilievo, ombra interna sul quadrante, scala con tacche e numeri incisi, vetro con riflesso. Luce sempre da in alto a sinistra. Palette ottone, rame e verde petrolio scuro.
+- **Ingranaggi**: tre, ai lati (uno grande di ottone con uno piccolo di rame incastrato e uno grande di rame sulla destra), con denti, finestre, mozzo e viti. Girano piano e in sensi opposti (il piccolo ingrana con il grande, 14 denti contro 7, quindi va al doppio), più veloci in carica; spessore e ombra seguono la luce.
+- **Tubi e valvole**: tubi di rame con flange e bulloni di ottone, bocchette a tromba e volantini che si girano a ogni sbuffo. **Vapore a sbuffi**, mai getto continuo: particelle semi-trasparenti che salgono, si allargano e svaniscono. Da fermo un sbuffo piccolo ogni 25-35 s, in carica ogni 6-10 s, più spesso e più grande con potenza e temperatura alte (fino a metà intervallo), al 100% in carica ogni tanto uno sfiato di pressione più evidente da tutte e due le bocchette.
+- **Lancetta**: molla con un po' di inerzia (supera appena il livello e si assesta), micro-tremolio, ombra sulla scala che la segue. La percentuale resta sempre leggibile.
+- **Peso**: al massimo 30 immagini al secondo, al massimo 40 particelle; tutto si ferma se l'app va in secondo piano, se la scheda non è sullo schermo, se il tema non è Dieselpunk o con «riduci animazioni» di sistema. La pagina passa dalla scheda quadrata a una di 0,95 volte la larghezza per fare posto a tubi e ingranaggi.
 
 ## Novità della 2.9.0
 - **Riquadro del pannello rapido** (`BatteryTile`, un `TileService`): titolo = percentuale, sottotitolo = stato e temperatura (testi in `TileFormat.java`, formato della lingua scelta nell'app), attivo mentre il caricatore è collegato; si aggiorna solo mentre il pannello è aperto (ascolta la batteria in quel momento); toccarlo apre l'app (`startActivityAndCollapse` con `PendingIntent` da Android 14). Da Android 13 il pulsante in Dettagli > Notifiche chiede ad Android di aggiungerlo (`StatusBarManager.requestAddTileService`).

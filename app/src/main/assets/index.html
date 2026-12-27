@@ -249,7 +249,7 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
    Gli elementi veri restano nella pagina (la pagina li aggiorna come sempre) ma fuori vista, così li legge anche TalkBack. */
 #gauge{display:none}
 :root[data-theme=dieselpunk] #hero{position:relative;padding:16px 12px}
-:root[data-theme=dieselpunk] #gauge{display:block;width:100%;max-width:340px;aspect-ratio:1/1;margin:0 auto}
+:root[data-theme=dieselpunk] #gauge{display:block;width:100%;max-width:400px;aspect-ratio:1/.95;margin:0 auto}
 :root[data-theme=dieselpunk] #hero #pct,:root[data-theme=dieselpunk] #hero #state,:root[data-theme=dieselpunk] #hero .track{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 </head>
@@ -710,8 +710,8 @@ function update(d){
   fill.style.width = (level || 0) + '%';
   fill.style.background = level !== null && level <= 20 ? 'var(--low)' : 'var(--ok)';
   // Dieselpunk: il manometro prende gli stessi valori (con gli altri temi non c'è e questa riga non fa nulla)
-  window.gaugeData = {level: level, text: el('state').textContent, plugged: d.plugged > 0, nd: ND};
-  if (window.gauge) window.gauge.set(level, window.gaugeData.text, window.gaugeData.plugged, ND);
+  window.gaugeData = {level: level, text: el('state').textContent, plugged: d.plugged > 0, nd: ND, watt: watt, temp: temp};
+  if (window.gauge) window.gauge.set(level, window.gaugeData.text, window.gaugeData.plugged, ND, window.gaugeData);
 
   document.getElementById('tiles').innerHTML = [
     ['temperature', unit(temp,1,'°C')],
@@ -1133,181 +1133,515 @@ window.showDevice = function(o){
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) refresh(); });
 })();
 
-// ---- Dieselpunk: manometro analogico al posto della scheda della batteria (solo con data-theme=dieselpunk; con gli altri temi il canvas non c'è e non si disegna nulla).
-// Tutto disegnato con <canvas>, nessuna immagine: ottone, rivetti, scala 0-100, lancetta che ruota sul livello vero e si muove in modo fluido quando cambia.
+// ---- Dieselpunk: manometro analogico in metallo, con ingranaggi, tubi e sfiati di vapore (solo con data-theme=dieselpunk; con gli altri temi il canvas non c'è e non si disegna nulla).
+// Tutto disegnato con <canvas> (gradienti, ombre, linee sottili): nessuna immagine e nessuna libreria. Luce da in alto a sinistra in tutti i pezzi.
+// Le parti ferme (cornice, scala, tubi) si disegnano una volta sola; si muovono ingranaggi, vapore, lancetta e volantini, a 30 immagini al secondo al massimo,
+// e solo se il tema è Dieselpunk, la pagina è visibile e la scheda è sullo schermo. Con «riduci animazioni» di sistema resta tutto fermo.
 (function(){
   var cv = document.getElementById('gauge');
   if (!cv || !cv.getContext) return;
   var ctx = cv.getContext('2d');
   var SERIF = "Georgia,'Noto Serif','Droid Serif','Times New Roman',serif";
+  var TAU = 2 * Math.PI;
   var A0 = 0.75 * Math.PI, SWEEP = 1.5 * Math.PI;      // 0% in basso a sinistra, 100% in basso a destra: 270 gradi
-  var data = {level: null, text: '', plugged: false, nd: '--'};  // ultimo valore dato dalla pagina
-  var S = 0, base = null, hub = null, cur = 0, target = 0, raf = 0, prev = 0;
+  var LIGHT = -3 * Math.PI / 4;                        // la luce arriva da in alto a sinistra
+  var data = {level: null, text: '', plugged: false, nd: '--', watt: null, temp: null};
+  var W = 0, H = 0, D = 0, OX = 0, OY = 0;             // canvas, quadrante, posizione del quadrante
+  var back = null, base = null, hub = null, gears = [], puff = null, wheelSp = null;
+  var cur = 0, target = 0, vel = 0, tre = 0;           // lancetta: posizione, velocità (molla con un po' di inerzia), tremolio
+  var raf = 0, prev = 0, lastDraw = 0, clock = 0, inView = true, frozen = false, keep = false;
+  var parts = [], queue = [], nextVent = 0, nextPress = 0, ventSide = 0, wheelKick = [0, 0], wheelAng = [0, 0];
+  var spCur = 4, spTarget = 4;
   var reduce = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : {matches: false};
+  var MAXP = 40, FRAME = 33;
 
   function on(){ return document.documentElement.dataset.theme === 'dieselpunk'; }
   function css(n, d){ var v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v || d; }
-  function layer(size){ var c = document.createElement('canvas'); c.width = c.height = size; return c; }
+  function layer(w, h){ var c = document.createElement('canvas'); c.width = w; c.height = h || w; return c; }
   function ang(v){ return A0 + SWEEP * Math.max(0, Math.min(100, v)) / 100; }
-  function annulus(g, m, r1, r2, fill){ g.beginPath(); g.arc(m, m, r1, 0, 2 * Math.PI); g.arc(m, m, r2, 0, 2 * Math.PI, true); g.fillStyle = fill; g.fill(); }
-  function metal(g, size, light, mid, dark){          // sfumatura diagonale: chiaro, medio, scuro, medio, chiaro
-    var gr = g.createLinearGradient(0, 0, size, size);
-    gr.addColorStop(0, light); gr.addColorStop(.28, mid); gr.addColorStop(.55, dark); gr.addColorStop(.78, mid); gr.addColorStop(1, light);
-    return gr;
+  function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+  function rng(seed){ var s = seed >>> 0; return function(){ s = (s + 0x6D2B79F5) >>> 0; var t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function annulus(g, x, y, r1, r2, fill){ g.beginPath(); g.arc(x, y, r1, 0, TAU); g.arc(x, y, r2, 0, TAU, true); g.fillStyle = fill; g.fill(); }
+  function lin(g, x0, y0, x1, y1, stops){ var gr = g.createLinearGradient(x0, y0, x1, y1); for (var i = 0; i < stops.length; i += 2) gr.addColorStop(stops[i], stops[i + 1]); return gr; }
+  // sfumatura "cromata" attorno a un anello: riflessi in alto a sinistra e in basso a destra, scuro negli angoli opposti
+  function ringGrad(g, x, y, kind){
+    var c = kind === 'copper'
+      ? ['#8a5424', '#e3a870', '#a8672b', '#4f2b0e', '#a8672b', '#f6cfa0', '#c98544', '#43230a']
+      : ['#8a6a14', '#e8cd6c', '#a98a22', '#5e470c', '#a98a22', '#fff0b0', '#c9a227', '#4f3b08'];
+    if (g.createConicGradient){
+      var gr = g.createConicGradient(0, x, y);
+      for (var i = 0; i < 8; i++) gr.addColorStop(i / 8, c[i]);
+      gr.addColorStop(1, c[0]);
+      return gr;
+    }
+    return lin(g, x - 1, y - 1, x + 1, y + 1, [0, c[5], .5, c[3], 1, c[1]]);
   }
+  // rigatura spazzolata: tante linee sottilissime, chiare o scure, a caso (rotonde per gli anelli, dritte per i tubi)
+  function brushRing(g, x, y, r1, r2, rnd, n){
+    g.save(); g.beginPath(); g.arc(x, y, r1, 0, TAU); g.arc(x, y, r2, 0, TAU, true); g.clip();
+    g.lineWidth = Math.max(.5, (r1 - r2) / 40);
+    for (var i = 0; i < n; i++){ var r = r2 + (r1 - r2) * rnd(); g.strokeStyle = rnd() < .5 ? 'rgba(255,245,200,' + (.03 + .07 * rnd()) + ')' : 'rgba(0,0,0,' + (.04 + .08 * rnd()) + ')'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); }
+    g.restore();
+  }
+  function brushRect(g, x, y, w, h, rnd, n, vertical){
+    g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.lineWidth = Math.max(.5, (vertical ? w : h) / 50);
+    for (var i = 0; i < n; i++){
+      g.strokeStyle = rnd() < .5 ? 'rgba(255,240,200,' + (.03 + .08 * rnd()) + ')' : 'rgba(0,0,0,' + (.04 + .09 * rnd()) + ')'; g.beginPath();
+      if (vertical){ var xx = x + w * rnd(); g.moveTo(xx, y); g.lineTo(xx, y + h); } else { var yy = y + h * rnd(); g.moveTo(x, yy); g.lineTo(x + w, yy); }
+      g.stroke();
+    }
+    g.restore();
+  }
+  // ossido verde acqua: macchie morbide e leggere, più fitte vicino ai bordi
+  function verdigris(g, x, y, w, h, rnd, n, a){
+    g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+    for (var i = 0; i < n; i++){
+      var px = x + w * rnd(), py = y + h * rnd(), r = Math.max(2, Math.min(w, h) * (.12 + .3 * rnd()));
+      var gr = g.createRadialGradient(px, py, 0, px, py, r);
+      gr.addColorStop(0, 'rgba(79,184,163,' + (a * (.5 + .5 * rnd())) + ')'); gr.addColorStop(1, 'rgba(79,184,163,0)');
+      g.fillStyle = gr; g.fillRect(px - r, py - r, 2 * r, 2 * r);
+    }
+    g.restore();
+  }
+  function shadowOn(g, k, a){ g.shadowColor = 'rgba(0,0,0,' + (a || .55) + ')'; g.shadowBlur = .9 * k; g.shadowOffsetX = .5 * k; g.shadowOffsetY = .8 * k; }
+  function shadowOff(g){ g.shadowColor = 'transparent'; g.shadowBlur = g.shadowOffsetX = g.shadowOffsetY = 0; }
   function rivet(g, x, y, r){
-    var gr = g.createRadialGradient(x - r * .35, y - r * .35, r * .1, x, y, r);
-    gr.addColorStop(0, '#f3e3a0'); gr.addColorStop(.55, '#b8921f'); gr.addColorStop(1, '#5e4710');
-    g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI); g.fillStyle = gr; g.fill();
-    g.lineWidth = Math.max(.5, r * .18); g.strokeStyle = 'rgba(0,0,0,.45)'; g.stroke();
+    g.save(); shadowOn(g, r * .8, .6);
+    var gr = g.createRadialGradient(x - r * .4, y - r * .45, r * .05, x, y, r);
+    gr.addColorStop(0, '#fff3b8'); gr.addColorStop(.35, '#d4ac32'); gr.addColorStop(.8, '#7a5c12'); gr.addColorStop(1, '#4a380a');
+    g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = gr; g.fill(); shadowOff(g);
+    g.lineWidth = Math.max(.5, r * .16); g.strokeStyle = 'rgba(0,0,0,.5)'; g.stroke();
+    g.beginPath(); g.arc(x - r * .38, y - r * .42, r * .2, 0, TAU); g.fillStyle = 'rgba(255,255,240,.75)'; g.fill();
+    g.restore();
+  }
+  function screwHead(g, x, y, r, rot){
+    g.save(); g.translate(x, y);
+    var gr = g.createRadialGradient(-r * .35, -r * .4, r * .05, 0, 0, r);
+    gr.addColorStop(0, '#f6e9a8'); gr.addColorStop(.5, '#b8921f'); gr.addColorStop(1, '#5a4410');
+    g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fillStyle = gr; g.fill(); g.lineWidth = Math.max(.5, r * .15); g.strokeStyle = 'rgba(0,0,0,.55)'; g.stroke();
+    g.rotate(rot); g.lineCap = 'butt'; g.lineWidth = Math.max(.8, r * .3); g.strokeStyle = 'rgba(25,14,2,.85)';
+    g.beginPath(); g.moveTo(-r * .75, 0); g.lineTo(r * .75, 0); g.stroke();
+    g.lineWidth = Math.max(.5, r * .1); g.strokeStyle = 'rgba(255,240,170,.4)'; g.beginPath(); g.moveTo(-r * .7, r * .2); g.lineTo(r * .7, r * .2); g.stroke();
+    g.restore();
   }
   function diamond(g, x, y, r, fill){
     g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r * .75, y); g.lineTo(x, y + r); g.lineTo(x - r * .75, y); g.closePath();
     g.fillStyle = fill; g.fill(); g.lineWidth = Math.max(.6, r * .12); g.strokeStyle = 'rgba(0,0,0,.55)'; g.stroke();
+    g.beginPath(); g.moveTo(x, y - r); g.lineTo(x - r * .75, y); g.lineTo(x, y); g.closePath(); g.fillStyle = 'rgba(255,255,255,.28)'; g.fill();
   }
 
-  // Parte che non si muove: cornice, scala, numeri. Si rifà solo se cambia la misura o il tema.
+  // ---- Quadrante (parti ferme): cornice in rilievo, scala, numeri. Si rifà solo se cambia la misura o il tema.
   function buildBase(){
-    var c = layer(S), g = c.getContext('2d'), m = S / 2, i, a, r;
+    var S = D, c = layer(S), g = c.getContext('2d'), m = S / 2, i, a, rnd = rng(7);
     var text = css('--text', '#f2e8cc'), accent = css('--accent', '#c9a227'), low = css('--low', '#ec7f5f'), ok = css('--ok', '#4fb8a3');
-    // cornice: ottone largo, filetto scuro, filetto di rame (doppio bordo art déco)
-    annulus(g, m, .495 * S, .448 * S, metal(g, S, '#f0dc8e', '#c9a227', '#6f540f'));
-    annulus(g, m, .448 * S, .441 * S, '#091212');
-    annulus(g, m, .441 * S, .424 * S, metal(g, S, '#dba26a', '#b87333', '#6a3f17'));
-    // rivetti sulla cornice (non sopra i rombi in alto e in basso) e rombi verde acqua
-    for (i = 0; i < 12; i++){ a = (15 + 30 * i) * Math.PI / 180; rivet(g, m + Math.cos(a) * .4715 * S, m + Math.sin(a) * .4715 * S, .0105 * S); }
-    diamond(g, m, m - .4715 * S, .027 * S, ok); diamond(g, m, m + .4715 * S, .027 * S, ok);
-    // fondo del quadrante: verde petrolio scuro con un po' di luce al centro e raggi sottilissimi
-    var fg = g.createRadialGradient(m, m * .88, S * .02, m, m, .424 * S);
-    fg.addColorStop(0, '#19312f'); fg.addColorStop(.7, '#0f1f1f'); fg.addColorStop(1, '#091414');
-    g.beginPath(); g.arc(m, m, .424 * S, 0, 2 * Math.PI); g.fillStyle = fg; g.fill();
-    g.save(); g.beginPath(); g.arc(m, m, .424 * S, 0, 2 * Math.PI); g.clip();
-    g.strokeStyle = 'rgba(201,162,39,.06)'; g.lineWidth = Math.max(.6, S * .0025);
-    for (i = 0; i < 48; i++){ a = i * Math.PI / 24; g.beginPath(); g.moveTo(m + Math.cos(a) * .23 * S, m + Math.sin(a) * .23 * S); g.lineTo(m + Math.cos(a) * .36 * S, m + Math.sin(a) * .36 * S); g.stroke(); }
+    // ombra della cornice sullo sfondo
+    g.save(); shadowOn(g, S * .02, .6); g.beginPath(); g.arc(m, m, .495 * S, 0, TAU); g.fillStyle = '#5e470c'; g.fill(); g.restore();
+    // cornice: ottone in rilievo con smusso esterno chiaro in alto a sinistra, scuro in basso a destra
+    annulus(g, m, m, .495 * S, .448 * S, ringGrad(g, m, m, 'brass'));
+    brushRing(g, m, m, .495 * S, .448 * S, rnd, 90);
+    verdigris(g, m - .5 * S, m - .5 * S, S, S, rnd, 0, 0);
+    g.lineWidth = Math.max(1, .004 * S);
+    g.strokeStyle = lin(g, 0, 0, S, S, [0, 'rgba(255,250,220,.85)', .5, 'rgba(255,250,220,.0)', 1, 'rgba(0,0,0,.55)']); g.beginPath(); g.arc(m, m, .4925 * S, 0, TAU); g.stroke();
+    g.strokeStyle = lin(g, 0, 0, S, S, [0, 'rgba(0,0,0,.45)', .5, 'rgba(0,0,0,0)', 1, 'rgba(255,240,190,.5)']); g.beginPath(); g.arc(m, m, .4505 * S, 0, TAU); g.stroke();
+    // gola scura e anello di rame rialzato (luce opposta: sembra scavato dentro)
+    annulus(g, m, m, .448 * S, .441 * S, '#070e0e');
+    annulus(g, m, m, .441 * S, .424 * S, ringGrad(g, m, m, 'copper'));
+    brushRing(g, m, m, .441 * S, .424 * S, rnd, 40);
+    g.lineWidth = Math.max(1, .003 * S);
+    g.strokeStyle = lin(g, 0, 0, S, S, [0, 'rgba(255,230,190,.7)', .5, 'rgba(255,230,190,0)', 1, 'rgba(0,0,0,.5)']); g.beginPath(); g.arc(m, m, .4395 * S, 0, TAU); g.stroke();
+    g.strokeStyle = lin(g, 0, 0, S, S, [0, 'rgba(0,0,0,.6)', 1, 'rgba(255,220,170,.35)']); g.beginPath(); g.arc(m, m, .4255 * S, 0, TAU); g.stroke();
+    // ossido leggero sulla cornice, solo in basso a destra e in basso a sinistra, dove l'acqua si ferma
+    g.save(); g.beginPath(); g.arc(m, m, .495 * S, 0, TAU); g.arc(m, m, .424 * S, 0, TAU, true); g.clip();
+    for (i = 0; i < 16; i++){ a = (.1 + .8 * rnd()) * Math.PI; var rr = (.43 + .06 * rnd()) * S, px = m + Math.cos(a) * rr, py = m + Math.sin(a) * rr, r = S * (.012 + .02 * rnd());
+      var vg = g.createRadialGradient(px, py, 0, px, py, r); vg.addColorStop(0, 'rgba(79,184,163,.2)'); vg.addColorStop(1, 'rgba(79,184,163,0)'); g.fillStyle = vg; g.fillRect(px - r, py - r, 2 * r, 2 * r); }
     g.restore();
+    // rivetti in rilievo sulla cornice (non sopra i rombi) e rombi verde acqua
+    for (i = 0; i < 12; i++){ a = (15 + 30 * i) * Math.PI / 180; rivet(g, m + Math.cos(a) * .4715 * S, m + Math.sin(a) * .4715 * S, .0115 * S); }
+    g.save(); shadowOn(g, S * .006, .5); diamond(g, m, m - .4715 * S, .027 * S, ok); diamond(g, m, m + .4715 * S, .027 * S, ok); g.restore();
+    // fondo del quadrante: smalto verde petrolio scuro con luce dall'alto e grana finissima
+    var fg = g.createRadialGradient(m - .08 * S, m - .1 * S, S * .02, m, m, .424 * S);
+    fg.addColorStop(0, '#1d3836'); fg.addColorStop(.65, '#10211f'); fg.addColorStop(1, '#081313');
+    g.beginPath(); g.arc(m, m, .424 * S, 0, TAU); g.fillStyle = fg; g.fill();
+    g.save(); g.beginPath(); g.arc(m, m, .424 * S, 0, TAU); g.clip();
+    g.strokeStyle = 'rgba(201,162,39,.055)'; g.lineWidth = Math.max(.6, S * .0025);
+    for (i = 0; i < 48; i++){ a = i * Math.PI / 24; g.beginPath(); g.moveTo(m + Math.cos(a) * .23 * S, m + Math.sin(a) * .23 * S); g.lineTo(m + Math.cos(a) * .36 * S, m + Math.sin(a) * .36 * S); g.stroke(); }
+    for (i = 0; i < 260; i++){ g.fillStyle = rnd() < .5 ? 'rgba(255,255,230,.03)' : 'rgba(0,0,0,.07)'; g.fillRect(m - .42 * S + rnd() * .84 * S, m - .42 * S + rnd() * .84 * S, Math.max(1, S * .003), Math.max(1, S * .003)); }
+    // ombra interna: la cornice rialzata getta ombra sul quadrante (luce da in alto a sinistra)
+    g.beginPath(); g.rect(-S, -S, 3 * S, 3 * S); g.arc(m, m, .424 * S, 0, TAU, true);
+    g.shadowColor = 'rgba(0,0,0,.85)'; g.shadowBlur = .045 * S; g.shadowOffsetX = .014 * S; g.shadowOffsetY = .02 * S; g.fillStyle = '#000'; g.fill('evenodd');
+    g.restore(); shadowOff(g);
     // fascia sul bordo della scala: rossa fino al 20%, ottone dopo
     g.lineWidth = .008 * S; g.lineCap = 'butt';
     g.strokeStyle = low; g.beginPath(); g.arc(m, m, .417 * S, ang(0), ang(20)); g.stroke();
-    g.strokeStyle = 'rgba(201,162,39,.55)'; g.beginPath(); g.arc(m, m, .417 * S, ang(20), ang(100)); g.stroke();
-    // tacche: ogni 2 (piccole), ogni 10 (medie), ogni 20 (grandi)
+    g.strokeStyle = 'rgba(201,162,39,.6)'; g.beginPath(); g.arc(m, m, .417 * S, ang(20), ang(100)); g.stroke();
+    // tacche e numeri incisi/in rilievo: ombra breve in basso a destra, filo di luce in alto a sinistra
     g.lineCap = 'round';
-    for (i = 0; i <= 50; i++){
-      var big = i % 10 === 0, mid = i % 5 === 0;
-      var len = big ? .06 : mid ? .04 : .022;
-      g.lineWidth = (big ? .0085 : mid ? .0055 : .0032) * S;
-      g.strokeStyle = big ? '#ecd37f' : mid ? accent : 'rgba(242,232,204,.55)';
-      a = A0 + SWEEP * i / 50;
-      g.beginPath(); g.moveTo(m + Math.cos(a) * .408 * S, m + Math.sin(a) * .408 * S); g.lineTo(m + Math.cos(a) * (.408 - len) * S, m + Math.sin(a) * (.408 - len) * S); g.stroke();
+    for (var pass = 0; pass < 2; pass++){
+      for (i = 0; i <= 50; i++){
+        var big = i % 10 === 0, mid = i % 5 === 0, len = big ? .06 : mid ? .04 : .022;
+        a = A0 + SWEEP * i / 50;
+        var ox = pass ? -.0016 * S : .0026 * S, oy = pass ? -.0016 * S : .0036 * S;
+        g.lineWidth = (big ? .0085 : mid ? .0055 : .0032) * S;
+        g.strokeStyle = pass ? (big ? '#ecd37f' : mid ? accent : 'rgba(242,232,204,.6)') : 'rgba(0,0,0,.65)';
+        if (pass && !big && !mid) g.strokeStyle = 'rgba(242,232,204,.6)';
+        g.beginPath(); g.moveTo(m + Math.cos(a) * .408 * S + (pass ? 0 : ox), m + Math.sin(a) * .408 * S + (pass ? 0 : oy)); g.lineTo(m + Math.cos(a) * (.408 - len) * S + (pass ? 0 : ox), m + Math.sin(a) * (.408 - len) * S + (pass ? 0 : oy)); g.stroke();
+      }
     }
-    // numeri 0, 20, 40, 60, 80, 100 e il segno %
-    g.fillStyle = text; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 ' + (.062 * S) + 'px ' + SERIF;
-    for (i = 0; i <= 5; i++){ a = ang(i * 20); g.fillText(String(i * 20), m + Math.cos(a) * .295 * S, m + Math.sin(a) * .295 * S); }
-    g.fillStyle = 'rgba(242,232,204,.7)'; g.font = '600 ' + (.05 * S) + 'px ' + SERIF; g.fillText('%', m, m - .295 * S);
-    // riflesso del vetro, appena accennato
-    g.save(); g.beginPath(); g.arc(m, m, .424 * S, 0, 2 * Math.PI); g.clip();
-    var rg = g.createLinearGradient(0, m - .42 * S, 0, m);
-    rg.addColorStop(0, 'rgba(255,255,255,.08)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
-    g.beginPath(); g.ellipse(m, m - .2 * S, .38 * S, .21 * S, 0, 0, 2 * Math.PI); g.fillStyle = rg; g.fill();
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 ' + (.062 * S) + 'px ' + SERIF;
+    for (i = 0; i <= 5; i++){ a = ang(i * 20); var nx = m + Math.cos(a) * .295 * S, ny = m + Math.sin(a) * .295 * S;
+      g.fillStyle = 'rgba(0,0,0,.7)'; g.fillText(String(i * 20), nx + .003 * S, ny + .004 * S); g.fillStyle = text; g.fillText(String(i * 20), nx, ny); }
+    g.font = '600 ' + (.05 * S) + 'px ' + SERIF; g.fillStyle = 'rgba(0,0,0,.6)'; g.fillText('%', m + .002 * S, m - .295 * S + .003 * S); g.fillStyle = 'rgba(242,232,204,.75)'; g.fillText('%', m, m - .295 * S);
+    // vetro bombato: riflesso morbido in alto a sinistra e filo di luce sul bordo
+    g.save(); g.beginPath(); g.arc(m, m, .424 * S, 0, TAU); g.clip();
+    var rg = g.createLinearGradient(m - .3 * S, m - .4 * S, m + .1 * S, m);
+    rg.addColorStop(0, 'rgba(255,255,255,.13)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.beginPath(); g.ellipse(m - .06 * S, m - .2 * S, .33 * S, .19 * S, -.5, 0, TAU); g.fillStyle = rg; g.fill();
+    g.strokeStyle = lin(g, 0, 0, S, S, [0, 'rgba(255,255,255,.22)', .45, 'rgba(255,255,255,0)', 1, 'rgba(255,255,255,.06)']); g.lineWidth = .006 * S; g.beginPath(); g.arc(m, m, .418 * S, 0, TAU); g.stroke();
     g.restore();
     return c;
   }
-  // Medaglione al centro: copre il perno della lancetta e regge la percentuale
+  // Medaglione al centro: cupola di ottone che copre il perno della lancetta e regge la percentuale
   function buildHub(){
-    var c = layer(S), g = c.getContext('2d'), m = S / 2;
-    g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = .02 * S; g.shadowOffsetY = .006 * S;
-    g.beginPath(); g.arc(m, m, .215 * S, 0, 2 * Math.PI); g.fillStyle = '#0c1818'; g.fill(); g.restore();
-    var hg = g.createRadialGradient(m, m * .9, S * .01, m, m, .2 * S);
-    hg.addColorStop(0, '#1c3735'); hg.addColorStop(1, '#0b1616');
-    g.beginPath(); g.arc(m, m, .2 * S, 0, 2 * Math.PI); g.fillStyle = hg; g.fill();
-    annulus(g, m, .215 * S, .199 * S, metal(g, S, '#f0dc8e', '#c9a227', '#6f540f'));
-    annulus(g, m, .192 * S, .186 * S, metal(g, S, '#dba26a', '#b87333', '#6a3f17'));
+    var S = D, c = layer(S), g = c.getContext('2d'), m = S / 2, rnd = rng(11);
+    g.save(); shadowOn(g, S * .02, .7); g.beginPath(); g.arc(m, m, .215 * S, 0, TAU); g.fillStyle = '#0c1818'; g.fill(); g.restore();
+    var hg = g.createRadialGradient(m - .05 * S, m - .07 * S, S * .01, m, m, .2 * S);
+    hg.addColorStop(0, '#26504c'); hg.addColorStop(.6, '#102523'); hg.addColorStop(1, '#091514');
+    g.beginPath(); g.arc(m, m, .2 * S, 0, TAU); g.fillStyle = hg; g.fill();
+    annulus(g, m, m, .215 * S, .199 * S, ringGrad(g, m, m, 'brass'));
+    brushRing(g, m, m, .215 * S, .199 * S, rnd, 30);
+    g.lineWidth = Math.max(.8, .003 * S); g.strokeStyle = lin(g, 0, 0, S, S, [0, 'rgba(255,250,220,.8)', .5, 'rgba(255,250,220,0)', 1, 'rgba(0,0,0,.5)']); g.beginPath(); g.arc(m, m, .2135 * S, 0, TAU); g.stroke();
+    annulus(g, m, m, .192 * S, .186 * S, ringGrad(g, m, m, 'copper'));
+    g.strokeStyle = lin(g, 0, 0, S, S, [0, 'rgba(0,0,0,.55)', 1, 'rgba(255,220,170,.35)']); g.beginPath(); g.arc(m, m, .1925 * S, 0, TAU); g.stroke();
     return c;
+  }
+
+  // ---- Ingranaggi: profilo con denti trapezoidali, finestre nel disco, mozzo con viti. Il disco gira; la luce e l'ombra non girano.
+  var PALETTES = {
+    brass:  {hi: '#f3e3a0', mid: '#c9a227', lo: '#6f540f', edge: '#3a2a06', side: '#4a360a'},
+    copper: {hi: '#efbd8c', mid: '#b87333', lo: '#5e3314', edge: '#2e1608', side: '#4a2610'}
+  };
+  function gearPath(g, n, ro, rr, cx, cy){
+    var p = TAU / n, hr = .27 * p, ht = .15 * p, i, a;
+    g.beginPath();
+    for (i = 0; i < n; i++){
+      a = i * p;
+      g.lineTo(cx + Math.cos(a - hr) * rr, cy + Math.sin(a - hr) * rr);
+      g.lineTo(cx + Math.cos(a - ht) * ro, cy + Math.sin(a - ht) * ro);
+      g.lineTo(cx + Math.cos(a + ht) * ro, cy + Math.sin(a + ht) * ro);
+      g.lineTo(cx + Math.cos(a + hr) * rr, cy + Math.sin(a + hr) * rr);
+    }
+    g.closePath();
+  }
+  function makeGear(n, rp, cx, cy, pal, seed, windows){
+    var ro = rp + .0075 * W, rr = rp - .0085 * W, pad = Math.ceil(.03 * W), sz = Math.ceil(2 * ro) + 2 * pad, m = sz / 2, rnd = rng(seed), P = PALETTES[pal], i, a;
+    var body = layer(sz), g = body.getContext('2d');
+    gearPath(g, n, ro, rr, m, m);
+    var gr = g.createRadialGradient(m - ro * .35, m - ro * .4, ro * .05, m, m, ro * 1.05);
+    gr.addColorStop(0, P.hi); gr.addColorStop(.45, P.mid); gr.addColorStop(1, P.lo);
+    g.fillStyle = gr; g.fill();
+    g.save(); gearPath(g, n, ro, rr, m, m); g.clip();
+    for (i = 0; i < 70; i++){ var r = ro * (.3 + .72 * rnd()); g.lineWidth = Math.max(.5, ro / 90); g.strokeStyle = rnd() < .5 ? 'rgba(255,245,200,' + (.04 + .08 * rnd()) + ')' : 'rgba(0,0,0,' + (.05 + .09 * rnd()) + ')'; g.beginPath(); g.arc(m, m, r, 0, TAU); g.stroke(); }
+    verdigris(g, m - ro, m - ro, 2 * ro, 2 * ro, rnd, 9, .22);
+    // anello della ruota: bordo interno smussato
+    g.lineWidth = Math.max(1, ro * .035); g.strokeStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.arc(m, m, rr * .86, 0, TAU); g.stroke();
+    g.strokeStyle = 'rgba(255,245,200,.3)'; g.beginPath(); g.arc(m, m, rr * .86 + g.lineWidth, 0, TAU); g.stroke();
+    g.restore();
+    // finestre (si vede lo sfondo attraverso): quattro settori tra il mozzo e la corona
+    if (windows){
+      g.save(); g.globalCompositeOperation = 'destination-out';
+      var q = windows, ri = ro * .36, rw = rr * .8, gap = .16;
+      for (i = 0; i < q; i++){ var a0 = i * TAU / q + gap, a1 = (i + 1) * TAU / q - gap; g.beginPath(); g.arc(m, m, rw, a0, a1); g.arc(m, m, ri, a1, a0, true); g.closePath(); g.fill(); }
+      g.restore();
+      // bordo delle finestre (spessore del metallo)
+      g.save(); g.lineWidth = Math.max(1, ro * .03);
+      for (i = 0; i < q; i++){ var b0 = i * TAU / q + gap, b1 = (i + 1) * TAU / q - gap; g.beginPath(); g.arc(m, m, rw, b0, b1); g.arc(m, m, ri, b1, b0, true); g.closePath(); g.strokeStyle = 'rgba(0,0,0,.45)'; g.stroke(); }
+      g.restore();
+    }
+    // mozzo rialzato con quattro viti e perno al centro
+    var hr = ro * .3;
+    var hg = g.createRadialGradient(m - hr * .4, m - hr * .45, hr * .05, m, m, hr); hg.addColorStop(0, P.hi); hg.addColorStop(.5, P.mid); hg.addColorStop(1, P.lo);
+    g.beginPath(); g.arc(m, m, hr, 0, TAU); g.fillStyle = hg; g.fill(); g.lineWidth = Math.max(1, ro * .03); g.strokeStyle = 'rgba(0,0,0,.55)'; g.stroke();
+    for (i = 0; i < 4; i++){ a = i * TAU / 4 + .4; screwHead(g, m + Math.cos(a) * hr * .62, m + Math.sin(a) * hr * .62, Math.max(1.4, ro * .062), a * 1.7); }
+    // contorno scuro del profilo
+    gearPath(g, n, ro, rr, m, m); g.lineWidth = Math.max(1, ro * .03); g.strokeStyle = P.edge; g.stroke();
+    // sagoma per lo spessore (si disegna sfalsata, sempre verso in basso a destra) e ombra morbida
+    var sil = layer(sz), s = sil.getContext('2d'); gearPath(s, n, ro, rr, m, m); s.fillStyle = P.side; s.fill();
+    var sh = layer(sz), h = sh.getContext('2d'); h.shadowColor = 'rgba(0,0,0,.55)'; h.shadowBlur = .014 * W; h.shadowOffsetX = sz; gearPath(h, n, ro, rr, m - sz, m); h.fillStyle = '#000'; h.fill();
+    // luce che non gira: corona e mozzo
+    var lit = layer(sz), l = lit.getContext('2d');
+    l.beginPath(); l.arc(m, m, rr, 0, TAU); l.arc(m, m, rr * .86, 0, TAU, true); l.fillStyle = lin(l, m - ro, m - ro, m + ro, m + ro, [0, 'rgba(255,250,215,.3)', .5, 'rgba(255,250,215,0)', 1, 'rgba(0,0,0,.34)']); l.fill();
+    l.beginPath(); l.arc(m, m, hr, 0, TAU); l.fillStyle = lin(l, m - hr, m - hr, m + hr, m + hr, [0, 'rgba(255,250,215,.25)', .55, 'rgba(255,250,215,0)', 1, 'rgba(0,0,0,.3)']); l.fill();
+    l.beginPath(); l.arc(m - hr * .45, m - hr * .5, hr * .16, 0, TAU); l.fillStyle = 'rgba(255,255,245,.45)'; l.fill();
+    return {n: n, rp: rp, ro: ro, rr: rr, cx: cx, cy: cy, sz: sz, body: body, sil: sil, shadow: sh, lit: lit, ang: 0, dir: 1, ratio: 1, ph: 0};
+  }
+  function buildGears(){
+    var big = makeGear(14, .078 * W, .092 * W, .80 * W, 'brass', 21, 4);
+    var pitch = TAU * big.rp / big.n, n2 = 7, rp2 = pitch * n2 / TAU;
+    var dist = big.rp + rp2, phi = -100 * Math.PI / 180;
+    var small = makeGear(n2, rp2, big.cx + Math.cos(phi) * dist, big.cy + Math.sin(phi) * dist, 'copper', 33, 0);
+    // i denti si incastrano: a 0 gradi un dente del grande sta nella direzione del piccolo e un vuoto del piccolo sta di fronte
+    big.ang = phi; small.ang = phi + Math.PI - Math.PI / small.n;
+    small.dir = -1; small.ratio = big.n / small.n; big.ph = big.ang; small.ph = small.ang;
+    var right = makeGear(12, .078 * W, .908 * W, .80 * W, 'copper', 45, 4);
+    right.dir = -1; right.ph = right.ang = .2;
+    return [big, small, right];
+  }
+
+  // ---- Tubi e sfiati (parte ferma): rame in rilievo con ossido leggero, flange di ottone con bulloni, bocchetta a tromba
+  function pipeV(g, x, y0, y1, w, rnd){
+    var x0 = x - w / 2, h = y1 - y0;
+    g.save(); shadowOn(g, W * .008, .55);
+    g.fillStyle = lin(g, x0, 0, x0 + w, 0, [0, '#4a2a10', .2, '#eab98a', .42, '#c98544', .75, '#6a3f17', 1, '#2f1c0a']); g.fillRect(x0, y0, w, h); shadowOff(g); g.restore();
+    brushRect(g, x0, y0, w, h, rnd, 26, true); verdigris(g, x0, y0, w, h, rnd, 6, .22);
+  }
+  function flange(g, x, y, w, rnd){
+    var h = .02 * W, x0 = x - w / 2;
+    g.save(); shadowOn(g, W * .008, .6);
+    g.fillStyle = lin(g, x0, 0, x0 + w, 0, [0, '#5e470c', .2, '#fff0b0', .45, '#c9a227', .8, '#6f540f', 1, '#3a2a06']); g.fillRect(x0, y - h / 2, w, h); shadowOff(g); g.restore();
+    g.fillStyle = 'rgba(255,255,230,.35)'; g.fillRect(x0, y - h / 2, w, Math.max(1, h * .14)); g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(x0, y + h / 2 - Math.max(1, h * .14), w, Math.max(1, h * .14));
+    brushRect(g, x0, y - h / 2, w, h, rnd, 8, false);
+    var r = Math.max(1.4, h * .24); rivet(g, x0 + w * .2, y, r); rivet(g, x0 + w * .5, y, r); rivet(g, x0 + w * .8, y, r);
+  }
+  function nozzle(g, x, y, w){
+    var tw = w * 1.9, h = .034 * W;
+    g.save(); shadowOn(g, W * .008, .55);
+    g.beginPath(); g.moveTo(x - w / 2, y + h); g.quadraticCurveTo(x - w / 2, y + h * .35, x - tw / 2, y); g.lineTo(x + tw / 2, y); g.quadraticCurveTo(x + w / 2, y + h * .35, x + w / 2, y + h); g.closePath();
+    g.fillStyle = lin(g, x - tw / 2, 0, x + tw / 2, 0, [0, '#5e470c', .2, '#fff0b0', .45, '#c9a227', .8, '#6f540f', 1, '#3a2a06']); g.fill(); shadowOff(g); g.restore();
+    // bocca vista un po' dall'alto: ellisse scura con labbro di ottone
+    g.beginPath(); g.ellipse(x, y, tw / 2, tw * .17, 0, 0, TAU); g.fillStyle = lin(g, x, y - tw * .17, x, y + tw * .17, [0, '#050909', 1, '#1b2a28']); g.fill();
+    g.lineWidth = Math.max(1, W * .0035); g.strokeStyle = lin(g, x - tw / 2, y, x + tw / 2, y, [0, '#fff0b0', .6, '#c9a227', 1, '#5e470c']); g.stroke();
+    g.beginPath(); g.ellipse(x, y, tw * .36, tw * .09, 0, 0, TAU); g.fillStyle = 'rgba(79,184,163,.1)'; g.fill();
+  }
+  function buildBack(){
+    var c = layer(W, H), g = c.getContext('2d'), rnd = rng(3), s;
+    var pw = .034 * W, px = [.052 * W, .948 * W], y0 = .185 * W, y1 = .60 * W;
+    var cy = OY + D / 2;
+    for (s = 0; s < 2; s++){
+      var x = px[s], inner = s ? OX + D - .02 * W : OX + .02 * W;
+      // ramo orizzontale che entra nel quadrante all'altezza del centro
+      var bx0 = Math.min(x, inner), bw = Math.abs(inner - x), bh = .026 * W;
+      g.save(); shadowOn(g, W * .008, .55);
+      g.fillStyle = lin(g, 0, cy - bh / 2, 0, cy + bh / 2, [0, '#eab98a', .35, '#c98544', .8, '#5a3213', 1, '#2f1c0a']); g.fillRect(bx0, cy - bh / 2, bw, bh); shadowOff(g); g.restore();
+      brushRect(g, bx0, cy - bh / 2, bw, bh, rnd, 12, false); verdigris(g, bx0, cy - bh / 2, bw, bh, rnd, 3, .2);
+      pipeV(g, x, y0 + .034 * W, y1, pw, rnd);
+      flange(g, x, y0 + .034 * W + .004 * W, pw * 1.7, rnd); flange(g, x, .42 * W, pw * 1.7, rnd); flange(g, x, y1 - .006 * W, pw * 1.9, rnd);
+      nozzle(g, x, y0, pw, 0);
+      // snodo sferico dove il ramo incontra il tubo
+      g.save(); shadowOn(g, W * .008, .55); var sr = .024 * W, sg = g.createRadialGradient(x - sr * .4, cy - sr * .45, sr * .05, x, cy, sr);
+      sg.addColorStop(0, '#fff0b0'); sg.addColorStop(.45, '#c9a227'); sg.addColorStop(1, '#4f3b08'); g.beginPath(); g.arc(x, cy, sr, 0, TAU); g.fillStyle = sg; g.fill(); shadowOff(g); g.restore();
+      g.beginPath(); g.arc(x - sr * .4, cy - sr * .45, sr * .2, 0, TAU); g.fillStyle = 'rgba(255,255,240,.6)'; g.fill();
+    }
+    return c;
+  }
+  function buildWheel(){
+    var r = .034 * W, sz = Math.ceil(2 * r) + 4, m = sz / 2, c = layer(sz), g = c.getContext('2d'), i;
+    g.save(); g.translate(m, m);
+    g.lineCap = 'round'; g.lineWidth = Math.max(1.2, r * .13); g.strokeStyle = '#7a5c12';
+    for (i = 0; i < 4; i++){ g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(i * TAU / 4 + .3) * r * .85, Math.sin(i * TAU / 4 + .3) * r * .85); g.stroke(); }
+    g.lineWidth = Math.max(1.4, r * .2); g.strokeStyle = lin(g, -r, -r, r, r, [0, '#fff0b0', .5, '#c9a227', 1, '#4f3b08']); g.beginPath(); g.arc(0, 0, r * .88, 0, TAU); g.stroke();
+    g.lineWidth = Math.max(.6, r * .05); g.strokeStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.arc(0, 0, r * .98, 0, TAU); g.stroke(); g.beginPath(); g.arc(0, 0, r * .78, 0, TAU); g.stroke();
+    screwHead(g, 0, 0, r * .24, .6);
+    g.restore();
+    return c;
+  }
+  function buildPuff(){
+    var c = layer(64), g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(244,250,244,.95)'); gr.addColorStop(.45, 'rgba(226,238,230,.55)'); gr.addColorStop(1, 'rgba(210,226,220,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    return c;
+  }
+
+  function rebuild(){
+    back = buildBack(); base = buildBase(); hub = buildHub(); gears = buildGears(); wheelSp = buildWheel(); if (!puff) puff = buildPuff();
   }
   function size(){
     var w = Math.round(cv.clientWidth * Math.min(window.devicePixelRatio || 1, 3));
     if (!w) return false;
-    if (w !== S || !base){ S = w; cv.width = cv.height = S; base = buildBase(); hub = buildHub(); }
+    if (w !== W || !base){
+      W = w; H = Math.round(W * .95); D = Math.round(W * .78); OX = Math.round((W - D) / 2); OY = Math.round(.15 * W);
+      cv.width = W; cv.height = H; rebuild();
+    }
     return true;
   }
+
+  // ---- Vapore: a sbuffi, mai continuo. Ogni sbuffo è un gruppetto di particelle morbide che salgono, si allargano e svaniscono.
+  function load(){
+    var w = data.watt === null ? 0 : clamp((Math.abs(data.watt) - 5) / 20, 0, 1), t = data.temp === null ? 0 : clamp((data.temp - 32) / 12, 0, 1);
+    return Math.max(w, t);
+  }
+  function interval(){ return (data.plugged ? 6 + 4 * Math.random() : 25 + 10 * Math.random()) * (1 - .5 * load()); }
+  function schedule(first){
+    var iv = interval();
+    nextVent = clock + (first ? iv * (.35 + .3 * Math.random()) : iv);
+    if (data.plugged && data.level !== null && data.level >= 100 && !nextPress) nextPress = clock + 8 + 12 * Math.random();
+    if (!(data.plugged && data.level !== null && data.level >= 100)) nextPress = 0;
+  }
+  function vent(kind){
+    var lo = load(), big = kind === 'pressure', n = big ? 16 : Math.round(5 + 4 * lo), sz = big ? 2.1 : 1 + .6 * lo, sides = big ? [0, 1] : [ventSide];
+    if (!big) ventSide = 1 - ventSide;
+    sides.forEach(function(sd){
+      for (var i = 0; i < n; i++) queue.push({at: clock + (big ? .9 : .5) * Math.pow(i / n, 1.4) + Math.random() * .05, side: sd, sz: sz, big: big});
+      wheelKick[sd] = big ? 1.6 : .8;
+    });
+  }
+  function emit(q){
+    if (parts.length >= MAXP) return;
+    var u = W / 1000, x = (q.side ? .948 : .052) * W + (Math.random() - .5) * 8 * u, y = .178 * W;
+    parts.push({x: x, y: y, vx: (q.side ? -1 : 1) * (4 + 10 * Math.random()) * u + (Math.random() - .5) * 14 * u, vy: -(q.big ? 150 : 100) * u * (.75 + .5 * Math.random()),
+      age: 0, life: (q.big ? 2.4 : 1.7) * (.8 + .4 * Math.random()), r0: (8 + 3 * Math.random()) * u * q.sz, r1: (22 + 9 * Math.random()) * u * q.sz, a0: q.big ? .55 : .4, ph: Math.random() * TAU});
+  }
+  function stepSim(dt){
+    clock += dt;
+    var tgt = data.plugged ? 16 + 8 * load() : 4;
+    spTarget = tgt; spCur += (spTarget - spCur) * (1 - Math.exp(-dt / 1.1));
+    var i;
+    gears[0].ang += gears[0].dir * spCur * Math.PI / 180 * dt;
+    gears[1].ang = gears[1].ph + (gears[0].ang - gears[0].ph) * -gears[1].ratio;
+    gears[2].ang += gears[2].dir * spCur * .95 * Math.PI / 180 * dt;
+    if (!nextVent) schedule(true);
+    if (clock >= nextVent){ vent('puff'); schedule(false); }
+    if (nextPress && clock >= nextPress){ vent('pressure'); nextPress = data.plugged && data.level !== null && data.level >= 100 ? clock + 18 + 14 * Math.random() : 0; }
+    for (i = queue.length - 1; i >= 0; i--) if (queue[i].at <= clock){ emit(queue[i]); queue.splice(i, 1); }
+    for (i = parts.length - 1; i >= 0; i--){
+      var p = parts[i]; p.age += dt;
+      if (p.age >= p.life){ parts.splice(i, 1); continue; }
+      p.vy *= Math.exp(-1.5 * dt); p.vx *= Math.exp(-.8 * dt); p.vx += Math.sin(clock * 2.3 + p.ph) * 14 * (W / 1000) * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+    }
+    for (i = 0; i < 2; i++){ wheelKick[i] = Math.max(0, wheelKick[i] - dt * 1.1); wheelAng[i] += wheelKick[i] * 5 * dt * (i ? -1 : 1); }
+    // lancetta: molla con un po' di inerzia (supera appena il livello e si assesta), poi un tremolio piccolissimo
+    var steps = Math.max(1, Math.ceil(dt / .016)), h = dt / steps;
+    for (i = 0; i < steps; i++){ var acc = 90 * (target - cur) - 12 * vel; vel += acc * h; cur += vel * h; }
+    if (Math.abs(target - cur) < .03 && Math.abs(vel) < .15){ cur = target; vel = 0; }
+    var amp = .1 + .2 * load() + (data.plugged ? .05 : 0);
+    tre = frozen ? 0 : amp * (Math.sin(clock * 37) + .6 * Math.sin(clock * 53 + 1.3) + .4 * Math.sin(clock * 91 + .4)) / 2;
+  }
+
   function draw(){
     if (!on() || !size()) return;
-    var m = S / 2, i;
+    var m = D / 2, i, S = D;
     var text = css('--text', '#f2e8cc'), label = css('--label', '#e4d8b6'), ok = css('--ok', '#4fb8a3'), low = css('--low', '#ec7f5f'), copper = css('--copper', '#b87333');
     var isLow = data.level !== null && data.level <= 20, tone = isLow ? low : ok;
-    ctx.clearRect(0, 0, S, S);
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(back, 0, 0);
+    // ingranaggi: ombra, spessore (due copie sfalsate in basso a destra), disco che gira, luce ferma
+    var k = Math.max(1, W / 340);
+    gears.forEach(function(gr){
+      var h = gr.sz / 2;
+      ctx.drawImage(gr.shadow, gr.cx - h + .012 * W, gr.cy - h + .016 * W);
+      for (var e = 2; e >= 1; e--){ ctx.save(); ctx.translate(gr.cx + e * .9 * k, gr.cy + e * 1.3 * k); ctx.rotate(gr.ang); ctx.drawImage(gr.sil, -h, -h); ctx.restore(); }
+      ctx.save(); ctx.translate(gr.cx, gr.cy); ctx.rotate(gr.ang); ctx.drawImage(gr.body, -h, -h); ctx.restore();
+      ctx.drawImage(gr.lit, gr.cx - h, gr.cy - h);
+    });
+    // volantini sui tubi: si muovono un poco a ogni sbuffo
+    for (i = 0; i < 2; i++){ var wh = wheelSp.width / 2; ctx.save(); ctx.translate((i ? .948 : .052) * W, .36 * W); ctx.rotate(wheelAng[i]); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = .008 * W; ctx.shadowOffsetX = .004 * W; ctx.shadowOffsetY = .007 * W; ctx.drawImage(wheelSp, -wh, -wh); ctx.restore(); }
+    // quadrante
+    ctx.save(); ctx.translate(OX, OY);
     ctx.drawImage(base, 0, 0);
-    // anello di avanzamento attorno al medaglione: segue la lancetta
     ctx.lineCap = 'round'; ctx.lineWidth = .014 * S;
-    ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); ctx.arc(m, m, .245 * S, A0, A0 + SWEEP); ctx.stroke();
+    ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.beginPath(); ctx.arc(m, m, .245 * S, A0, A0 + SWEEP); ctx.stroke();
     if (cur > .3){ ctx.strokeStyle = tone; ctx.beginPath(); ctx.arc(m, m, .245 * S, A0, ang(cur)); ctx.stroke(); }
-    // lancetta: ottone e ambra, con ombra; il perno sta sotto il medaglione
-    ctx.save(); ctx.translate(m, m); ctx.rotate(ang(cur));
-    ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = .014 * S; ctx.shadowOffsetX = .005 * S; ctx.shadowOffsetY = .008 * S;
-    var ng = ctx.createLinearGradient(0, -.024 * S, 0, .024 * S);
-    ng.addColorStop(0, '#ffd978'); ng.addColorStop(.5, '#f0a62a'); ng.addColorStop(1, '#a86a12');
-    ctx.beginPath(); ctx.moveTo(-.06 * S, 0); ctx.lineTo(0, -.022 * S); ctx.lineTo(.405 * S, 0); ctx.lineTo(0, .022 * S); ctx.closePath();
-    ctx.fillStyle = ng; ctx.fill(); ctx.shadowColor = 'transparent'; ctx.lineWidth = .003 * S; ctx.strokeStyle = 'rgba(40,24,4,.7)'; ctx.stroke();
+    // lancetta in rilievo: metà illuminata e metà in ombra (secondo la luce), contrappeso, ombra sul quadrante che segue
+    var a = ang(cur + tre), len = .405 * S;
+    ctx.save(); ctx.translate(m, m); ctx.rotate(a);
+    ctx.shadowColor = 'rgba(0,0,0,.65)'; ctx.shadowBlur = .016 * S; ctx.shadowOffsetX = .012 * S; ctx.shadowOffsetY = .018 * S;
+    var lit = Math.sin(LIGHT - a) > 0;                      // il lato "destro" della lancetta (y > 0) è illuminato?
+    ctx.beginPath(); ctx.moveTo(-.07 * S, 0); ctx.lineTo(0, -.022 * S); ctx.lineTo(len, 0); ctx.lineTo(0, .022 * S); ctx.closePath(); ctx.fillStyle = '#7a4a0c'; ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.beginPath(); ctx.moveTo(-.07 * S, 0); ctx.lineTo(0, -.022 * S); ctx.lineTo(len, 0); ctx.closePath(); ctx.fillStyle = lit ? '#b8741a' : '#ffd978'; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-.07 * S, 0); ctx.lineTo(0, .022 * S); ctx.lineTo(len, 0); ctx.closePath(); ctx.fillStyle = lit ? '#ffd978' : '#b8741a'; ctx.fill();
+    ctx.lineWidth = .003 * S; ctx.strokeStyle = 'rgba(40,24,4,.75)'; ctx.beginPath(); ctx.moveTo(-.07 * S, 0); ctx.lineTo(0, -.022 * S); ctx.lineTo(len, 0); ctx.lineTo(0, .022 * S); ctx.closePath(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(.02 * S, 0); ctx.lineTo(len * .96, 0); ctx.lineWidth = .0025 * S; ctx.strokeStyle = 'rgba(255,245,200,.5)'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(-.07 * S, 0, .018 * S, 0, TAU); ctx.fillStyle = '#c9a227'; ctx.fill(); ctx.lineWidth = .003 * S; ctx.strokeStyle = 'rgba(40,24,4,.7)'; ctx.stroke();
     ctx.restore();
     ctx.drawImage(hub, 0, 0);
-    // percentuale al centro (crema) e fulmine se è collegato un caricatore
+    // percentuale al centro (crema, con una piccola ombra) e fulmine se è collegato un caricatore
     var num = data.level === null ? data.nd : String(Math.round(data.level));
-    var big = .16 * S, small = .085 * S, gap = .01 * S, w;
+    var big = .16 * S, small = .085 * S, gap = .01 * S, w, w1, w2;
     ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillStyle = text;
     for (;;){
-      ctx.font = '700 ' + big + 'px ' + SERIF; var w1 = ctx.measureText(num).width;
-      ctx.font = '600 ' + small + 'px ' + SERIF; var w2 = data.level === null ? 0 : ctx.measureText('%').width;
+      ctx.font = '700 ' + big + 'px ' + SERIF; w1 = ctx.measureText(num).width;
+      ctx.font = '600 ' + small + 'px ' + SERIF; w2 = data.level === null ? 0 : ctx.measureText('%').width;
       w = w1 + (w2 ? gap + w2 : 0);
       if (w <= .33 * S || big < .08 * S) break;
       big *= .93; small *= .93;
     }
     var x0 = m - w / 2, yb = m + .06 * S;
+    ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = .006 * S; ctx.shadowOffsetX = .003 * S; ctx.shadowOffsetY = .004 * S;
     ctx.font = '700 ' + big + 'px ' + SERIF; ctx.fillText(num, x0, yb);
     if (w2){ ctx.font = '600 ' + small + 'px ' + SERIF; ctx.fillText('%', x0 + w1 + gap, yb); }
+    ctx.shadowColor = 'transparent';
     if (data.plugged){
       var bx = m, by = m - .105 * S, bs = .05 * S;
       ctx.beginPath(); ctx.moveTo(bx + .2 * bs, by - bs); ctx.lineTo(bx - .6 * bs, by + .15 * bs); ctx.lineTo(bx - .05 * bs, by + .15 * bs);
       ctx.lineTo(bx - .25 * bs, by + bs); ctx.lineTo(bx + .6 * bs, by - .2 * bs); ctx.lineTo(bx + .05 * bs, by - .2 * bs); ctx.closePath();
       ctx.fillStyle = '#f0a62a'; ctx.fill();
     }
-    // stato sotto il medaglione, nello spazio libero in basso, con la spia (verde acqua, rossa se scarica)
+    // stato sotto il medaglione, con la spia (verde acqua, rossa se scarica)
     var st = data.text || '', sf = .058 * S, ty = m + .345 * S;
     ctx.font = '500 ' + sf + 'px ' + SERIF;
     var sw = ctx.measureText(st).width, maxw = .4 * S;
     if (sw > maxw){ sf *= maxw / sw; ctx.font = '500 ' + sf + 'px ' + SERIF; sw = ctx.measureText(st).width; }
     var lx = m - (sw + .04 * S) / 2;
-    ctx.beginPath(); ctx.arc(lx + .012 * S, ty, .011 * S, 0, 2 * Math.PI); ctx.fillStyle = tone; ctx.fill();
+    ctx.beginPath(); ctx.arc(lx + .012 * S, ty, .011 * S, 0, TAU); ctx.fillStyle = tone; ctx.fill();
     ctx.lineWidth = Math.max(.6, .002 * S); ctx.strokeStyle = copper; ctx.stroke();
     ctx.textBaseline = 'middle'; ctx.fillStyle = label; ctx.fillText(st, lx + .04 * S, ty + .002 * S);
+    ctx.restore();
+    // vapore sopra tutto
+    for (i = 0; i < parts.length; i++){
+      var p = parts[i], f = p.age / p.life, al = p.a0 * Math.pow(1 - f, 1.3) * Math.min(1, p.age / .12), r = p.r0 + (p.r1 - p.r0) * Math.sqrt(f);
+      al *= clamp(p.y / (r * 1.4), 0, 1) * clamp(Math.min(p.x, W - p.x) / (r * .9), 0, 1);   // sfuma prima del bordo del disegno
+      ctx.globalAlpha = al; ctx.drawImage(puff, p.x - r, p.y - r, 2 * r, 2 * r);
+    }
+    ctx.globalAlpha = 1;
   }
-  // Lancetta: si avvicina al livello con un'uscita dolce (circa mezzo secondo) e si ferma; fuori dal tema, o a pagina nascosta, non gira nulla.
+
+  // ---- Ciclo: gira solo se serve (tema, pagina visibile, scheda sullo schermo, movimento non ridotto); altrimenti si ferma del tutto.
+  function active(){ return !frozen && on() && !document.hidden && inView && !reduce.matches && cv.clientWidth > 0; }
   function frame(ts){
     raf = 0;
-    if (!on()) return;
-    var dt = prev ? Math.min(ts - prev, 250) : 16; prev = ts;
-    cur += (target - cur) * (1 - Math.exp(-dt / 130));
-    if (Math.abs(target - cur) < .04){ cur = target; prev = 0; draw(); return; }
-    draw();
+    if (!active()) return;
+    if (ts - lastDraw < FRAME - 2){ raf = requestAnimationFrame(frame); return; }
+    var dt = prev ? Math.min((ts - prev) / 1000, .1) : .016; prev = ts; lastDraw = ts;
+    stepSim(dt); draw();
     raf = requestAnimationFrame(frame);
   }
   function go(){
     if (!on()) return;
-    if (reduce.matches || document.hidden){ cur = target; draw(); return; }
+    if (!active()){
+      if (raf){ cancelAnimationFrame(raf); raf = 0; }
+      if (!(frozen && keep)){ cur = target; vel = 0; }
+      tre = 0; draw(); return;
+    }
     if (!raf){ prev = 0; raf = requestAnimationFrame(frame); }
   }
   window.gauge = {
-    // La pagina dà livello (0-100 o null), testo dello stato e se c'è un caricatore collegato.
-    set: function(level, text, plugged, nd){
-      data = {level: level === null || level === undefined ? null : Math.max(0, Math.min(100, +level)), text: text || '', plugged: !!plugged, nd: nd || '--'};
+    // La pagina dà livello (0-100 o null), testo dello stato, se c'è un caricatore, il segno «non disponibile» e (a parte) potenza in W e temperatura in °C.
+    set: function(level, text, plugged, nd, extra){
+      var was = data.plugged;
+      data = {level: level === null || level === undefined ? null : clamp(+level, 0, 100), text: text || '', plugged: !!plugged, nd: nd || '--',
+        watt: extra && typeof extra.watt === 'number' ? extra.watt : null, temp: extra && typeof extra.temp === 'number' ? extra.temp : null};
       target = data.level === null ? 0 : data.level;
+      if (was !== data.plugged && nextVent){ var lim = clock + interval(); if (nextVent > lim) nextVent = lim; }
+      if (!(data.plugged && data.level !== null && data.level >= 100)) nextPress = 0; else if (!nextPress) nextPress = clock + 8 + 12 * Math.random();
       go();
     },
     theme: function(){ base = null; if (on()) { draw(); go(); } },
-    state: function(){ return {cur: cur, target: target, size: S, animating: !!raf}; }
+    // per le prove: fa avanzare la simulazione senza aspettare i frame, scatta uno sbuffo, ridisegna
+    step: function(dt){ stepSim(dt); draw(); },
+    vent: function(kind){ vent(kind || 'puff'); },
+    freeze: function(f, k){ frozen = !!f; keep = !!k; if (frozen && raf){ cancelAnimationFrame(raf); raf = 0; } tre = 0; if (on()){ go(); } },
+    state: function(){
+      return {cur: cur, target: target, size: W, w: W, h: H, dial: D, animating: !!raf, vel: vel, tremor: tre, particles: parts.length, queued: queue.length, load: load(), interval: null,
+        nextVent: nextVent, nextPress: nextPress, clock: clock, speed: spCur, gears: gears.map(function(g){ return {n: g.n, ang: g.ang, cx: g.cx, cy: g.cy, ro: g.ro, rr: g.rr, rp: g.rp}; }), wheel: wheelAng.slice()};
+    }
   };
   window.addEventListener('resize', function(){ if (on()) draw(); });
-  if (window.ResizeObserver) new ResizeObserver(function(){ if (on()) draw(); }).observe(cv);
-  document.addEventListener('visibilitychange', function(){ if (!document.hidden && on()){ if (raf) { cancelAnimationFrame(raf); raf = 0; } go(); } });
-  if (window.gaugeData) window.gauge.set(window.gaugeData.level, window.gaugeData.text, window.gaugeData.plugged, window.gaugeData.nd);
+  if (window.ResizeObserver) new ResizeObserver(function(){ if (on()){ draw(); go(); } }).observe(cv);
+  if (window.IntersectionObserver) new IntersectionObserver(function(e){ inView = e[e.length - 1].isIntersecting; if (inView) go(); else if (raf){ cancelAnimationFrame(raf); raf = 0; } }).observe(cv);
+  document.addEventListener('visibilitychange', function(){ if (raf){ cancelAnimationFrame(raf); raf = 0; } if (!document.hidden && on()) go(); });
+  if (reduce.addEventListener) reduce.addEventListener('change', function(){ if (on()) go(); });
+  if (window.gaugeData) window.gauge.set(window.gaugeData.level, window.gaugeData.text, window.gaugeData.plugged, window.gaugeData.nd, window.gaugeData);
 })();
 
 // ---- Tema: automatico (segue Android), chiaro, scuro, amoled, dinamico, Dieselpunk o Giornale (Android 12+)

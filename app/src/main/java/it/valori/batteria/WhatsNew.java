@@ -32,6 +32,15 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(37, "3.0.0",
+                    new String[]{
+                            "Tema Dieselpunk rifatto: il manometro ora sembra metallo vero, in rilievo, con cornice d'ottone e rame, rivetti, viti e luci e ombre coerenti.",
+                            "Ingranaggi di ottone e rame ai lati che girano piano (più veloci mentre carichi), tubi con valvole e sfiati di vapore a sbuffi: ogni tanto da fermo, più spesso in carica, di più con potenza e temperatura alte, e uno sfiato più forte quando la batteria è carica al 100%.",
+                            "La lancetta ha un po' di inerzia e un tremolio appena visibile. Le animazioni sono leggere e si fermano quando l'app è in secondo piano. Gli altri temi e il widget non cambiano."},
+                    new String[]{
+                            "Dieselpunk theme redone: the gauge now looks like real raised metal, with a brass and copper bezel, rivets, screws and consistent lights and shadows.",
+                            "Brass and copper gears on the sides turn slowly (faster while charging), with pipes, valves and steam vents that puff: now and then at rest, more often while charging, more with high power and temperature, and a stronger vent when the battery is fully charged at 100%.",
+                            "The needle has a little inertia and a barely visible tremble. The animations are light and stop when the app is in the background. Other themes and the widget are unchanged."}),
             new Entry(36, "2.9.0",
                     new String[]{
                             "Nuovo riquadro per il pannello rapido: percentuale, stato di carica e temperatura. Toccalo per aprire Voltly.",
