@@ -1,5 +1,5 @@
+![Voltly](voltly-preview-640.jpg)
 # Voltly
-
 Voltly is a free and open source Android app to check your phone's battery.
 
 [Download](https://github.com/gipasipoca-source/Voltly/releases) | [Telegram](https://t.me/getvoltly) | [Donate with PayPal](https://www.paypal.me/SimonePola92) | [Ko-fi](https://ko-fi.com/simonepola)
