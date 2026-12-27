@@ -32,6 +32,11 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(35, "2.8.12",
+                    new String[]{
+                            "Tolto il pulsante TikTok dalla card «Sostieni il progetto»: restano PayPal, Ko-fi e Telegram."},
+                    new String[]{
+                            "Removed the TikTok button from the \"Support the project\" card: PayPal, Ko-fi and Telegram remain."}),
             new Entry(34, "2.8.11",
                     new String[]{
                             "Nuovo tema Dieselpunk (Dettagli → Aspetto): ottone, rame e verde petrolio in stile art déco anni '30, con la batteria su un manometro analogico dalla lancetta animata. Solo nell'app: il widget non cambia."},
@@ -54,9 +59,9 @@ final class WhatsNew {
                             "Widget: with the background opacity at 0%, text and icons turn white, in both light and dark themes."}),
             new Entry(30, "2.8.7",
                     new String[]{
-                            "Nella scheda Limite, la card «Sostieni il progetto» ha ora quattro pulsanti: PayPal, Ko-fi, Telegram e TikTok."},
+                            "Nella scheda Limite, la card «Sostieni il progetto» ha ora tre pulsanti: PayPal, Ko-fi e Telegram."},
                     new String[]{
-                            "In the Limit tab, the \"Support the project\" card now has four buttons: PayPal, Ko-fi, Telegram and TikTok."}),
+                            "In the Limit tab, the \"Support the project\" card now has three buttons: PayPal, Ko-fi and Telegram."}),
             new Entry(29, "2.8.6",
                     new String[]{
                             "Voltly è il nuovo nome dell'app.",
