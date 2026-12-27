@@ -61,6 +61,21 @@ final class Updates {
         return flow(c).begin(manual, System.currentTimeMillis());
     }
 
+    /** Come begin, per il controllo in secondo piano di WorkManager (UpdateWorker). */
+    static boolean beginBackground(Context c) {
+        return flow(c).beginBackground(System.currentTimeMillis());
+    }
+
+    /** Va mandata ora la notifica di Android per l'ultima versione trovata? */
+    static boolean notificationDue(Context c) {
+        return flow(c).notificationDue(System.currentTimeMillis());
+    }
+
+    /** La notifica per questa versione è stata mandata: non si ripete. */
+    static void notified(Context c, String version) {
+        flow(c).notified(version);
+    }
+
     static void finish(Context c, ReleaseInfo release, boolean manual) {
         flow(c).finish(release, manual, System.currentTimeMillis());
     }

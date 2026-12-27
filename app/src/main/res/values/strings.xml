@@ -75,7 +75,7 @@
     <string name="this_phone_does_not_allow_reading_the">Questo telefono non permette di leggere la batteria dei dispositivi.</string>
     <string name="reading">Lettura in corso…</string>
     <string name="found">"Trovati: "</string>
-    <string name="widget_updates">Aggiornamento del widget</string>
+    <string name="widget_updates">Widget e avviso di carica</string>
     <string name="widget_updating_in_real_time">Widget aggiornato in tempo reale</string>
     <string name="charging_3">in carica</string>
     <string name="fully_charged_2">carica completa</string>
@@ -90,4 +90,15 @@
     <string name="background_opacity">Opacità dello sfondo</string>
     <string name="the_lower_it_is_the_more_of_the_blurre">Più è bassa, più si vede lo sfondo del telefono. A 0% il widget è del tutto trasparente.</string>
     <string name="invalid_value">Valore non valido</string>
+    <string name="channel_charge">Soglia di carica</string>
+    <string name="channel_updates">Aggiornamenti disponibili</string>
+    <string name="charge_alert">Avviso di carica</string>
+    <string name="charge_alert_watching">Avviso di carica attivo</string>
+    <string name="charge_alert_title">Batteria al %1$d%%</string>
+    <string name="charge_alert_text">Hai raggiunto la soglia del %1$d%%. Puoi scollegare il caricatore.</string>
+    <string name="charge_alert_test_title">Prova dell\'avviso di carica</string>
+    <string name="charge_alert_test_text">Così ti avviso quando la batteria arriva al %1$d%%.</string>
+    <string name="update_notif_title">Aggiornamento disponibile</string>
+    <string name="update_notif_text">È disponibile Voltly %1$s. Tocca per aggiornare.</string>
+    <string name="tile_label">Voltly</string>
 </resources>

@@ -82,6 +82,7 @@ public class MainActivity extends Activity implements Runnable {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        handleIntent(getIntent());
         // Aggiornamento scaricato e mai installato di una sessione precedente: si toglie; poi si ascolta lo scaricamento in corso.
         Installer.cleanup(this);
         Installer.setListener(installListener);
@@ -286,6 +287,79 @@ public class MainActivity extends Activity implements Runnable {
             @JavascriptInterface
             public void setAutoUpdates(boolean on) {
                 Updates.setAuto(MainActivity.this, on);
+                // Il controllo in secondo piano (e la notifica) seguono il controllo automatico.
+                UpdateNotifier.sync(MainActivity.this);
+            }
+
+            // ---- Notifiche (Dettagli > Notifiche): avviso di carica, notifica degli aggiornamenti, riquadro del pannello rapido
+
+            /** Impostazioni e stato delle notifiche, in JSON (vedi Alerts.json). */
+            @JavascriptInterface
+            public String getAlerts() {
+                return Alerts.json(MainActivity.this);
+            }
+
+            /** Avviso di carica acceso o spento: il servizio in primo piano e il controllo periodico si adeguano. */
+            @JavascriptInterface
+            public void setChargeAlert(boolean on) {
+                Alerts.setChargeOn(MainActivity.this, on);
+                LiveService.sync(MainActivity.this);
+                ChargeAlert.schedule(MainActivity.this);
+                if (on) {
+                    ChargeAlert.check(MainActivity.this);
+                    runOnUiThread(() -> askNotifications(false));
+                }
+            }
+
+            /** Soglia dell'avviso, 50–100 a passi di 5. */
+            @JavascriptInterface
+            public void setChargeThreshold(int percent) {
+                Alerts.setThreshold(MainActivity.this, percent);
+                ChargeAlert.check(MainActivity.this);
+            }
+
+            @JavascriptInterface
+            public void setChargeSound(boolean on) {
+                Alerts.setSound(MainActivity.this, on);
+            }
+
+            @JavascriptInterface
+            public void setChargeVibrate(boolean on) {
+                Alerts.setVibrate(MainActivity.this, on);
+            }
+
+            /** Manda subito una notifica di prova nel canale dell'avviso di carica; falso se Android non permette le notifiche. */
+            @JavascriptInterface
+            public boolean testChargeAlert() {
+                return ChargeAlert.test(MainActivity.this);
+            }
+
+            /** Notifica di Android per gli aggiornamenti (controllo ogni ora in secondo piano). */
+            @JavascriptInterface
+            public void setUpdateNotify(boolean on) {
+                Alerts.setUpdateOn(MainActivity.this, on);
+                UpdateNotifier.sync(MainActivity.this);
+                if (on) runOnUiThread(() -> askNotifications(false));
+            }
+
+            /** Permesso notifiche: lo chiede (Android 13+) oppure, se non si può più chiedere, apre le impostazioni delle notifiche dell'app. */
+            @JavascriptInterface
+            public void requestNotifications() {
+                runOnUiThread(() -> askNotifications(true));
+            }
+
+            /** Android 13+: propone di aggiungere il riquadro al pannello rapido. */
+            @JavascriptInterface
+            public void addTile() {
+                runOnUiThread(MainActivity.this::addTileService);
+            }
+
+            /** Dopo una notifica di aggiornamento: vero una sola volta, la pagina apre la finestra dell'aggiornamento. */
+            @JavascriptInterface
+            public boolean takeOpenUpdate() {
+                boolean v = openUpdate;
+                openUpdate = false;
+                return v;
             }
 
             /** Scarica l'aggiornamento nella cache dell'app (indirizzo scelto e controllato da Java, mai dalla pagina). */
@@ -323,6 +397,7 @@ public class MainActivity extends Activity implements Runnable {
             @JavascriptInterface
             public void noticeShown(String version) {
                 Updates.noticeShown(MainActivity.this, version == null ? "" : version);
+                UpdateNotifier.cancel(MainActivity.this);
                 pushUpdates();
             }
 
@@ -424,22 +499,108 @@ public class MainActivity extends Activity implements Runnable {
         // Appena concesso il Bluetooth, il widget mostra subito le batterie.
         Devices.invalidate();
         BatteryWidget.updateAll(this);
+        // Notifiche concesse o rifiutate: la pagina aggiorna Dettagli, e se ora si può il servizio dell'avviso riparte.
+        LiveService.sync(this);
+        pushAlerts();
+    }
+
+    /**
+     * Permesso per le notifiche (Android 13+). Con "settings" falso lo chiede soltanto, se Android lo permette ancora; con "settings"
+     * vero, se non si può più chiedere (rifiutato due volte, o notifiche bloccate nelle impostazioni), apre le impostazioni delle notifiche di Voltly.
+     */
+    private void askNotifications(boolean settings) {
+        if (Alerts.allowed(this)) {
+            pushAlerts();
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            SharedPreferences p = getPreferences(MODE_PRIVATE);
+            boolean asked = p.getBoolean("askedNotifications", false) || p.getBoolean("askedNotifications2", false);
+            if (!asked || shouldShowRequestPermissionRationale(NOTIFICATIONS)) {
+                p.edit().putBoolean("askedNotifications2", true).apply();
+                requestPermissions(new String[]{NOTIFICATIONS}, 3);
+                return;
+            }
+        }
+        if (!settings) return;
+        try {
+            startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName()));
+        } catch (RuntimeException e) {
+            // schermata non disponibile: nessuna azione
+        }
+    }
+
+    /** Manda alla pagina le impostazioni delle notifiche (anche il permesso, che può cambiare dalle impostazioni di Android). */
+    private void pushAlerts() {
+        final WebView w = web;
+        if (w == null) return;
+        w.post(() -> w.evaluateJavascript("window.alertsChanged && alertsChanged(" + Alerts.json(this) + ")", null));
+    }
+
+    /** Android 13+: chiede a Android di aggiungere il riquadro Voltly al pannello rapido (la scelta è dell'utente). */
+    private void addTileService() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        try {
+            Tile33.add(this);
+        } catch (RuntimeException e) {
+            // il telefono non lo permette: l'utente può aggiungerlo a mano dal pannello rapido
+        }
+    }
+
+    private static final class Tile33 {
+        static void add(MainActivity a) {
+            android.app.StatusBarManager m = a.getSystemService(android.app.StatusBarManager.class);
+            if (m == null) return;
+            m.requestAddTileService(new ComponentName(a, BatteryTile.class), Lang.s(a, R.string.tile_label),
+                    android.graphics.drawable.Icon.createWithResource(a, R.drawable.ic_tile_battery), a.getMainExecutor(), r -> {
+                    });
+        }
+    }
+
+    /** Aperta dalla notifica di un aggiornamento: la pagina deve mostrare la finestra (vedi takeOpenUpdate). */
+    private volatile boolean openUpdate;
+
+    private void handleIntent(Intent i) {
+        if (i != null && UpdateNotifier.EXTRA_UPDATE.equals(i.getStringExtra(UpdateNotifier.EXTRA))) {
+            i.removeExtra(UpdateNotifier.EXTRA);
+            openUpdate = true;
+            UpdateNotifier.cancel(this);
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleIntent(intent);
+        if (web != null) web.evaluateJavascript("window.noticeTap && noticeTap()", null);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         resumed = true;
+        UpdateNotifier.visible = true;
+        // L'app è aperta: la notifica dell'aggiornamento (se c'è) non serve più, c'è la finestra.
+        UpdateNotifier.cancel(this);
         applyChrome();
         // Automatico, Dinamico e Giornale seguono Android: se nel frattempo sono cambiati sfondo o tema di Android
         // (anche con l'app in secondo piano), la pagina rilegge i colori da sola, senza ricaricarsi.
         web.evaluateJavascript("window.themeChanged && themeChanged()", null);
         LiveService.sync(this);
+        // Notifiche: controllo periodico dell'avviso di carica e degli aggiornamenti (si programmano solo se accesi); la pagina rilegge
+        // le impostazioni perché il permesso può essere cambiato dalle impostazioni di Android.
+        ChargeAlert.schedule(this);
+        ChargeAlert.check(this);
+        UpdateNotifier.sync(this);
+        pushAlerts();
         web.post(this);
         // Tornati da "Installa app sconosciute": se il permesso c'è e l'APK è già scaricato si può continuare senza riscaricare.
         Installer.onResume(this);
-        // Controllo aggiornamenti automatico: solo qui, all'apertura o al ritorno in primo piano (mai dal widget o da servizi),
-        // al massimo uno all'ora (dopo un errore, almeno 15 minuti). La pagina riceve comunque lo stato: i promemoria dipendono da quello.
+        // Controllo aggiornamenti automatico: qui, all'apertura o al ritorno in primo piano (mai dal widget o dai servizi), e in secondo piano
+        // con UpdateWorker (WorkManager, circa ogni ora, per la notifica). Al massimo uno all'ora (dopo un errore, almeno 15 minuti).
+        // La pagina riceve comunque lo stato: i promemoria dipendono da quello.
         pushUpdates();
         runUpdateCheck(false);
     }
@@ -448,6 +609,8 @@ public class MainActivity extends Activity implements Runnable {
     protected void onStop() {
         // L'app esce dal primo piano: alla prossima apertura i promemoria nascosti con la × tornano (non con una rotazione o un cambio di tema).
         if (!isChangingConfigurations()) Updates.endSession(this);
+        // Una richiesta di aprire la finestra dell'aggiornamento non ancora soddisfatta (nessun aggiornamento più disponibile) decade.
+        openUpdate = false;
         super.onStop();
     }
 
@@ -642,6 +805,7 @@ public class MainActivity extends Activity implements Runnable {
     @Override
     protected void onPause() {
         resumed = false;
+        UpdateNotifier.visible = false;
         web.removeCallbacks(this);
         BatteryWidget.updateAll(this);
         BatteryWidget.schedule(this);

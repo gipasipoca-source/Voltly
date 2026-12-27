@@ -189,6 +189,9 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
 .dlg .lnk{flex:none;display:block;width:100%;margin-top:12px;padding:12px 8px;border:0;border-radius:20px;background:none;color:var(--accent);font:700 14px system-ui,sans-serif;text-align:center}
 .dlg .lnk[hidden]{display:none}
 .btn.sec{background:var(--track);color:var(--text)}
+#ntfCard .warn{margin:0 0 4px;color:var(--low);font-size:14px;line-height:1.45}
+#ntfCard .warn[hidden]{display:none}
+#caBox.off{opacity:.5}
 .nbtns{display:flex;gap:10px;margin-top:12px}
 .nbtns button{flex:1;height:42px;border:0;border-radius:21px;background:var(--accent);color:var(--onacc);font:700 14px system-ui,sans-serif}
 .nbtns button.alt{background:var(--track);color:var(--text)}
@@ -341,6 +344,38 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
     </div>
     <p data-i18n="watches_headphones_and_other_bluetooth_devices">Orologio, cuffie e altri dispositivi Bluetooth compaiono nella scheda Stato, tra le misure e «Ricarica», e in alto a destra nel widget 4×2 e in quello grande. Se un dispositivo non comunica la batteria non c'è modo di mostrarla.</p>
     <p id="devInfo" style="margin-top:6px"></p>
+  </div>
+  <h2 data-i18n="notifications">Notifiche</h2>
+  <div class="card pad" id="ntfCard">
+    <p id="ntfWarn" class="warn" role="status" hidden data-i18n="notifications_blocked">Le notifiche di Voltly sono bloccate: senza il permesso non arriva nessun avviso.</p>
+    <button class="btn" id="ntfAllow" hidden data-i18n="allow_notifications">Consenti le notifiche</button>
+    <div class="row" style="padding:0;border:0"><span data-i18n="charge_alert">Avviso di carica</span><b id="caVal">80%</b></div>
+    <div class="seg full" id="caSeg" style="margin-top:10px">
+      <button data-v="1" data-i18n="on">Attivo</button><button data-v="0" data-i18n="off">Spento</button>
+    </div>
+    <div id="caBox">
+      <input type="range" class="sl" id="caTh" min="50" max="100" step="5" value="80" aria-label="Soglia dell'avviso di carica" data-i18n-aria-label="charge_alert_threshold">
+      <div class="scale"><span>50%</span><span>100%</span></div>
+      <div class="row" style="padding:0;border:0"><span data-i18n="sound">Suono</span></div>
+      <div class="seg full" id="caSound" style="margin-top:10px">
+        <button data-v="1" data-i18n="on">Attivo</button><button data-v="0" data-i18n="off">Spento</button>
+      </div>
+      <div class="row" style="padding:0;border:0"><span data-i18n="vibration">Vibrazione</span></div>
+      <div class="seg full" id="caVib" style="margin-top:10px">
+        <button data-v="1" data-i18n="on">Attivo</button><button data-v="0" data-i18n="off">Spento</button>
+      </div>
+    </div>
+    <p data-i18n="charge_alert_text">Ti avvisa una sola volta per ricarica, quando la batteria raggiunge la soglia scelta, anche con l'app chiusa. Per questo Voltly tiene attiva una piccola notifica silenziosa.</p>
+    <button class="btn sec" id="caTest" data-i18n="test_notification">Prova la notifica</button>
+    <div class="row" style="padding:0;border:0;margin-top:18px"><span data-i18n="update_notifications">Notifica degli aggiornamenti</span></div>
+    <div class="seg full" id="nuSeg" style="margin-top:10px">
+      <button data-v="1" data-i18n="on">Attivo</button><button data-v="0" data-i18n="off">Spento</button>
+    </div>
+    <p id="nuText" data-i18n="update_notifications_text">Controlla GitHub in secondo piano circa ogni ora e ti avvisa una sola volta per ogni nuova versione. Segue il controllo automatico qui sotto: se lo spegni, non c'è nessun controllo in secondo piano.</p>
+    <p id="nuOff" class="warn" hidden data-i18n="auto_check_off_note">Il controllo automatico è spento: nessun controllo in secondo piano e nessuna notifica.</p>
+    <div class="row" style="padding:0;border:0;margin-top:18px"><span data-i18n="quick_panel">Pannello rapido</span></div>
+    <p data-i18n="quick_panel_text">Il riquadro «Voltly» mostra percentuale, stato di carica e temperatura; toccandolo si apre l'app. Per aggiungerlo scorri giù dall'alto, tocca la matita e trascinalo tra i riquadri attivi.</p>
+    <button class="btn sec" id="tileAdd" hidden data-i18n="add_tile">Aggiungi al pannello rapido</button>
   </div>
   <h2 data-i18n="updates">Aggiornamenti</h2>
   <div class="card pad" id="updCard">
@@ -1352,6 +1387,66 @@ try {
   else if (dmq && dmq.addListener) dmq.addListener(fitDonate);
 } catch (x) {}
 
+// ---- Notifiche: avviso di carica (soglia, suono, vibrazione), notifica degli aggiornamenti, riquadro del pannello rapido.
+// Tutto passa da Java (Alerts, ChargeAlert, UpdateNotifier); qui solo la presentazione. Lo slider ha il feedback aptico come gli altri.
+(function(){
+  var A = null, sl = el('caTh'), box = el('caBox');
+  function call(name){
+    try { if (window.app && window.app[name]) return window.app[name].apply(window.app, [].slice.call(arguments, 1)); } catch (x) {}
+  }
+  function read(){
+    try { if (window.app && window.app.getAlerts) return JSON.parse(window.app.getAlerts()); } catch (x) {}
+    return null;
+  }
+  function seg(id, on){
+    [].forEach.call(el(id).querySelectorAll('button'), function(b){ b.classList.toggle('on', (b.dataset.v === '1') === !!on); });
+  }
+  function thumb(){
+    sl.style.setProperty('--f', (sl.value - sl.min) / (sl.max - sl.min));
+    el('caVal').textContent = sl.value + '%';
+  }
+  function paint(){
+    if (!A) return;
+    seg('caSeg', A.charge); seg('caSound', A.sound); seg('caVib', A.vib); seg('nuSeg', A.upd);
+    sl.value = A.th;
+    sl.disabled = !A.charge;
+    box.classList.toggle('off', !A.charge);
+    [].forEach.call(box.querySelectorAll('button'), function(b){ b.disabled = !A.charge; });
+    thumb();
+    el('ntfWarn').hidden = el('ntfAllow').hidden = !!A.allowed;
+    el('tileAdd').hidden = !A.tile;
+    // Il controllo in secondo piano (e la notifica) seguono il controllo automatico degli aggiornamenti.
+    el('nuOff').hidden = !!A.auto;
+  }
+  function bind(id, key, setter){
+    [].forEach.call(el(id).querySelectorAll('button'), function(b){
+      b.onclick = function(){
+        if (!A || b.disabled) return;
+        A[key] = b.dataset.v === '1';
+        paint();
+        call(setter, A[key]);
+      };
+    });
+  }
+  bind('caSeg', 'charge', 'setChargeAlert');
+  bind('caSound', 'sound', 'setChargeSound');
+  bind('caVib', 'vib', 'setChargeVibrate');
+  bind('nuSeg', 'upd', 'setUpdateNotify');
+  sliderHaptic(sl);
+  sl.oninput = function(){ if (A) A.th = Number(sl.value); thumb(); };
+  sl.onchange = function(){ call('setChargeThreshold', Number(sl.value)); };
+  el('ntfAllow').onclick = function(){ call('requestNotifications'); };
+  el('caTest').onclick = function(){
+    // Senza il permesso la prova non può comparire: si chiede il permesso.
+    if (call('testChargeAlert') === false) call('requestNotifications');
+  };
+  el('tileAdd').onclick = function(){ call('addTile'); };
+  window.alertsChanged = function(s){ A = s; paint(); };
+  A = read();
+  paint();
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden){ var s = read(); if (s){ A = s; paint(); } } });
+})();
+
 // ---- Aggiornamenti e novità: stato e azioni passano da Java (UpdateFlow, Installer); qui solo la presentazione.
 // Due finestre (novità, aggiornamento) e, in alto sopra le schede, due promemoria (novità non lette, aggiornamento rimandato).
 (function(){
@@ -1592,6 +1687,17 @@ try {
     if (!open.upd && !open.news && s !== 'idle' && (first || into)) openUpd();
     lastDl = s;
   }
+  // Aperta dalla notifica di Android: Java lo segnala una sola volta (takeOpenUpdate); si apre la finestra dell'aggiornamento,
+  // anche se per questa versione era già stata mostrata (come "Più tardi": per 24 ore non ricompare da sola).
+  function maybeTap(){
+    if (!UPD || !UPD.available || document.hidden) return;
+    if (!call('takeOpenUpdate')) return;
+    if (open.news) closeNews();
+    UPD.notice = '';
+    call('noticeShown', UPD.latest);
+    openUpd();
+  }
+  window.noticeTap = maybeTap;
   window.updateChanged = function(s, first){
     var had = open.upd;
     UPD = s;
@@ -1601,6 +1707,7 @@ try {
     maybeNews();
     maybeNotice();
     maybeDl(!!first);
+    maybeTap();
   };
   // Solo la percentuale: non si ridisegna tutta la finestra.
   window.downloadChanged = function(d){
@@ -1628,7 +1735,7 @@ try {
       call('setAutoUpdates', on);
     };
   });
-  document.addEventListener('visibilitychange', function(){ maybeNews(); maybeNotice(); });
+  document.addEventListener('visibilitychange', function(){ maybeNews(); maybeNotice(); maybeTap(); });
   var first = read();
   if (first) window.updateChanged(first, true);
 })();

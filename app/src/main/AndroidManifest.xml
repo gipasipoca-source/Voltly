@@ -2,9 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Solo per sapere quale Wi-Fi supporta il telefono (scheda Telefono) -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
-    <!-- Per tenere il widget aggiornato in tempo reale (servizio con notifica silenziosa) -->
+    <!-- Per tenere il widget aggiornato in tempo reale e controllare la soglia dell'avviso di carica (servizio con notifica silenziosa) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Notifiche: avviso di carica e aggiornamenti disponibili (Android 13+ chiede il permesso) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Batteria dei dispositivi Bluetooth collegati, mostrata nel widget -->
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
@@ -80,7 +81,18 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Aggiorna il widget della batteria in tempo reale" />
+                android:value="Aggiorna il widget della batteria in tempo reale e controlla la soglia dell'avviso di carica" />
+        </service>
+        <!-- Riquadro del pannello rapido: percentuale, stato di carica e temperatura; toccarlo apre l'app (vedi BatteryTile) -->
+        <service
+            android:name=".BatteryTile"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_battery"
+            android:label="@string/tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
         </service>
         <activity
             android:name=".WidgetSettingsActivity"

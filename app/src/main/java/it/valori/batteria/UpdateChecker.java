@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Chiede a GitHub l'ultima Release dell'app. Parte solo quando lo chiede l'utente o all'apertura dell'app (vedi Updates).
+ * Chiede a GitHub l'ultima Release dell'app. Parte quando lo chiede l'utente, all'apertura dell'app o dal controllo in secondo piano di WorkManager (vedi Updates e UpdateWorker).
  * Non manda niente del telefono: una sola richiesta GET, senza dati e con uno User-Agent generico.
  */
 final class UpdateChecker {

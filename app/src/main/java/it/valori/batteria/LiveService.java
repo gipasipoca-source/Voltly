@@ -22,6 +22,7 @@ import android.os.SystemClock;
 /**
  * Tiene il widget aggiornato in tempo reale: Android non permette di ricevere le variazioni
  * della batteria da un'app chiusa, quindi serve un servizio in primo piano con una notifica silenziosa.
+ * Per lo stesso motivo resta acceso anche per l'avviso di carica (ChargeAlert) quando è attivo, con o senza widget.
  */
 public class LiveService extends Service {
     private static final String CHANNEL = "live", PREFS = "settings", KEY = "live";
@@ -40,6 +41,8 @@ public class LiveService extends Service {
         public void onReceive(Context context, Intent intent) {
             String a = intent.getAction();
             if (Intent.ACTION_BATTERY_CHANGED.equals(a)) {
+                // Avviso di carica: a ogni variazione, senza i limiti di tempo del widget (le regole non danno mai due avvisi).
+                ChargeAlert.onBattery(context, intent);
                 int level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
                 int status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
                 int plug = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1);
@@ -79,7 +82,8 @@ public class LiveService extends Service {
 
     private void refresh(boolean notify) {
         lastUpdate = SystemClock.elapsedRealtime();
-        BatteryWidget.updateAll(this);
+        // Con l'aggiornamento in tempo reale spento il servizio serve solo all'avviso di carica: il widget non va toccato.
+        if (enabled(this)) BatteryWidget.updateAll(this);
         if (notify) getSystemService(NotificationManager.class).notify(ID, notification());
     }
 
@@ -121,7 +125,8 @@ public class LiveService extends Service {
 
     private Notification notification() {
         Intent b = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
-        String text = Lang.s(this, R.string.widget_updating_in_real_time);
+        boolean widget = widgetLive(this);
+        String text = Lang.s(this, widget ? R.string.widget_updating_in_real_time : R.string.charge_alert_watching);
         if (b != null) {
             int scale = b.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
             int level = scale > 0 ? b.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) * 100 / scale : 0;
@@ -135,7 +140,7 @@ public class LiveService extends Service {
                 PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_battery)
-                .setContentTitle(Lang.s(this, R.string.battery))
+                .setContentTitle(Lang.s(this, widget ? R.string.battery : R.string.charge_alert))
                 .setContentText(text)
                 .setContentIntent(open)
                 .setOngoing(true)
@@ -172,11 +177,16 @@ public class LiveService extends Service {
         sync(context);
     }
 
-    /** Accende il servizio se c'è un widget e l'opzione è attiva, altrimenti lo spegne. */
+    /** Il servizio serve al widget: c'è un widget e l'aggiornamento in tempo reale è attivo. */
+    static boolean widgetLive(Context context) {
+        return enabled(context) && BatteryWidget.hasWidgets(context);
+    }
+
+    /** Accende il servizio se serve al widget (in tempo reale) o all'avviso di carica, altrimenti lo spegne. */
     static void sync(Context context) {
         Context app = context.getApplicationContext();
         Intent i = new Intent(app, LiveService.class);
-        if (enabled(app) && BatteryWidget.hasWidgets(app)) {
+        if (widgetLive(app) || Alerts.chargeOn(app)) {
             try {
                 app.startForegroundService(i);
             } catch (RuntimeException e) {

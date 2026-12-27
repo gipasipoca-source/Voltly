@@ -32,6 +32,17 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(36, "2.9.0",
+                    new String[]{
+                            "Nuovo riquadro per il pannello rapido: percentuale, stato di carica e temperatura. Toccalo per aprire Voltly.",
+                            "Avviso di carica: una notifica quando, in ricarica, la batteria raggiunge la soglia che scegli (50–100%, a passi di 5). Una sola volta per ricarica, con suono e vibrazione a scelta, anche con l'app chiusa. Lo accendi in Dettagli > Notifiche.",
+                            "Notifica per gli aggiornamenti: Voltly controlla in secondo piano circa ogni ora e ti avvisa una sola volta per ogni nuova versione. Toccala per aprire la finestra dell'aggiornamento. Funziona con il controllo automatico e si spegne da Dettagli.",
+                            "Da Android 13 serve il permesso per le notifiche: lo trovi in Dettagli > Notifiche."},
+                    new String[]{
+                            "New Quick Settings tile: percentage, charging state and temperature. Tap it to open Voltly.",
+                            "Charge alert: a notification when, while charging, the battery reaches the threshold you choose (50–100%, in steps of 5). Once per charge, with sound and vibration as you like, even with the app closed. Turn it on in Details > Notifications.",
+                            "Update notification: Voltly checks in the background about every hour and alerts you once for each new version. Tap it to open the update window. It works with the automatic check and can be turned off in Details.",
+                            "From Android 13 notifications need permission: you can find it in Details > Notifications."}),
             new Entry(35, "2.8.12",
                     new String[]{
                             "Tolto il pulsante TikTok dalla card «Sostieni il progetto»: restano PayPal, Ko-fi e Telegram."},

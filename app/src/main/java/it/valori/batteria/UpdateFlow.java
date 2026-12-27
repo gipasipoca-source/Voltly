@@ -6,11 +6,16 @@ import java.util.List;
  * Regole e stato degli aggiornamenti e delle novità, in Java puro (nessuna classe di Android: si prova anche fuori dal telefono).
  * Il telefono la usa con le preferenze (Updates), i test con una memoria finta. Il tempo ("now") lo dà sempre chi chiama.
  *
- * CONTROLLO AUTOMATICO: solo all'apertura o al ritorno in primo piano dell'app; al massimo uno ogni ora (HOUR).
- *   Se l'ultimo tentativo è fallito (di solito: niente connessione) si riprova alla prossima apertura dopo almeno 15 minuti (RETRY).
+ * CONTROLLO AUTOMATICO: all'apertura o al ritorno in primo piano dell'app e, in secondo piano, con il controllo periodico di WorkManager
+ *   (UpdateWorker, circa ogni ora, spento con "Controllo automatico" o con "Notifica aggiornamenti"); al massimo uno ogni ora (HOUR;
+ *   in secondo piano 5 minuti di tolleranza, SLACK, perché WorkManager non è puntuale al minuto).
+ *   Se l'ultimo tentativo è fallito (di solito: niente connessione) si riprova dopo almeno 15 minuti (RETRY).
  *   Il controllo manuale (Dettagli) ignora questi limiti.
  * AVVISO ("finestra aggiornamento"): quando c'è una versione più recente. Mostrarlo equivale a "Più tardi": per quella versione non
  *   ricompare per 24 ore (POSTPONE); se ne esce una ancora più recente ricompare subito.
+ * NOTIFICA DI ANDROID (solo dal controllo in secondo piano): quando c'è una versione più recente, l'avviso sarebbe dovuto (cioè non è in
+ *   "Più tardi" per 24 ore) e per questa versione la notifica non è mai stata mandata. Una versione ancora più recente ne manda un'altra.
+ *   Una volta mandata, la stessa versione non viene più notificata (anche se la notifica viene tolta o la finestra è già stata vista).
  * PROMEMORIA IN ALTO:
  *   - aggiornamento: finché la versione più recente è già stata mostrata (o rimandata) e non è installata;
  *   - novità: finché sono non lette e la loro finestra è già stata mostrata una volta.
@@ -32,7 +37,7 @@ final class UpdateFlow {
         void putBoolean(String key, boolean value);
     }
 
-    static final long HOUR = 60L * 60 * 1000, RETRY = 15L * 60 * 1000, POSTPONE = 24L * HOUR;
+    static final long HOUR = 60L * 60 * 1000, RETRY = 15L * 60 * 1000, POSTPONE = 24L * HOUR, SLACK = 5L * 60 * 1000;
 
     private final KV kv;
     private final String installed;
@@ -53,6 +58,22 @@ final class UpdateFlow {
     static boolean autoDue(long now, long lastAttempt, boolean lastFailed) {
         if (lastAttempt <= 0 || now < lastAttempt) return true;
         return now - lastAttempt >= (lastFailed ? RETRY : HOUR);
+    }
+
+    /** Come autoDue, per il controllo in secondo piano: l'ora piena meno 5 minuti di tolleranza. */
+    static boolean backgroundDue(long now, long lastAttempt, boolean lastFailed) {
+        if (lastAttempt <= 0 || now < lastAttempt) return true;
+        return now - lastAttempt >= (lastFailed ? RETRY : HOUR - SLACK);
+    }
+
+    /**
+     * Va mandata la notifica di Android per "latest"? Serve una versione più recente di quella installata, l'avviso non in "Più tardi"
+     * (postVer/postAt come per noticeDue) e nessuna notifica già mandata per questa versione o per una più recente (notifiedVer).
+     */
+    static boolean notifyDue(String latest, String installed, String postVer, long postAt, String notifiedVer, long now) {
+        if (latest == null || latest.isEmpty() || !UpdateRules.isNewer(latest, installed)) return false;
+        if (notifiedVer != null && !notifiedVer.isEmpty() && !UpdateRules.isNewer(latest, notifiedVer)) return false;
+        return noticeDue(latest, postVer, postAt, now);
     }
 
     /** Si può mostrare di nuovo la finestra di avviso per "latest"? (postVer/postAt: ultima volta che è stata mostrata o rimandata) */
@@ -79,6 +100,16 @@ final class UpdateFlow {
         kv.putLong("attempt", now);
         checking = true;
         if (manual) error = false;
+        return true;
+    }
+
+    /** Come begin(false, now) per il controllo in secondo piano (WorkManager): stesse regole, con la tolleranza di backgroundDue. */
+    synchronized boolean beginBackground(long now) {
+        if (checking) return false;
+        if (!kv.getBoolean("auto", true)) return false;
+        if (!backgroundDue(now, kv.getLong("attempt", 0), kv.getBoolean("failed", false))) return false;
+        kv.putLong("attempt", now);
+        checking = true;
         return true;
     }
 
@@ -122,6 +153,18 @@ final class UpdateFlow {
         if (version == null || version.isEmpty()) return;
         kv.putString("postVer", version);
         kv.putLong("postAt", now);
+    }
+
+    /** Va mandata ora la notifica di Android per l'ultima versione trovata? (regole in notifyDue) */
+    synchronized boolean notificationDue(long now) {
+        return updateAvailable() && notifyDue(kv.getString("latest", ""), installed, kv.getString("postVer", ""),
+                kv.getLong("postAt", 0), kv.getString("notifiedVer", ""), now);
+    }
+
+    /** La notifica per questa versione è stata mandata: non si ripete. */
+    synchronized void notified(String version) {
+        if (version == null || version.isEmpty()) return;
+        kv.putString("notifiedVer", version);
     }
 
     // ---- Novità

@@ -12,8 +12,17 @@ Voltly is a free and open source Android app to check your phone's battery.
 - Battery level of connected Bluetooth devices, such as earbuds and watches
 - Optional advanced features with Shizuku, for example charge cycles on Samsung devices and per-app battery usage
 - Charge limit on Samsung phones: choose a level from 50% to 100% and charging stops there (requires Shizuku)
-- Updates from GitHub: manual check from the Details tab or automatic (on by default, every hour, only when you open the app), with download and install inside the app; the automatic check can be turned off in Details
+- Quick Settings tile with battery percentage, charging state and temperature (tap it to open the app)
+- Charge alert: a notification when, while charging, the battery reaches the level you choose (50% to 100%, in steps of 5; default 80%), once per charge, with optional sound and vibration, even with the app closed
+- Update notification: a background check about every hour (WorkManager) alerts you once for each new version, respecting "Later" for 24 hours; tap it to open the update window
+- Updates from GitHub: manual check from the Details tab or automatic (on by default, every hour, when you open the app and in the background), with download and install inside the app; the automatic check can be turned off in Details
 - A what's new window after each update, and a reminder at the top of the app if you postpone an update or the news
+
+## What's new in 2.9.0
+- New Quick Settings tile with the battery percentage, charging state and temperature. Tap it to open Voltly. To add it, swipe down, tap the pencil and drag "Voltly" to the active tiles (Android 13 or later can also add it from Details > Notifications).
+- New charge alert (Details > Notifications): a system notification when the battery reaches the threshold you choose with the slider (50% to 100%, steps of 5, default 80%) while charging. Once per charge, with sound and vibration options, even with the app closed. It is off until you turn it on, and it keeps a small silent notification on, because Android does not let a closed app see battery changes otherwise.
+- New update notification: the update check also runs in the background about every hour (WorkManager, only with a network connection) and Android notifies you once for each new version, in addition to the window and the reminder at the top that were already there. "Later" is respected for 24 hours. Tap the notification to open the update window. It follows the automatic check and can be turned off in Details.
+- Android 13 or later: Voltly asks for the notification permission, and Details > Notifications tells you when it is blocked. Separate notification channels: charge alert, available updates and widget.
 
 ## What's new in 2.8.12
 - The TikTok button is gone from the "Support the project" card: PayPal, Ko-fi and Telegram remain.
@@ -44,7 +53,7 @@ Voltly is a free and open source Android app to check your phone's battery.
 - The Status screen no longer shows "None (on battery)" (also from 2.8.5): when the phone is not charging it just says "Discharging".
 
 ## Privacy
-No ads and no tracking. The only network connections are the update check to GitHub and, when you choose to install an update, its download from GitHub. The automatic check can be turned off in Details.
+No ads and no tracking. The only network connections are the update check to GitHub (also in the background, about every hour) and, when you choose to install an update, its download from GitHub. The automatic check, and with it the background check and the update notification, can be turned off in Details.
 
 ## Requirements
 - Android 10 or later

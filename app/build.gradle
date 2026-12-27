@@ -21,8 +21,8 @@ android {
         applicationId 'it.valori.batteria'
         minSdk 29
         targetSdk 36
-        versionCode 35
-        versionName '2.8.12'
+        versionCode 36
+        versionName '2.9.0'
     }
 
     buildFeatures {
@@ -69,4 +69,6 @@ android {
 dependencies {
     implementation 'dev.rikka.shizuku:api:13.1.5'
     implementation 'dev.rikka.shizuku:provider:13.1.5'
+    // Controllo aggiornamenti in secondo piano ogni ora e controllo di sicurezza dell'avviso di carica (nessun servizio di terze parti: è la libreria di Android Jetpack)
+    implementation 'androidx.work:work-runtime:2.10.0'
 }

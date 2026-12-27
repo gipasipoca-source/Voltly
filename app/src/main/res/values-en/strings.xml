@@ -75,7 +75,7 @@
     <string name="this_phone_does_not_allow_reading_the">This phone does not allow reading the battery of connected devices.</string>
     <string name="reading">Reading…</string>
     <string name="found">"Found: "</string>
-    <string name="widget_updates">Widget updates</string>
+    <string name="widget_updates">Widget and charge alert</string>
     <string name="widget_updating_in_real_time">Widget updating in real time</string>
     <string name="charging_3">charging</string>
     <string name="fully_charged_2">fully charged</string>
@@ -90,4 +90,15 @@
     <string name="background_opacity">Background opacity</string>
     <string name="the_lower_it_is_the_more_of_the_blurre">The lower it is, the more of the phone background shows through. At 0% the widget is fully transparent.</string>
     <string name="invalid_value">Invalid value</string>
+    <string name="channel_charge">Charge threshold</string>
+    <string name="channel_updates">Available updates</string>
+    <string name="charge_alert">Charge alert</string>
+    <string name="charge_alert_watching">Charge alert on</string>
+    <string name="charge_alert_title">Battery at %1$d%%</string>
+    <string name="charge_alert_text">You reached the %1$d%% threshold. You can unplug the charger.</string>
+    <string name="charge_alert_test_title">Charge alert test</string>
+    <string name="charge_alert_test_text">This is how I will alert you when the battery reaches %1$d%%.</string>
+    <string name="update_notif_title">Update available</string>
+    <string name="update_notif_text">Voltly %1$s is available. Tap to update.</string>
+    <string name="tile_label">Voltly</string>
 </resources>
