@@ -163,7 +163,7 @@ final class Devices {
             kinds[i] = in.get(i).kind;
         }
         List<Item> res = new ArrayList<>();
-        for (int i : DeviceMerge.keep(names, levels, kinds)) res.add(in.get(i));
+        for (int[] e : DeviceMerge.keep(names, levels, kinds)) res.add(new Item(in.get(e[0]).name, e[1], in.get(e[0]).kind));
         return res;
     }
 

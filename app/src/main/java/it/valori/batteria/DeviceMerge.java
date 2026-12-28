@@ -18,20 +18,36 @@ final class DeviceMerge {
         return name != null && name.startsWith("Galaxy ");
     }
 
-    /** Restituisce gli indici delle voci da tenere, nell'ordine di arrivo. */
-    static List<Integer> keep(String[] names, int[] levels, int[] kinds) {
-        List<Integer> out = new ArrayList<>();
+    /** Il tipo "cuffie" (come Devices.AUDIO). */
+    static final int AUDIO = 1;
+
+    /**
+     * Le voci da tenere e il livello di ciascuna. Si uniscono due voci dello stesso tipo se hanno lo stesso
+     * livello, oppure se sono cuffie e una ha il nome di fabbrica "Galaxy ..." e l'altra un nome scelto
+     * dall'utente (Android elenca così gli stessi auricolari, con livelli di sinistro e destro diversi):
+     * resta una voce col nome scelto dall'utente e il livello più basso. Risultato: coppie {indice, livello}.
+     */
+    static List<int[]> keep(String[] names, int[] levels, int[] kinds) {
+        List<int[]> out = new ArrayList<>();
         for (int i = 0; i < names.length; i++) {
             int same = -1;
             for (int j = 0; j < out.size(); j++) {
-                int o = out.get(j);
-                if (kinds[o] == kinds[i] && levels[o] == levels[i]) {
+                int o = out.get(j)[0];
+                boolean sameLevel = levels[o] == levels[i];
+                boolean pair = kinds[i] == AUDIO && factoryName(names[o]) != factoryName(names[i]);
+                if (kinds[o] == kinds[i] && (sameLevel || pair)) {
                     same = j;
                     break;
                 }
             }
-            if (same < 0) out.add(i);
-            else if (factoryName(names[out.get(same)]) && !factoryName(names[i])) out.set(same, i);
+            if (same < 0) {
+                out.add(new int[]{i, levels[i]});
+            } else {
+                int[] e = out.get(same);
+                int low = Math.min(e[1], levels[i]);
+                int idx = factoryName(names[e[0]]) && !factoryName(names[i]) ? i : e[0];
+                out.set(same, new int[]{idx, low});
+            }
         }
         return out;
     }

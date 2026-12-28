@@ -1,6 +1,9 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.2.1 (versionCode 44). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.2.2 (versionCode 45). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.2.2
+- Dispositivi collegati: le cuffie elencate da Android come due voci con percentuali diverse (per esempio «Galaxy Buds4 Pro» e il nome che hai scelto) ora compaiono una volta sola, con il nome scelto da te e la percentuale più bassa. Gli altri temi e il widget non cambiano.
 
 ## Novità della 3.2.1
 - Dispositivi collegati: se Android elenca le stesse cuffie due volte (stesso tipo e stessa percentuale) ora compaiono una volta sola, con il nome scelto da te e non quello di fabbrica «Galaxy …». La batteria separata di sinistro e destro non è leggibile da un'app normale. Gli altri temi e il widget non cambiano.
