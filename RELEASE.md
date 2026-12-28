@@ -1,6 +1,9 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.2.0 (versionCode 43). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.2.1 (versionCode 44). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.2.1
+- Dispositivi collegati: se Android elenca le stesse cuffie due volte (stesso tipo e stessa percentuale) ora compaiono una volta sola, con il nome scelto da te e non quello di fabbrica «Galaxy …». La batteria separata di sinistro e destro non è leggibile da un'app normale. Gli altri temi e il widget non cambiano.
 
 ## Novità della 3.2.0
 - Nuovo tema Futuristico: sfondo notte con griglia, schede di vetro con bagliori ciano e viola, titolo luminoso, percentuale della batteria dentro un grande anello sfumato ciano-viola-magenta, barre e cursori al neon. Si sceglie in Dettagli, tra i temi. Gli altri temi e il widget non cambiano.

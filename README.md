@@ -19,6 +19,9 @@ Voltly is a free and open source Android app to check your phone's battery.
 - Updates from GitHub: manual check from the Details tab or automatic (on by default, every hour, when you open the app and in the background), with download and install inside the app; the automatic check can be turned off in Details
 - A what's new window after each update, and a reminder at the top of the app if you postpone an update or the news
 
+## What's new in 3.2.1
+- Connected devices: if Android lists the same earbuds twice (same type and same percentage) they now appear once, with the name you chose rather than the factory "Galaxy ..." name. Separate left and right earbud levels can't be read by a normal app. Other themes and the widget are unchanged.
+
 ## What's new in 3.2.0
 - New Futuristic theme: night background with a grid, glass cards with cyan and violet glows, a glowing title, the battery percentage inside a large cyan-violet-magenta gradient ring, neon bars and sliders. Pick it in Details, among the themes. Other themes and the widget are unchanged.
 

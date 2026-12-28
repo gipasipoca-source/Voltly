@@ -153,6 +153,20 @@ final class Devices {
 
     // ---- Lettura
 
+    private static List<Item> mergeDuplicates(List<Item> in) {
+        int n = in.size();
+        String[] names = new String[n];
+        int[] levels = new int[n], kinds = new int[n];
+        for (int i = 0; i < n; i++) {
+            names[i] = in.get(i).name;
+            levels[i] = in.get(i).level;
+            kinds[i] = in.get(i).kind;
+        }
+        List<Item> res = new ArrayList<>();
+        for (int i : DeviceMerge.keep(names, levels, kinds)) res.add(in.get(i));
+        return res;
+    }
+
     /** Dispositivi che comunicano la batteria, al massimo tre: prima gli orologi, poi le cuffie. */
     static synchronized List<Item> read(Context context) {
         long now = SystemClock.elapsedRealtime();
@@ -216,6 +230,7 @@ final class Devices {
         } catch (Throwable e) {
             why = Lang.s(context, R.string.reading_failed) + e.getClass().getSimpleName() + ").";
         }
+        out = mergeDuplicates(out);  // 3.2.1: le stesse cuffie elencate due volte diventano una voce
         out.sort((x, y) -> Integer.compare(x.kind, y.kind));
         problem = why;
         cache = out.size() > 3 ? new ArrayList<>(out.subList(0, 3)) : out;
