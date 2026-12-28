@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Versione da pubblicare, uguale a versionName in app/build.gradle (per esempio 3.1.1)
+        description: Versione da pubblicare, uguale a versionName in app/build.gradle (per esempio 3.1.2)
         required: true
-        default: '3.1.1'
+        default: '3.1.2'
         type: string
 
 # Permessi minimi: contents per creare tag e Release, actions per scaricare l'artefatto.
@@ -33,7 +33,7 @@ jobs:
       - name: Controlla la versione e che tag e Release non esistano già
         run: |
           if ! [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
-            echo "::error::La versione \"$VERSION\" non è valida: usa solo numeri separati da punti, per esempio 3.1.1."
+            echo "::error::La versione \"$VERSION\" non è valida: usa solo numeri separati da punti, per esempio 3.1.2."
             exit 1
           fi
           TAG="v$VERSION"

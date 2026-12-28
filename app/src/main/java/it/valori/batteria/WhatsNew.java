@@ -32,6 +32,13 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(40, "3.1.2",
+                    new String[]{
+                            "Dieselpunk meno «disegnato»: l'anello d'ottone e di rame, la struttura a gradini, i tubi, le flange, i rivetti e le gemme hanno ora smussi e rilievo veri con luce da in alto a sinistra, grana del metallo e patina. Cornici della schermata e delle card e ornamenti del titolo sono fasce d'ottone e rame in rilievo.",
+                            "Più ingranaggi: ora sono 6, in due catene di tre ai lati del manometro, con i denti incastrati e rotazione lenta in versi opposti. Gli altri temi e il widget non cambiano."},
+                    new String[]{
+                            "Dieselpunk looks less \"drawn\": the brass and copper bezel, the stepped structure, pipes, flanges, rivets and gems now have real bevels and relief lit from the top left, with metal grain and patina. The screen and card frames and the title ornaments are raised brass and copper bands.",
+                            "More gears: there are now 6, in two chains of three on the sides of the gauge, with meshing teeth and slow rotation in opposite directions. Other themes and the widget are unchanged."}),
             new Entry(39, "3.1.1",
                     new String[]{
                             "Dieselpunk: il vapore dipende dalla temperatura della batteria. Sotto 18 °C niente; 18-25 °C un piccolo sbuffo ogni 30 s; 25-35 °C ogni 15 s; 35-38 °C ogni 5 s; da 38 °C vapore continuo leggero dai tubi.",

@@ -1,6 +1,11 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.1.1 (versionCode 39). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.1.2 (versionCode 40). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.1.2
+- Dieselpunk meno «disegnato»: l'anello d'ottone e di rame, la struttura a gradini, i tubi, le flange, i rivetti e le gemme hanno ora smussi e rilievo veri con luce da in alto a sinistra, grana del metallo e patina. Cornici della schermata e delle card e ornamenti del titolo sono fasce d'ottone e rame in rilievo.
+- Più ingranaggi: ora sono 6, in due catene di tre ai lati del manometro, con i denti incastrati e rotazione lenta in versi opposti. Gli altri temi e il widget non cambiano.
+- Tecnica: `DPM` (nella pagina) calcola rilievo e luce da una mappa di altezze generata a Canvas (smussi, grana, lucido); `buildGears` con catene di ruote madre-figlia e fase dei denti calcolata (`gearSync`).
 
 ## Novità della 3.1.1
 - Dieselpunk: il vapore dipende dalla temperatura della batteria. Sotto 18 °C niente; 18-25 °C un piccolo sbuffo ogni 30 s; 25-35 °C ogni 15 s; 35-38 °C ogni 5 s; da 38 °C vapore continuo leggero dai tubi.

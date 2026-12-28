@@ -19,6 +19,10 @@ Voltly is a free and open source Android app to check your phone's battery.
 - Updates from GitHub: manual check from the Details tab or automatic (on by default, every hour, when you open the app and in the background), with download and install inside the app; the automatic check can be turned off in Details
 - A what's new window after each update, and a reminder at the top of the app if you postpone an update or the news
 
+## What's new in 3.1.2
+- Dieselpunk looks less "drawn": the brass and copper bezel, the stepped structure, pipes, flanges, rivets and gems now have real bevels and relief lit from the top left, with metal grain and patina. The screen and card frames and the title ornaments are raised brass and copper bands.
+- More gears: there are now 6, in two chains of three on the sides of the gauge, with meshing teeth and slow rotation in opposite directions. Other themes and the widget are unchanged.
+
 ## What's new in 3.1.1
 - Dieselpunk: the steam now follows the battery temperature. Below 18 °C none; 18-25 °C a small puff every 30 s; 25-35 °C every 15 s; 35-38 °C every 5 s; from 38 °C a light continuous steam from the pipes.
 - From 40 °C the steam is more obvious, the gauge glass cracks and the needle trembles much more, as if under pressure. The bands blend smoothly, with no jumps, and the percentage and numbers stay readable. Other themes and the widget are unchanged.
