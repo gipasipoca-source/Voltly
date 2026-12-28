@@ -215,7 +215,17 @@ var I18N = {
     dl_err_signature: "La firma dell'aggiornamento non corrisponde a quella dell'app installata.",
     dl_err_other: "Qualcosa è andato storto.",
     support_the_project: "Sostieni il progetto",
-    support_text: "Voltly è gratuita, senza pubblicità e senza tracciamento. Se la trovi utile, puoi sostenere lo sviluppo con una piccola donazione."
+    support_text: "Voltly è gratuita, senza pubblicità e senza tracciamento. Se la trovi utile, puoi sostenere lo sviluppo con una piccola donazione.",
+    // Bypass una volta (scheda Limite)
+    bypass_once: "Bypass una volta",
+    bypass_text: "Carica a 100% solo per questa ricarica, senza cambiare il limite impostato.",
+    bypass_start: "Carica a 100% stavolta",
+    bypass_active_cancel: "Bypass attivo - Annulla",
+    bypass_active_note: "Limite sospeso: torna da solo quando scolleghi il caricatore o la batteria arriva al 100%. Se chiudi l'app, torna alla prossima apertura.",
+    bypass_limit_paused: "Bypass attivo: il limite è sospeso solo per questa ricarica.",
+    bypass_plug_first: "Collega il caricatore per usare il bypass.",
+    bypass_already_full: "La batteria è già al 100%.",
+    bypass_needs_limit: "Non c'è nessun limite attivo da sospendere."
 
   },
   en: {
@@ -421,7 +431,17 @@ var I18N = {
     dl_err_signature: "The update's signature doesn't match the installed app.",
     dl_err_other: "Something went wrong.",
     support_the_project: "Support the project",
-    support_text: "Voltly is free, with no ads and no tracking. If you find it useful, you can support development with a small donation."
+    support_text: "Voltly is free, with no ads and no tracking. If you find it useful, you can support development with a small donation.",
+    // One-time bypass (Limit tab)
+    bypass_once: "One-time bypass",
+    bypass_text: "Charge to 100% just for this charge, without changing your limit.",
+    bypass_start: "Charge to 100% this time",
+    bypass_active_cancel: "Bypass on - Cancel",
+    bypass_active_note: "Limit paused: it comes back by itself when you unplug the charger or the battery reaches 100%. If you close the app, it comes back the next time you open it.",
+    bypass_limit_paused: "Bypass on: the limit is paused for this charge only.",
+    bypass_plug_first: "Plug in the charger to use the bypass.",
+    bypass_already_full: "The battery is already at 100%.",
+    bypass_needs_limit: "There is no active limit to pause."
   }
 };
 

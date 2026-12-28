@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Versione da pubblicare, uguale a versionName in app/build.gradle (per esempio 3.0.0)
+        description: Versione da pubblicare, uguale a versionName in app/build.gradle (per esempio 3.1.0)
         required: true
-        default: '3.0.0'
+        default: '3.1.0'
         type: string
 
 # Permessi minimi: contents per creare tag e Release, actions per scaricare l'artefatto.
@@ -33,7 +33,7 @@ jobs:
       - name: Controlla la versione e che tag e Release non esistano già
         run: |
           if ! [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
-            echo "::error::La versione \"$VERSION\" non è valida: usa solo numeri separati da punti, per esempio 3.0.0."
+            echo "::error::La versione \"$VERSION\" non è valida: usa solo numeri separati da punti, per esempio 3.1.0."
             exit 1
           fi
           TAG="v$VERSION"
@@ -132,17 +132,18 @@ jobs:
           Voltly: free and open source battery app for Android.
 
           ## What's new in $VERSION
-          - Dieselpunk theme redone: the gauge now looks like real raised metal, with a brass and copper bezel, rivets, screws and consistent lights and shadows.
-          - Brass and copper gears on the sides turn slowly (faster while charging), with pipes, valves and steam vents that puff: now and then at rest, more often while charging, more with high power and temperature, and a stronger vent at 100% while charging.
-          - The needle has a little inertia and a barely visible tremble. The animations are light, use only Canvas, and stop when the app is in the background. Other themes and the widget are unchanged.
+          - New "One-time bypass" card in the Limit tab: charge to 100% just for this charge, without changing your limit. The limit comes back by itself when you unplug the charger or reach 100%, or right away if you cancel.
+          - The "Support the project" card is now at the bottom of the Details tab.
+          - The Dieselpunk theme is redone in 1930s Art Deco style: aged matte brass and copper, metal plates with stepped frames and rivets, and a gauge set in a stepped structure with integrated pipes and gears. Other themes and the widget are unchanged.
 
           ## Novità della $VERSION
-          - Tema Dieselpunk rifatto: il manometro sembra metallo vero, in rilievo, con cornice d'ottone e rame, rivetti, viti e luci e ombre coerenti.
-          - Ingranaggi di ottone e rame ai lati che girano piano (più veloci in carica), tubi con valvole e sfiati di vapore a sbuffi: ogni tanto da fermo, più spesso in carica, di più con potenza e temperatura alte, e uno sfiato più forte al 100% in carica.
-          - La lancetta ha un po' di inerzia e un tremolio appena visibile. Animazioni leggere, solo Canvas, ferme quando l'app è in secondo piano. Gli altri temi e il widget non cambiano.
+          - Nuova card «Bypass una volta» nella scheda Limite: carica al 100% solo per questa ricarica, senza cambiare il limite. Il limite torna da solo quando scolleghi il caricatore o arrivi al 100%, oppure subito se annulli.
+          - La card «Sostieni il progetto» ora sta in fondo alla scheda Dettagli.
+          - Tema Dieselpunk rifatto in stile Art Déco anni '30: ottone e rame opachi e invecchiati, placche di metallo con cornici a gradini e rivetti, manometro in una struttura a gradini con tubi e ingranaggi integrati. Gli altri temi e il widget non cambiano.
 
           ## Features
           - Charge limit on Samsung phones with Shizuku: choose a level from 50% to 100% and charging really stops there
+          - One-time bypass: charge to 100% just once without changing your limit
           - Resizable home screen widget, from 1x1 to 4x4
           - Battery usage chart for the last 6, 24 or 48 hours
           - Light, dark, AMOLED, Dynamic, Dieselpunk and Newspaper themes: Dieselpunk is Art Deco brass, copper and deep teal with an analog battery gauge; Dynamic uses your wallpaper colors (Material You) on Android 12 or later; Newspaper follows your device theme
@@ -151,7 +152,7 @@ jobs:
           - Charge alert at the level you choose (50-100%) and a notification when an update is available (Android 13 or later asks for the notification permission)
           - Updates from GitHub: manual or automatic check (on by default, every hour, when you open the app and in the background), with download and install inside the app; the automatic check can be turned off in Details
           - A what's new window after each update, and a reminder at the top of the app if you postpone it
-          - Support buttons in the Limit tab (PayPal, Ko-fi, Telegram), if you want to support the project
+          - Support buttons in the Limit tab (PayPal, Ko-fi), if you want to support the project
           - Works without Shizuku: it only unlocks the advanced features
           - Android 10 or later
 

@@ -2,7 +2,7 @@
 # Voltly
 Voltly is a free and open source Android app to check your phone's battery.
 
-[Download](https://github.com/gipasipoca-source/Voltly/releases) | [Telegram](https://t.me/getvoltly) | [Donate with PayPal](https://www.paypal.me/SimonePola92) | [Ko-fi](https://ko-fi.com/simonepola)
+[Download](https://github.com/gipasipoca-source/Voltly/releases) | [Donate with PayPal](https://www.paypal.me/SimonePola92) | [Ko-fi](https://ko-fi.com/simonepola)
 
 ## Features
 - Battery level, temperature and charging information
@@ -12,11 +12,17 @@ Voltly is a free and open source Android app to check your phone's battery.
 - Battery level of connected Bluetooth devices, such as earbuds and watches
 - Optional advanced features with Shizuku, for example charge cycles on Samsung devices and per-app battery usage
 - Charge limit on Samsung phones: choose a level from 50% to 100% and charging stops there (requires Shizuku)
+- One-time bypass: charge to 100% just for one charge without changing your limit
 - Quick Settings tile with battery percentage, charging state and temperature (tap it to open the app)
 - Charge alert: a notification when, while charging, the battery reaches the level you choose (50% to 100%, in steps of 5; default 80%), once per charge, with optional sound and vibration, even with the app closed
 - Update notification: a background check about every hour (WorkManager) alerts you once for each new version, respecting "Later" for 24 hours; tap it to open the update window
 - Updates from GitHub: manual check from the Details tab or automatic (on by default, every hour, when you open the app and in the background), with download and install inside the app; the automatic check can be turned off in Details
 - A what's new window after each update, and a reminder at the top of the app if you postpone an update or the news
+
+## What's new in 3.1.0
+- New "One-time bypass" card in the Limit tab: charge to 100% just for this charge, without changing your limit. The limit comes back by itself when you unplug the charger or reach 100%, or right away if you cancel.
+- The "Support the project" card is now at the bottom of the Details tab.
+- The Dieselpunk theme is redone in 1930s Art Deco style: aged matte brass and copper, metal plates with stepped frames and rivets, and a gauge set in a stepped structure with integrated pipes and gears. Other themes and the widget are unchanged.
 
 ## What's new in 3.0.0
 - The Dieselpunk theme is redone: the battery gauge (drawn with Canvas only, no images) now looks like real raised metal, with a brushed and lightly oxidized brass and copper bezel, rivets, screws, bevels and consistent lights and shadows, on deep teal.
@@ -31,7 +37,7 @@ Voltly is a free and open source Android app to check your phone's battery.
 - Android 13 or later: Voltly asks for the notification permission, and Details > Notifications tells you when it is blocked. Separate notification channels: charge alert, available updates and widget.
 
 ## What's new in 2.8.12
-- The TikTok button is gone from the "Support the project" card: PayPal, Ko-fi and Telegram remain.
+- The TikTok button is gone from the "Support the project" card: PayPal and Ko-fi remain.
 
 ## What's new in 2.8.11
 - New Dieselpunk theme (Art Deco brass, copper and deep teal). The main battery card becomes an analog gauge drawn on a canvas, with an animated needle on the real level. App only: the widget and the other themes are unchanged.
@@ -46,7 +52,7 @@ Voltly is a free and open source Android app to check your phone's battery.
 - Widget: with the background opacity at 0%, text and icons turn white, in both light and dark themes.
 
 ## What's new in 2.8.7
-- The "Support the project" card in the Limit tab now has four buttons: PayPal, Ko-fi, Telegram and TikTok. They follow your theme.
+- The "Support the project" card in the Limit tab now has four buttons: PayPal, Ko-fi and two more. They follow your theme.
 
 ## What's new in 2.8.6
 - Voltly is the app's new name.

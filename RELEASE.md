@@ -1,6 +1,12 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.0.0 (versionCode 37). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.1.0 (versionCode 38). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.1.0
+- Nuova card «Bypass una volta» nella scheda Limite: carica al 100% solo per questa ricarica, senza cambiare il limite. Il limite torna da solo quando scolleghi il caricatore o arrivi al 100%, oppure subito se annulli.
+- La card «Sostieni il progetto» ora sta in fondo alla scheda Dettagli.
+- Tema Dieselpunk rifatto in stile Art Déco anni '30: ottone e rame opachi e invecchiati, placche di metallo con cornici a gradini e rivetti, manometro in una struttura a gradini con tubi e ingranaggi integrati. Gli altri temi e il widget non cambiano.
+- Tecnica del bypass: `BypassRules.java` (regole pure: parte solo con caricatore collegato, batteria sotto il 100% e un limite attivo; finisce a caricatore scollegato o 100%). In `MainActivity` il ponte `startBypass(limite)` imposta 100% con Shizuku e conserva il limite da ripristinare (`bypassRestore`); il limite scelto dall'utente (`limit`) non cambia. Il controllo di fine corre ogni secondo in `run()`, quindi funziona con l'app aperta anche in secondo piano; con l'app chiusa il servizio Shizuku non c'è, e il limite torna alla prossima apertura.
 
 ## Novità della 3.0.0
 - **Tema Dieselpunk, manometro in metallo** (solo nell'app, solo con questo tema; gli altri temi e il widget non cambiano). Tutto è disegnato con `<canvas>` (gradienti, ombre, linee sottili, nessuna immagine e nessuna libreria nuova): cornice di ottone e rame con smussi, rigatura spazzolata e ossido leggero, rivetti e viti in rilievo, ombra interna sul quadrante, scala con tacche e numeri incisi, vetro con riflesso. Luce sempre da in alto a sinistra. Palette ottone, rame e verde petrolio scuro.
@@ -18,7 +24,7 @@ Versione del progetto: 3.0.0 (versionCode 37). In questo progetto non c'è nessu
 - Il manifest ha un servizio nuovo (`BatteryTile`); widget, Shizuku, Bluetooth e card delle donazioni non sono toccati. `LiveService` aggiorna il widget solo se «Aggiornamento in tempo reale» è acceso.
 
 ## Novità della 2.8.12
-- Tolto il pulsante TikTok dalla card **Sostieni il progetto** (scheda Limite): restano PayPal e Ko-fi (pieni) e Telegram (solo bordo, a tutta larghezza sotto i due). L'indirizzo di TikTok è stato tolto da `SupportLinks.java` (la pagina non può più aprirlo). La Release 2.8.11 (tag `2.8.11`, APK `Voltly_v2.8.11.apk`) l'ha pubblicata l'utente a mano il 26/12/2026 con TikTok ancora dentro: questa versione ha un versionCode più alto (35) per non avere due APK diversi con lo stesso codice. L'aggiornamento in app non dipende dal nome del file: accetta qualsiasi `.apk` della Release e il tag con o senza «v».
+- Tolto il pulsante TikTok dalla card **Sostieni il progetto** (scheda Limite): restano PayPal e Ko-fi (pieni). L'indirizzo di TikTok è stato tolto da `SupportLinks.java` (la pagina non può più aprirlo). La Release 2.8.11 (tag `2.8.11`, APK `Voltly_v2.8.11.apk`) l'ha pubblicata l'utente a mano il 26/12/2026 con TikTok ancora dentro: questa versione ha un versionCode più alto (35) per non avere due APK diversi con lo stesso codice. L'aggiornamento in app non dipende dal nome del file: accetta qualsiasi `.apk` della Release e il tag con o senza «v».
 
 ## Novità della 2.8.11
 - Nuovo tema Dieselpunk (verde petrolio #0E1A1A, ottone #C9A227, rame #B87333, verde acqua ossidato, testo crema; scheda in metallo scuro con bordo d'ottone e rivetti). Con questo tema la scheda grande della batteria diventa un manometro analogico disegnato con `<canvas>` (nessuna immagine): cornice d'ottone a doppio bordo con rivetti, scala 0-100 con tacche e numeri ogni 20, lancetta ottone/ambra che segue il livello vero con un movimento fluido (si ferma da sola, niente animazione continua; con «riduci animazioni» salta subito), percentuale al centro e stato sotto. Con gli altri temi la scheda resta identica (verificato con il confronto pixel a pixel delle posizioni e degli stili con la 2.8.10). Solo nell'app: `Theme.night()` per il widget resta quello di Android, i file del widget non sono toccati. L'app è una pagina in un WebView, non Jetpack Compose: il canvas è quello della pagina.
@@ -33,7 +39,7 @@ Versione del progetto: 3.0.0 (versionCode 37). In questo progetto non c'è nessu
 - Widget: con l'opacità dello sfondo a **0%** testi e icone sono bianchi `#FFFFFF` (testi secondari bianco con alfa 0,85), in tema chiaro e scuro; anche gli archi del widget piccolo e le icone dei dispositivi collegati. Sopra lo 0% i colori restano quelli del tema. L'opacità vale solo per il colore dello sfondo, mai per il contenuto. Regola in `WidgetInk.java`.
 
 ## Novità della 2.8.7
-- Card **Sostieni il progetto** (scheda Limite) rifatta: quattro pulsanti in griglia 2x2, della stessa misura. PayPal e Ko-fi pieni (colore primario del tema), Telegram e TikTok solo bordo. Colori sempre del tema (chiaro, scuro, AMOLED, Dinamico, Giornale), testo sempre leggibile. I quattro indirizzi stanno in `SupportLinks.java`; la pagina manda solo l'id e Java apre il link con `ACTION_VIEW` (senza errori se nessuna app lo apre).
+- Card **Sostieni il progetto** (scheda Limite) rifatta: quattro pulsanti in griglia 2x2, della stessa misura. PayPal e Ko-fi pieni (colore primario del tema), gli altri due solo bordo. Colori sempre del tema (chiaro, scuro, AMOLED, Dinamico, Giornale), testo sempre leggibile. I quattro indirizzi stanno in `SupportLinks.java`; la pagina manda solo l'id e Java apre il link con `ACTION_VIEW` (senza errori se nessuna app lo apre).
 
 ## Novità della 2.8.6
 - Nuovo nome visibile dell'app: **Voltly** (launcher, titolo in app, finestre). Restano `applicationId` `it.valori.batteria`, firma, URL del repository, nomi dei workflow e nome dell'APK `Battery-X.Y.Z.apk`: il cambio è solo di facciata e gli aggiornamenti sopra la versione precedente funzionano come prima.

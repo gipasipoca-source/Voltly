@@ -189,6 +189,8 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
 .dlg .lnk{flex:none;display:block;width:100%;margin-top:12px;padding:12px 8px;border:0;border-radius:20px;background:none;color:var(--accent);font:700 14px system-ui,sans-serif;text-align:center}
 .dlg .lnk[hidden]{display:none}
 .btn.sec{background:var(--track);color:var(--text)}
+.btn.on{background:var(--okSoft);color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok)}
+#bypassMsg{min-height:1.5em}
 #ntfCard .warn{margin:0 0 4px;color:var(--low);font-size:14px;line-height:1.45}
 #ntfCard .warn[hidden]{display:none}
 #caBox.off{opacity:.5}
@@ -220,27 +222,53 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
 
 /* Dieselpunk (solo nell'app): macchinari anni '30-'40 in stile art déco. Verde petrolio scuro, metallo scuro con bordo d'ottone, ottone, rame, verde acqua ossidato, testo crema.
    Stesse variabili CSS degli altri temi; la scheda della batteria diventa un manometro disegnato con <canvas> (vedi lo script "Dieselpunk"). Il widget non cambia. */
-:root[data-theme=dieselpunk]{color-scheme:dark;--bg:#0e1a1a;--card:#182726;--text:#f2e8cc;--label:#e4d8b6;--muted:#b4ab90;--line:#43432a;--edge:rgba(201,162,39,.85);--glass:rgba(20,34,33,.95);--sel:rgba(201,162,39,.22);--track:#091313;--accent:#c9a227;--onacc:#0e1a1a;--thumb:#2d3d3a;--ok:#4fb8a3;--chg:#3fa391;--okSoft:rgba(79,184,163,.18);--low:#ec7f5f;--cl1:#c9a227;--cl2:#4fb8a3;--copper:#b87333;--brassHi:#e6cb73;--stripe:repeating-linear-gradient(90deg,rgba(201,162,39,.05) 0,rgba(201,162,39,.05) 1px,transparent 1px,transparent 22px);--serif:Georgia,'Noto Serif','Droid Serif','Times New Roman',serif}
-/* Fondo con righine d'ottone appena visibili: ferme dietro a tutto, con lo stesso punto di partenza anche sotto la testata */
-:root[data-theme=dieselpunk] body::before{content:'';position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;pointer-events:none;background-image:var(--stripe)}
-:root[data-theme=dieselpunk] #hdr{background-image:var(--stripe)}
-/* Schede: metallo scuro, bordo d'ottone con filetto di rame all'interno, quattro rivetti agli angoli */
-:root[data-theme=dieselpunk] .card,:root[data-theme=dieselpunk] .tile,:root[data-theme=dieselpunk] .rem,:root[data-theme=dieselpunk] .dlg{border-radius:10px;
-  background:radial-gradient(circle,#e3cb79 0 1.6px,#8a6a18 2.6px,transparent 3.4px) left 7px top 7px/8px 8px no-repeat,radial-gradient(circle,#e3cb79 0 1.6px,#8a6a18 2.6px,transparent 3.4px) right 7px top 7px/8px 8px no-repeat,radial-gradient(circle,#e3cb79 0 1.6px,#8a6a18 2.6px,transparent 3.4px) left 7px bottom 7px/8px 8px no-repeat,radial-gradient(circle,#e3cb79 0 1.6px,#8a6a18 2.6px,transparent 3.4px) right 7px bottom 7px/8px 8px no-repeat,linear-gradient(165deg,#243736,#182726 46%,#122020);
-  box-shadow:inset 0 0 0 1px var(--edge),inset 0 0 0 4px #122020,inset 0 0 0 5px rgba(184,115,51,.6),0 3px 12px rgba(0,0,0,.55)}
-:root[data-theme=dieselpunk] nav{border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.6),inset 0 0 0 1px var(--edge),inset 0 0 0 3px #122020,inset 0 0 0 4px rgba(184,115,51,.6)}
-:root[data-theme=dieselpunk] nav button{border-radius:11px}
-:root[data-theme=dieselpunk] nav button.on{box-shadow:inset 0 0 0 1px rgba(201,162,39,.7)}
-/* Titoli in serif di sistema (nessun file font), ottone chiaro; sotto il titolo grande una doppia riga ottone e rame */
-:root[data-theme=dieselpunk] #title,:root[data-theme=dieselpunk] #bar{font-family:var(--serif);color:var(--brassHi)}
-:root[data-theme=dieselpunk] h2{font-family:var(--serif);color:var(--accent);letter-spacing:.05em;text-transform:uppercase}
+:root[data-theme=dieselpunk]{color-scheme:dark;--bg:#0a1413;--card:#15201f;--text:#efe4c6;--label:#dccfae;--muted:#a79e84;--line:#3a3a28;--edge:rgba(160,128,56,.75);--glass:rgba(16,26,25,.96);--sel:rgba(184,146,63,.2);--track:#08100f;--accent:#b8923f;--onacc:#0a1413;--thumb:#2a3735;--ok:#48a592;--chg:#3a917f;--okSoft:rgba(72,165,146,.18);--low:#e5896c;--cl1:#b8923f;--cl2:#48a592;--copper:#9a6234;--brassHi:#d9c58a;--serif:Georgia,'Noto Serif','Droid Serif','Times New Roman',serif}
+/* Placche di metallo (dal riferimento art déco anni '30): grana e usura generate da codice (--dpTex), cornice a gradini in 9 parti (--dpFrame, --dpFrameN) disegnata a Canvas e ritagliata con gli stessi gradini.
+   Il bordo è uno pseudo-elemento fuori dal flusso: misure, margini e contenuto non cambiano. */
+:root[data-theme=dieselpunk] body::before{content:'';position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 60% at 50% 0,rgba(36,62,56,.5),transparent 65%),radial-gradient(100% 50% at 50% 100%,rgba(0,0,0,.55),transparent 70%),var(--dpTex,none)}
+:root[data-theme=dieselpunk] #hdr{background-image:radial-gradient(120% 120% at 50% 0,rgba(36,62,56,.5),transparent 70%),var(--dpTex,none)}
+:root[data-theme=dieselpunk] .card,:root[data-theme=dieselpunk] .tile{position:relative;border-radius:0;
+  background:var(--dpTex,none),linear-gradient(165deg,#233230,#15201f 48%,#0e1716);box-shadow:none;
+  clip-path:polygon(0 9px,3px 9px,3px 6px,6px 6px,6px 3px,9px 3px,9px 0,calc(100% - 9px) 0,calc(100% - 9px) 3px,calc(100% - 6px) 3px,calc(100% - 6px) 6px,calc(100% - 3px) 6px,calc(100% - 3px) 9px,100% 9px,100% calc(100% - 9px),calc(100% - 3px) calc(100% - 9px),calc(100% - 3px) calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) calc(100% - 3px),calc(100% - 9px) calc(100% - 3px),calc(100% - 9px) 100%,9px 100%,9px calc(100% - 3px),6px calc(100% - 3px),6px calc(100% - 6px),3px calc(100% - 6px),3px calc(100% - 9px),0 calc(100% - 9px))}
+:root[data-theme=dieselpunk] .card::after,:root[data-theme=dieselpunk] .tile::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;border:14px solid transparent;border-image:var(--dpFrame,none) 28/14px round}
+:root[data-theme=dieselpunk] section.on{filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+:root[data-theme=dieselpunk] .rem,:root[data-theme=dieselpunk] .dlg{border-radius:10px;background:var(--dpTex,none),linear-gradient(165deg,#233230,#15201f 48%,#0e1716);box-shadow:inset 0 0 0 1px var(--edge),inset 0 0 0 4px #0e1716,inset 0 0 0 5px rgba(154,98,52,.6),0 3px 12px rgba(0,0,0,.55)}
+/* Barra in basso: placca di metallo con la stessa cornice; la voce selezionata ha una cornice sua e una luce calda */
+:root[data-theme=dieselpunk] nav{border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--dpTex,none),linear-gradient(180deg,#1d2b29,#101a19);box-shadow:none;
+  clip-path:polygon(0 9px,3px 9px,3px 6px,6px 6px,6px 3px,9px 3px,9px 0,calc(100% - 9px) 0,calc(100% - 9px) 3px,calc(100% - 6px) 3px,calc(100% - 6px) 6px,calc(100% - 3px) 6px,calc(100% - 3px) 9px,100% 9px,100% calc(100% - 9px),calc(100% - 3px) calc(100% - 9px),calc(100% - 3px) calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) calc(100% - 3px),calc(100% - 9px) calc(100% - 3px),calc(100% - 9px) 100%,9px 100%,9px calc(100% - 3px),6px calc(100% - 3px),6px calc(100% - 6px),3px calc(100% - 6px),3px calc(100% - 9px),0 calc(100% - 9px))}
+:root[data-theme=dieselpunk] nav::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;border:14px solid transparent;border-image:var(--dpFrameN,none) 28/14px round}
+:root[data-theme=dieselpunk] nav button{border-radius:0;color:var(--muted)}
+:root[data-theme=dieselpunk] nav button.on{color:var(--text);background:radial-gradient(90% 70% at 50% 105%,rgba(214,150,64,.42),rgba(214,150,64,0) 70%),linear-gradient(180deg,#223230,#16211f);
+  box-shadow:inset 0 0 0 1px rgba(184,146,63,.85),inset 0 0 0 3px #0c1413,inset 0 0 0 4px rgba(154,98,52,.6),0 0 14px rgba(214,150,64,.25);
+  clip-path:polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px))}
+:root[data-theme=dieselpunk] nav button.on svg{filter:drop-shadow(0 0 4px rgba(226,160,70,.55))}
+/* Titolo: serif déco, spaziato, con ornamenti ai lati (immagini generate da codice, dietro al testo) */
+:root[data-theme=dieselpunk] #title,:root[data-theme=dieselpunk] #bar{font-family:var(--serif);color:var(--brassHi);font-weight:500;letter-spacing:.09em;text-shadow:0 2px 3px rgba(0,0,0,.7),0 0 18px rgba(184,146,63,.25)}
+:root[data-theme=dieselpunk] #bar{letter-spacing:.05em}
+:root[data-theme=dieselpunk] #title.dpshort::before{content:'';position:absolute;top:50%;left:18px;right:18px;height:18px;margin-top:-9px;pointer-events:none;background:var(--dpOrnL,none) left center/auto 100% no-repeat,var(--dpOrnR,none) right center/auto 100% no-repeat}
+:root[data-theme=dieselpunk] #title::after{height:7px;border-top:1px solid #8c7030;border-bottom:1px solid var(--copper);background:linear-gradient(90deg,transparent,rgba(184,146,63,.25) 50%,transparent)}
+/* Titoli piccoli in maiuscolo spaziato, valori in serif crema */
+:root[data-theme=dieselpunk] h2{font-family:var(--serif);color:var(--accent);font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:600}
+:root[data-theme=dieselpunk] .tile span{text-transform:uppercase;letter-spacing:.14em;font-size:11px;color:var(--label)}
+:root[data-theme=dieselpunk] .tile b{font-family:var(--serif);font-weight:600;color:var(--text);text-shadow:0 2px 3px rgba(0,0,0,.55)}
 :root[data-theme=dieselpunk] .don h3,:root[data-theme=dieselpunk] .dlg h3,:root[data-theme=dieselpunk] .dbody h4,:root[data-theme=dieselpunk] #limVal{font-family:var(--serif)}
-:root[data-theme=dieselpunk] #title::after{content:'';box-sizing:border-box;position:absolute;left:24px;right:24px;top:100%;margin-top:8px;height:5px;border-top:1px solid var(--accent);border-bottom:1px solid var(--copper)}
-:root[data-theme=dieselpunk] #apply{border-radius:12px;background:linear-gradient(180deg,#e3c95e,#c9a227 55%,#a2831c);box-shadow:inset 0 0 0 1px #f0dd90,0 2px 6px rgba(0,0,0,.5)}
-:root[data-theme=dieselpunk] #apply.done{background:var(--okSoft);box-shadow:inset 0 0 0 1px var(--ok)}
-:root[data-theme=dieselpunk] .don .dbtn{border-radius:12px}
-:root[data-theme=dieselpunk] .seg{border-radius:14px}
-:root[data-theme=dieselpunk] .seg button{border-radius:11px}
+:root[data-theme=dieselpunk] .row span{letter-spacing:.04em}
+:root[data-theme=dieselpunk] .row b{font-family:var(--serif);color:var(--text)}
+:root[data-theme=dieselpunk] #limVal{color:var(--text);text-shadow:0 2px 3px rgba(0,0,0,.6)}
+/* Icone dentro medaglioni circolari d'ottone */
+:root[data-theme=dieselpunk] .don .ic{background:radial-gradient(circle at 35% 30%,#2a3a37,#0f1918 70%);box-shadow:inset 0 0 0 2px #8b6f2c,inset 0 0 0 4px #0c1413,inset 0 0 0 5px rgba(207,159,120,.4),0 2px 4px rgba(0,0,0,.6);color:var(--accent)}
+:root[data-theme=dieselpunk] .don .ic::before{display:none}
+:root[data-theme=dieselpunk] .dev svg,:root[data-theme=dieselpunk] .row svg{border-radius:50%;box-shadow:0 0 0 3px #101a19,0 0 0 4.5px #8b6f2c,0 0 0 5.5px rgba(0,0,0,.5)}
+/* Pulsanti e cursori: ottone opaco, bordo scuro, niente lucido */
+:root[data-theme=dieselpunk] #apply,:root[data-theme=dieselpunk] .btn{border-radius:6px;background-color:#a8873c;background-image:var(--dpTex,none),linear-gradient(180deg,#c9a85e,#b08f43 55%,#9c7e36);color:#0d0903;text-shadow:0 1px 0 rgba(255,235,180,.25);box-shadow:inset 0 0 0 1px #d4bf84,inset 0 0 0 3px rgba(0,0,0,.28),0 3px 6px rgba(0,0,0,.55)}
+:root[data-theme=dieselpunk] #apply.done{background:var(--okSoft);color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+:root[data-theme=dieselpunk] #slider,:root[data-theme=dieselpunk] .sl{background:linear-gradient(to right,#9a6234 calc(20px + (100% - 40px) * var(--f,.6)),#08100f 0);box-shadow:inset 0 2px 4px rgba(0,0,0,.8),0 1px 0 rgba(212,191,132,.25);border-radius:10px}
+:root[data-theme=dieselpunk] #slider::-webkit-slider-thumb,:root[data-theme=dieselpunk] .sl::-webkit-slider-thumb{background:radial-gradient(circle at 35% 30%,#d4bf84,#a07f35 55%,#54401a);border:3px solid #2e2106;box-shadow:0 2px 5px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,240,200,.3)}
+:root[data-theme=dieselpunk] .seg{border-radius:6px;background:#08100f}
+:root[data-theme=dieselpunk] .seg button{border-radius:4px}
+:root[data-theme=dieselpunk] .track{border-radius:3px;box-shadow:inset 0 2px 4px rgba(0,0,0,.8)}
+:root[data-theme=dieselpunk] #fill{border-radius:3px}
+:root[data-theme=dieselpunk] .don .dbtn{border-radius:6px}
 /* Grafico: griglia tratteggiata leggera e riempimento leggero sotto le linee */
 :root[data-theme=dieselpunk] .gl{stroke-dasharray:2 4;opacity:.7}
 :root[data-theme=dieselpunk] .cf0{fill:var(--cl1);fill-opacity:.09}
@@ -248,8 +276,9 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
 /* Scheda della batteria: con gli altri temi il canvas non c'è; con Dieselpunk il manometro prende il posto di percentuale, stato e barra.
    Gli elementi veri restano nella pagina (la pagina li aggiorna come sempre) ma fuori vista, così li legge anche TalkBack. */
 #gauge{display:none}
+#dpFrame{display:block;position:fixed;top:0;left:0;width:100%;height:100%;z-index:5;pointer-events:none}
 :root[data-theme=dieselpunk] #hero{position:relative;padding:16px 12px}
-:root[data-theme=dieselpunk] #gauge{display:block;width:100%;max-width:400px;aspect-ratio:1/.95;margin:0 auto}
+:root[data-theme=dieselpunk] #gauge{display:block;width:100%;max-width:400px;aspect-ratio:1/.98;margin:0 auto}
 :root[data-theme=dieselpunk] #hero #pct,:root[data-theme=dieselpunk] #hero #state,:root[data-theme=dieselpunk] #hero .track{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 </head>
@@ -280,15 +309,11 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
   </div>
   <button id="apply" disabled data-i18n="apply">Applica</button>
   <p id="limMsg"></p>
-  <div class="card pad don" id="donate">
-    <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
-    <h3 data-i18n="support_the_project">Sostieni il progetto</h3>
-    <p data-i18n="support_text">Voltly è gratuita, senza pubblicità e senza tracciamento. Se la trovi utile, puoi sostenere lo sviluppo con una piccola donazione.</p>
-    <div class="dgrid" id="donLinks">
-      <button type="button" class="dbtn fill" data-link="paypal">PayPal</button>
-      <button type="button" class="dbtn fill" data-link="kofi">Ko-fi</button>
-      <button type="button" class="dbtn line" data-link="telegram">Telegram</button>
-    </div>
+  <div class="card pad don" id="bypassCard">
+    <h3 data-i18n="bypass_once">Bypass una volta</h3>
+    <p data-i18n="bypass_text">Carica a 100% solo per questa ricarica, senza cambiare il limite impostato.</p>
+    <button type="button" class="btn" id="bypassBtn" disabled data-i18n="bypass_start">Carica a 100% stavolta</button>
+    <p id="bypassMsg" role="status"></p>
   </div>
 </section>
 
@@ -390,6 +415,15 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
       <button data-v="1" data-i18n="on">Attivo</button><button data-v="0" data-i18n="off">Spento</button>
     </div>
     <p data-i18n="checks_github_every_hour_no_tracking">Controlla GitHub ogni ora. Nessun tracciamento.</p>
+  </div>
+  <div class="card pad don" id="donate">
+    <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+    <h3 data-i18n="support_the_project">Sostieni il progetto</h3>
+    <p data-i18n="support_text">Voltly è gratuita, senza pubblicità e senza tracciamento. Se la trovi utile, puoi sostenere lo sviluppo con una piccola donazione.</p>
+    <div class="dgrid" id="donLinks">
+      <button type="button" class="dbtn fill" data-link="paypal">PayPal</button>
+      <button type="button" class="dbtn fill" data-link="kofi">Ko-fi</button>
+    </div>
   </div>
 </section>
 
@@ -532,6 +566,31 @@ function systemLimit(dump){
 }
 function limitName(v){ return v === 100 ? t('no_limit') : v + '%'; }
 
+// "Bypass una volta": il pulsante mostra lo stato reale (d.bypass); dopo il tocco mostra subito quello voluto, per al massimo 8 secondi.
+var bpWant = null, bpT = 0;
+function drawBypass(d, can, sys, level){
+  var active = !!d.bypass;
+  if (bpWant !== null && (bpWant === active || Date.now() - bpT > 8000)) bpWant = null;
+  var shown = bpWant !== null ? bpWant : active;
+  var plugged = d.plugged > 0, canStart = can && sys !== null && sys < 100 && plugged && level < 100;
+  var b = el('bypassBtn');
+  b.className = 'btn' + (shown ? ' on' : '');
+  b.textContent = bpWant !== null ? t('applying') : shown ? t('bypass_active_cancel') : t('bypass_start');
+  b.disabled = bpWant !== null || (!active && !canStart);
+  el('bypassMsg').textContent = active ? t('bypass_active_note')
+    : !d.samsung ? t('only_available_on_samsung_phones')
+    : d.shizuku !== 'ok' ? t('start_shizuku_to_use_the_limit')
+    : !plugged ? t('bypass_plug_first')
+    : level >= 100 ? t('bypass_already_full')
+    : sys === null || sys >= 100 ? t('bypass_needs_limit') : '';
+}
+el('bypassBtn').onclick = function(){
+  if (!window.app || !lastD || bpWant !== null) return;
+  if (lastD.bypass) window.app.cancelBypass();
+  else window.app.startBypass(systemLimit(lastD.dump) || 0);
+  bpWant = !lastD.bypass; bpT = Date.now();
+  drawLimit();
+};
 function drawLimit(){
   var d = lastD;
   if (!d) return;
@@ -563,6 +622,7 @@ function drawLimit(){
     : v === 100 ? t('remove_the_limit') : t('apply_value', v);
 
   var level = d.scale > 0 ? d.level * 100 / d.scale : 0;
+  drawBypass(d, can, sys, level);
   el('limMsg').textContent = !d.samsung ? t('only_available_on_samsung_phones')
     : d.shizuku !== 'ok' ? t('start_shizuku_to_use_the_limit')
     : d.limitError ? d.limitError
@@ -570,6 +630,7 @@ function drawLimit(){
     : failed ? t('not_confirmed_try_again')
     : done && sys < 100 && d.plugged > 0 && d.status !== 2 && level >= sys ? t('charging_stopped_limit_reached')
     : done ? t('stays_active_even_if_you_close')
+    : d.bypass ? t('bypass_limit_paused')
     : !touched && mine !== null && sys !== null ? t('you_had_applied_but_the_phone', limitName(mine), limitName(sys))
     : t('not_applied_yet_tap_the_button');
 }
@@ -1146,6 +1207,7 @@ window.showDevice = function(o){
   var A0 = 0.75 * Math.PI, SWEEP = 1.5 * Math.PI;      // 0% in basso a sinistra, 100% in basso a destra: 270 gradi
   var LIGHT = -3 * Math.PI / 4;                        // la luce arriva da in alto a sinistra
   var data = {level: null, text: '', plugged: false, nd: '--', watt: null, temp: null};
+  var VENT_Y = .575, WHEEL_Y = .70;                    // altezza delle bocchette e dei volantini (in larghezze del disegno)
   var W = 0, H = 0, D = 0, OX = 0, OY = 0;             // canvas, quadrante, posizione del quadrante
   var back = null, base = null, hub = null, gears = [], puff = null, wheelSp = null;
   var cur = 0, target = 0, vel = 0, tre = 0;           // lancetta: posizione, velocità (molla con un po' di inerzia), tremolio
@@ -1166,8 +1228,8 @@ window.showDevice = function(o){
   // sfumatura "cromata" attorno a un anello: riflessi in alto a sinistra e in basso a destra, scuro negli angoli opposti
   function ringGrad(g, x, y, kind){
     var c = kind === 'copper'
-      ? ['#8a5424', '#e3a870', '#a8672b', '#4f2b0e', '#a8672b', '#f6cfa0', '#c98544', '#43230a']
-      : ['#8a6a14', '#e8cd6c', '#a98a22', '#5e470c', '#a98a22', '#fff0b0', '#c9a227', '#4f3b08'];
+      ? ['#6b4222', '#b98457', '#8a5a2f', '#3d2410', '#8a5a2f', '#cf9f78', '#a06a3a', '#35200d']
+      : ['#6a5220', '#b79a52', '#8b6f2c', '#40300e', '#8b6f2c', '#d4bf84', '#a8873a', '#38290a'];
     if (g.createConicGradient){
       var gr = g.createConicGradient(0, x, y);
       for (var i = 0; i < 8; i++) gr.addColorStop(i / 8, c[i]);
@@ -1208,16 +1270,16 @@ window.showDevice = function(o){
   function rivet(g, x, y, r){
     g.save(); shadowOn(g, r * .8, .6);
     var gr = g.createRadialGradient(x - r * .4, y - r * .45, r * .05, x, y, r);
-    gr.addColorStop(0, '#fff3b8'); gr.addColorStop(.35, '#d4ac32'); gr.addColorStop(.8, '#7a5c12'); gr.addColorStop(1, '#4a380a');
+    gr.addColorStop(0, '#e6d59c'); gr.addColorStop(.35, '#ad8d3e'); gr.addColorStop(.8, '#5f4a17'); gr.addColorStop(1, '#3a2c0b');
     g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = gr; g.fill(); shadowOff(g);
     g.lineWidth = Math.max(.5, r * .16); g.strokeStyle = 'rgba(0,0,0,.5)'; g.stroke();
-    g.beginPath(); g.arc(x - r * .38, y - r * .42, r * .2, 0, TAU); g.fillStyle = 'rgba(255,255,240,.75)'; g.fill();
+    g.beginPath(); g.arc(x - r * .38, y - r * .42, r * .2, 0, TAU); g.fillStyle = 'rgba(255,250,225,.5)'; g.fill();
     g.restore();
   }
   function screwHead(g, x, y, r, rot){
     g.save(); g.translate(x, y);
     var gr = g.createRadialGradient(-r * .35, -r * .4, r * .05, 0, 0, r);
-    gr.addColorStop(0, '#f6e9a8'); gr.addColorStop(.5, '#b8921f'); gr.addColorStop(1, '#5a4410');
+    gr.addColorStop(0, '#dccb90'); gr.addColorStop(.5, '#9a7c34'); gr.addColorStop(1, '#4a3810');
     g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fillStyle = gr; g.fill(); g.lineWidth = Math.max(.5, r * .15); g.strokeStyle = 'rgba(0,0,0,.55)'; g.stroke();
     g.rotate(rot); g.lineCap = 'butt'; g.lineWidth = Math.max(.8, r * .3); g.strokeStyle = 'rgba(25,14,2,.85)';
     g.beginPath(); g.moveTo(-r * .75, 0); g.lineTo(r * .75, 0); g.stroke();
@@ -1266,6 +1328,12 @@ window.showDevice = function(o){
     g.strokeStyle = 'rgba(201,162,39,.055)'; g.lineWidth = Math.max(.6, S * .0025);
     for (i = 0; i < 48; i++){ a = i * Math.PI / 24; g.beginPath(); g.moveTo(m + Math.cos(a) * .23 * S, m + Math.sin(a) * .23 * S); g.lineTo(m + Math.cos(a) * .36 * S, m + Math.sin(a) * .36 * S); g.stroke(); }
     for (i = 0; i < 260; i++){ g.fillStyle = rnd() < .5 ? 'rgba(255,255,230,.03)' : 'rgba(0,0,0,.07)'; g.fillRect(m - .42 * S + rnd() * .84 * S, m - .42 * S + rnd() * .84 * S, Math.max(1, S * .003), Math.max(1, S * .003)); }
+    // quadrante invecchiato: macchie brune e verdastre, graffi sottili, bordo più scuro
+    for (i = 0; i < 22; i++){ var qa = rnd() * TAU, qr = .05 * S + rnd() * .36 * S, qx = m + Math.cos(qa) * qr, qy = m + Math.sin(qa) * qr, qs = S * (.03 + .07 * rnd());
+      var sg = g.createRadialGradient(qx, qy, 0, qx, qy, qs); sg.addColorStop(0, rnd() < .5 ? 'rgba(120,84,32,.10)' : 'rgba(79,150,130,.08)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sg; g.fillRect(qx - qs, qy - qs, 2 * qs, 2 * qs); }
+    g.lineWidth = Math.max(.5, S * .0012);
+    for (i = 0; i < 26; i++){ var ka = rnd() * TAU, kr = (.12 + .28 * rnd()) * S, kl = (.02 + .05 * rnd()) * S; g.strokeStyle = rnd() < .5 ? 'rgba(240,225,180,.07)' : 'rgba(0,0,0,.25)'; g.beginPath(); g.arc(m, m, kr, ka, ka + kl / kr); g.stroke(); }
+    var vg2 = g.createRadialGradient(m, m, .25 * S, m, m, .424 * S); vg2.addColorStop(0, 'rgba(0,0,0,0)'); vg2.addColorStop(1, 'rgba(0,0,0,.35)'); g.fillStyle = vg2; g.fillRect(0, 0, S, S);
     // ombra interna: la cornice rialzata getta ombra sul quadrante (luce da in alto a sinistra)
     g.beginPath(); g.rect(-S, -S, 3 * S, 3 * S); g.arc(m, m, .424 * S, 0, TAU, true);
     g.shadowColor = 'rgba(0,0,0,.85)'; g.shadowBlur = .045 * S; g.shadowOffsetX = .014 * S; g.shadowOffsetY = .02 * S; g.fillStyle = '#000'; g.fill('evenodd');
@@ -1282,7 +1350,7 @@ window.showDevice = function(o){
         a = A0 + SWEEP * i / 50;
         var ox = pass ? -.0016 * S : .0026 * S, oy = pass ? -.0016 * S : .0036 * S;
         g.lineWidth = (big ? .0085 : mid ? .0055 : .0032) * S;
-        g.strokeStyle = pass ? (big ? '#ecd37f' : mid ? accent : 'rgba(242,232,204,.6)') : 'rgba(0,0,0,.65)';
+        g.strokeStyle = pass ? (big ? '#d9c58a' : mid ? accent : 'rgba(242,232,204,.55)') : 'rgba(0,0,0,.65)';
         if (pass && !big && !mid) g.strokeStyle = 'rgba(242,232,204,.6)';
         g.beginPath(); g.moveTo(m + Math.cos(a) * .408 * S + (pass ? 0 : ox), m + Math.sin(a) * .408 * S + (pass ? 0 : oy)); g.lineTo(m + Math.cos(a) * (.408 - len) * S + (pass ? 0 : ox), m + Math.sin(a) * (.408 - len) * S + (pass ? 0 : oy)); g.stroke();
       }
@@ -1317,8 +1385,8 @@ window.showDevice = function(o){
 
   // ---- Ingranaggi: profilo con denti trapezoidali, finestre nel disco, mozzo con viti. Il disco gira; la luce e l'ombra non girano.
   var PALETTES = {
-    brass:  {hi: '#f3e3a0', mid: '#c9a227', lo: '#6f540f', edge: '#3a2a06', side: '#4a360a'},
-    copper: {hi: '#efbd8c', mid: '#b87333', lo: '#5e3314', edge: '#2e1608', side: '#4a2610'}
+    brass:  {hi: '#cdb677', mid: '#a07f35', lo: '#54401a', edge: '#2e2106', side: '#3d2d0a'},
+    copper: {hi: '#c99a74', mid: '#935f33', lo: '#4a2a14', edge: '#26130a', side: '#3d200f'}
   };
   function gearPath(g, n, ro, rr, cx, cy){
     var p = TAU / n, hr = .27 * p, ht = .15 * p, i, a;
@@ -1369,72 +1437,119 @@ window.showDevice = function(o){
     var sh = layer(sz), h = sh.getContext('2d'); h.shadowColor = 'rgba(0,0,0,.55)'; h.shadowBlur = .014 * W; h.shadowOffsetX = sz; gearPath(h, n, ro, rr, m - sz, m); h.fillStyle = '#000'; h.fill();
     // luce che non gira: corona e mozzo
     var lit = layer(sz), l = lit.getContext('2d');
-    l.beginPath(); l.arc(m, m, rr, 0, TAU); l.arc(m, m, rr * .86, 0, TAU, true); l.fillStyle = lin(l, m - ro, m - ro, m + ro, m + ro, [0, 'rgba(255,250,215,.3)', .5, 'rgba(255,250,215,0)', 1, 'rgba(0,0,0,.34)']); l.fill();
+    l.beginPath(); l.arc(m, m, rr, 0, TAU); l.arc(m, m, rr * .86, 0, TAU, true); l.fillStyle = lin(l, m - ro, m - ro, m + ro, m + ro, [0, 'rgba(255,248,215,.16)', .5, 'rgba(255,248,215,0)', 1, 'rgba(0,0,0,.36)']); l.fill();
     l.beginPath(); l.arc(m, m, hr, 0, TAU); l.fillStyle = lin(l, m - hr, m - hr, m + hr, m + hr, [0, 'rgba(255,250,215,.25)', .55, 'rgba(255,250,215,0)', 1, 'rgba(0,0,0,.3)']); l.fill();
-    l.beginPath(); l.arc(m - hr * .45, m - hr * .5, hr * .16, 0, TAU); l.fillStyle = 'rgba(255,255,245,.45)'; l.fill();
+    l.beginPath(); l.arc(m - hr * .45, m - hr * .5, hr * .16, 0, TAU); l.fillStyle = 'rgba(255,250,230,.28)'; l.fill();
     return {n: n, rp: rp, ro: ro, rr: rr, cx: cx, cy: cy, sz: sz, body: body, sil: sil, shadow: sh, lit: lit, ang: 0, dir: 1, ratio: 1, ph: 0};
   }
   function buildGears(){
-    var big = makeGear(14, .078 * W, .092 * W, .80 * W, 'brass', 21, 4);
-    var pitch = TAU * big.rp / big.n, n2 = 7, rp2 = pitch * n2 / TAU;
-    var dist = big.rp + rp2, phi = -100 * Math.PI / 180;
+    // Ingranaggi integrati: ruote dentate che sbucano da dietro la struttura (la metà sotto la placca non si vede), come organi di trasmissione del quadro.
+    var big = makeGear(12, .05 * W, .045 * W, .24 * W, 'brass', 21, 4);
+    var pitch = TAU * big.rp / big.n, n2 = 6, rp2 = pitch * n2 / TAU;
+    var dist = (big.rp + rp2) * 1.02, phi = 80 * Math.PI / 180;
     var small = makeGear(n2, rp2, big.cx + Math.cos(phi) * dist, big.cy + Math.sin(phi) * dist, 'copper', 33, 0);
     // i denti si incastrano: a 0 gradi un dente del grande sta nella direzione del piccolo e un vuoto del piccolo sta di fronte
     big.ang = phi; small.ang = phi + Math.PI - Math.PI / small.n;
     small.dir = -1; small.ratio = big.n / small.n; big.ph = big.ang; small.ph = small.ang;
-    var right = makeGear(12, .078 * W, .908 * W, .80 * W, 'copper', 45, 4);
+    var right = makeGear(12, .05 * W, .955 * W, .30 * W, 'copper', 45, 4);
     right.dir = -1; right.ph = right.ang = .2;
     return [big, small, right];
   }
 
-  // ---- Tubi e sfiati (parte ferma): rame in rilievo con ossido leggero, flange di ottone con bulloni, bocchetta a tromba
-  function pipeV(g, x, y0, y1, w, rnd){
+  // ---- Struttura a gradini dietro l'anello, tubi corti ai lati bassi con flange e valvole, gemme turchesi, base con rombo (parte ferma)
+  function stepPath(g, x, y, w, h, st, n){
+    var k = st * n;
+    g.beginPath(); g.moveTo(x + k, y);
+    g.lineTo(x + w - k, y);
+    for (var i = 0; i < n; i++){ g.lineTo(x + w - k + st * (i + 1), y + st * i); g.lineTo(x + w - k + st * (i + 1), y + st * (i + 1)); }
+    g.lineTo(x + w, y + h - k);
+    for (i = 0; i < n; i++){ g.lineTo(x + w - st * i, y + h - k + st * (i + 1)); g.lineTo(x + w - st * (i + 1), y + h - k + st * (i + 1)); }
+    g.lineTo(x + k, y + h);
+    for (i = 0; i < n; i++){ g.lineTo(x + k - st * (i + 1), y + h - st * i); g.lineTo(x + k - st * (i + 1), y + h - st * (i + 1)); }
+    g.lineTo(x, y + k);
+    for (i = 0; i < n; i++){ g.lineTo(x + st * i, y + k - st * (i + 1)); g.lineTo(x + st * (i + 1), y + k - st * (i + 1)); }
+    g.closePath();
+  }
+  function pipeShort(g, x, y0, y1, w, rnd){
     var x0 = x - w / 2, h = y1 - y0;
-    g.save(); shadowOn(g, W * .008, .55);
-    g.fillStyle = lin(g, x0, 0, x0 + w, 0, [0, '#4a2a10', .2, '#eab98a', .42, '#c98544', .75, '#6a3f17', 1, '#2f1c0a']); g.fillRect(x0, y0, w, h); shadowOff(g); g.restore();
-    brushRect(g, x0, y0, w, h, rnd, 26, true); verdigris(g, x0, y0, w, h, rnd, 6, .22);
+    g.save(); shadowOn(g, W * .01, .6);
+    g.fillStyle = lin(g, x0, 0, x0 + w, 0, [0, '#3d2410', .2, '#b98457', .42, '#8a5a2f', .75, '#4f2f16', 1, '#26150a']); g.fillRect(x0, y0, w, h); shadowOff(g); g.restore();
+    brushRect(g, x0, y0, w, h, rnd, 30, true); verdigris(g, x0, y0, w, h, rnd, 9, .3);
+    g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x0 + w * .78, y0, w * .22, h);
   }
   function flange(g, x, y, w, rnd){
-    var h = .02 * W, x0 = x - w / 2;
+    var h = .022 * W, x0 = x - w / 2;
     g.save(); shadowOn(g, W * .008, .6);
-    g.fillStyle = lin(g, x0, 0, x0 + w, 0, [0, '#5e470c', .2, '#fff0b0', .45, '#c9a227', .8, '#6f540f', 1, '#3a2a06']); g.fillRect(x0, y - h / 2, w, h); shadowOff(g); g.restore();
-    g.fillStyle = 'rgba(255,255,230,.35)'; g.fillRect(x0, y - h / 2, w, Math.max(1, h * .14)); g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(x0, y + h / 2 - Math.max(1, h * .14), w, Math.max(1, h * .14));
+    g.fillStyle = lin(g, x0, 0, x0 + w, 0, [0, '#40300e', .2, '#d4bf84', .45, '#a8873a', .8, '#5a4514', 1, '#2e2106']); g.fillRect(x0, y - h / 2, w, h); shadowOff(g); g.restore();
+    g.fillStyle = 'rgba(255,248,215,.22)'; g.fillRect(x0, y - h / 2, w, Math.max(1, h * .14)); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(x0, y + h / 2 - Math.max(1, h * .14), w, Math.max(1, h * .14));
     brushRect(g, x0, y - h / 2, w, h, rnd, 8, false);
-    var r = Math.max(1.4, h * .24); rivet(g, x0 + w * .2, y, r); rivet(g, x0 + w * .5, y, r); rivet(g, x0 + w * .8, y, r);
+    var r = Math.max(1.4, h * .22); rivet(g, x0 + w * .18, y, r); rivet(g, x0 + w * .5, y, r); rivet(g, x0 + w * .82, y, r);
   }
   function nozzle(g, x, y, w){
-    var tw = w * 1.9, h = .034 * W;
+    var tw = w * .86, h = .02 * W;
     g.save(); shadowOn(g, W * .008, .55);
-    g.beginPath(); g.moveTo(x - w / 2, y + h); g.quadraticCurveTo(x - w / 2, y + h * .35, x - tw / 2, y); g.lineTo(x + tw / 2, y); g.quadraticCurveTo(x + w / 2, y + h * .35, x + w / 2, y + h); g.closePath();
-    g.fillStyle = lin(g, x - tw / 2, 0, x + tw / 2, 0, [0, '#5e470c', .2, '#fff0b0', .45, '#c9a227', .8, '#6f540f', 1, '#3a2a06']); g.fill(); shadowOff(g); g.restore();
-    // bocca vista un po' dall'alto: ellisse scura con labbro di ottone
+    g.beginPath(); g.moveTo(x - w * .36, y + h); g.lineTo(x - tw / 2, y); g.lineTo(x + tw / 2, y); g.lineTo(x + w * .36, y + h); g.closePath();
+    g.fillStyle = lin(g, x - tw / 2, 0, x + tw / 2, 0, [0, '#40300e', .22, '#d4bf84', .5, '#a8873a', .85, '#5a4514', 1, '#2e2106']); g.fill(); shadowOff(g); g.restore();
     g.beginPath(); g.ellipse(x, y, tw / 2, tw * .17, 0, 0, TAU); g.fillStyle = lin(g, x, y - tw * .17, x, y + tw * .17, [0, '#050909', 1, '#1b2a28']); g.fill();
-    g.lineWidth = Math.max(1, W * .0035); g.strokeStyle = lin(g, x - tw / 2, y, x + tw / 2, y, [0, '#fff0b0', .6, '#c9a227', 1, '#5e470c']); g.stroke();
-    g.beginPath(); g.ellipse(x, y, tw * .36, tw * .09, 0, 0, TAU); g.fillStyle = 'rgba(79,184,163,.1)'; g.fill();
+    g.lineWidth = Math.max(1, W * .003); g.strokeStyle = lin(g, x - tw / 2, y, x + tw / 2, y, [0, '#d4bf84', .6, '#a8873a', 1, '#40300e']); g.stroke();
+  }
+  function gem(g, x, y, r){
+    g.save(); shadowOn(g, r * .6, .7);
+    annulus(g, x, y, r * 1.45, r * 1.05, ringGrad(g, x, y, 'brass')); shadowOff(g);
+    g.beginPath(); g.arc(x, y, r * 1.05, 0, TAU); g.fillStyle = '#0a1313'; g.fill();
+    var gr = g.createRadialGradient(x - r * .3, y - r * .35, r * .05, x, y, r);
+    gr.addColorStop(0, '#b9f1e3'); gr.addColorStop(.35, '#3fa391'); gr.addColorStop(.8, '#14594f'); gr.addColorStop(1, '#0b3a34');
+    g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = gr; g.fill();
+    g.beginPath(); g.arc(x - r * .32, y - r * .38, r * .22, 0, TAU); g.fillStyle = 'rgba(255,255,255,.6)'; g.fill();
+    g.restore();
   }
   function buildBack(){
-    var c = layer(W, H), g = c.getContext('2d'), rnd = rng(3), s;
-    var pw = .034 * W, px = [.052 * W, .948 * W], y0 = .185 * W, y1 = .60 * W;
-    var cy = OY + D / 2;
+    var c = layer(W, H), g = c.getContext('2d'), rnd = rng(3), s, i, st = Math.max(2, Math.round(.014 * W));
+    var sx = .07 * W, sy = .05 * W, sw = .86 * W, sh = .86 * W;
+    // la struttura: placca a gradini di metallo scuro con filetto d'ottone, rivetti e patina
+    g.save(); shadowOn(g, W * .02, .7); stepPath(g, sx, sy, sw, sh, st, 3); g.fillStyle = '#0d1514'; g.fill(); g.restore();
+    stepPath(g, sx, sy, sw, sh, st, 3);
+    g.fillStyle = lin(g, sx, sy, sx + sw, sy + sh, [0, '#2a3836', .5, '#18231f', 1, '#0f1816']); g.fill();
+    g.save(); stepPath(g, sx, sy, sw, sh, st, 3); g.clip();
+    for (i = 0; i < 700; i++){ g.fillStyle = rnd() < .5 ? 'rgba(255,245,210,.035)' : 'rgba(0,0,0,.1)'; g.fillRect(sx + rnd() * sw, sy + rnd() * sh, Math.max(1, W * .003), Math.max(1, W * .0015)); }
+    g.lineWidth = Math.max(.5, W * .0012);
+    for (i = 0; i < 40; i++){ var qx = sx + rnd() * sw, qy = sy + rnd() * sh, ql = W * (.02 + .06 * rnd()), qa = rnd() * TAU; g.strokeStyle = rnd() < .5 ? 'rgba(240,225,180,.06)' : 'rgba(0,0,0,.28)'; g.beginPath(); g.moveTo(qx, qy); g.lineTo(qx + Math.cos(qa) * ql, qy + Math.sin(qa) * ql); g.stroke(); }
+    for (i = 0; i < 40; i++){ var vx = sx + sw * rnd(), vy = sy + sh * rnd(), vr = W * (.015 + .05 * rnd()), vg = g.createRadialGradient(vx, vy, 0, vx, vy, vr);
+      vg.addColorStop(0, 'rgba(79,150,130,' + (.05 + .07 * rnd()) + ')'); vg.addColorStop(1, 'rgba(79,150,130,0)'); g.fillStyle = vg; g.fillRect(vx - vr, vy - vr, 2 * vr, 2 * vr); }
+    for (i = 0; i < 12; i++){ var rx = sx + sw * rnd(), ry = sy + sh * (.55 + .45 * rnd()), rs = W * (.02 + .04 * rnd()), rg = g.createRadialGradient(rx, ry, 0, rx, ry, rs); rg.addColorStop(0, 'rgba(110,64,28,.16)'); rg.addColorStop(1, 'rgba(110,64,28,0)'); g.fillStyle = rg; g.fillRect(rx - rs, ry - rs, 2 * rs, 2 * rs); }
+    g.restore();
+    // bordi: smusso chiaro in alto a sinistra, scuro in basso a destra, filetto d'ottone opaco e filetto di rame dentro
+    stepPath(g, sx, sy, sw, sh, st, 3); g.lineWidth = Math.max(1.5, W * .004); g.strokeStyle = lin(g, sx, sy, sx + sw, sy + sh, [0, '#b79a52', .5, '#6a5220', 1, '#2e2106']); g.stroke();
+    stepPath(g, sx + W * .014, sy + W * .014, sw - W * .028, sh - W * .028, st, 3); g.lineWidth = Math.max(1, W * .0025); g.strokeStyle = lin(g, sx, sy, sx + sw, sy + sh, [0, 'rgba(0,0,0,.55)', 1, 'rgba(207,159,120,.5)']); g.stroke();
+    stepPath(g, sx + W * .026, sy + W * .026, sw - W * .052, sh - W * .052, st, 3); g.lineWidth = Math.max(1, W * .002); g.strokeStyle = 'rgba(160,106,58,.55)'; g.stroke();
+    // rivetti lungo i gradini (agli angoli e a metà dei lati)
+    var rr = Math.max(1.6, W * .0075), ins = W * .02, pts = [[.5, 0], [.5, 1], [0, .5], [1, .5], [.2, 0], [.8, 0], [.2, 1], [.8, 1], [0, .2], [0, .8], [1, .2], [1, .8]];
+    pts.forEach(function(p){ rivet(g, sx + ins + (sw - 2 * ins) * p[0], sy + ins + (sh - 2 * ins) * p[1], rr); });
+    for (i = 0; i < 4; i++){ var cx = i & 1 ? sx + sw - ins - st * 3 : sx + ins + st * 3, cy = i & 2 ? sy + sh - ins - st * 3 : sy + ins + st * 3; rivet(g, cx, cy, rr * 1.15); }
+    // base a gradini sotto la struttura, con un piccolo rombo verde acqua al centro
+    var by = sy + sh - W * .004, bw = .34 * W;
+    for (i = 0; i < 2; i++){ var w2 = bw - i * .08 * W, y2 = by + i * .026 * W;
+      g.save(); shadowOn(g, W * .01, .6); g.fillStyle = lin(g, 0, y2, 0, y2 + .028 * W, [0, '#2a3836', 1, '#10191a']); g.fillRect(W / 2 - w2 / 2, y2, w2, .03 * W); shadowOff(g); g.restore();
+      g.strokeStyle = 'rgba(183,154,82,.6)'; g.lineWidth = Math.max(1, W * .002); g.strokeRect(W / 2 - w2 / 2 + .5, y2 + .5, w2, .03 * W); }
+    g.save(); shadowOn(g, W * .005, .5); diamond(g, W / 2, by + .026 * W, .02 * W, '#3fa391'); g.restore();
+    // gemme turchesi negli angoli bassi della struttura
+    gem(g, sx + .075 * W, sy + sh - .075 * W, .018 * W); gem(g, sx + sw - .075 * W, sy + sh - .075 * W, .018 * W);
+    // tubi corti e spessi ai lati bassi: integrati nella struttura con flange; sopra il tubo una bocchetta di sfiato
+    var pw = .062 * W;
     for (s = 0; s < 2; s++){
-      var x = px[s], inner = s ? OX + D - .02 * W : OX + .02 * W;
-      // ramo orizzontale che entra nel quadrante all'altezza del centro
-      var bx0 = Math.min(x, inner), bw = Math.abs(inner - x), bh = .026 * W;
-      g.save(); shadowOn(g, W * .008, .55);
-      g.fillStyle = lin(g, 0, cy - bh / 2, 0, cy + bh / 2, [0, '#eab98a', .35, '#c98544', .8, '#5a3213', 1, '#2f1c0a']); g.fillRect(bx0, cy - bh / 2, bw, bh); shadowOff(g); g.restore();
-      brushRect(g, bx0, cy - bh / 2, bw, bh, rnd, 12, false); verdigris(g, bx0, cy - bh / 2, bw, bh, rnd, 3, .2);
-      pipeV(g, x, y0 + .034 * W, y1, pw, rnd);
-      flange(g, x, y0 + .034 * W + .004 * W, pw * 1.7, rnd); flange(g, x, .42 * W, pw * 1.7, rnd); flange(g, x, y1 - .006 * W, pw * 1.9, rnd);
-      nozzle(g, x, y0, pw, 0);
-      // snodo sferico dove il ramo incontra il tubo
-      g.save(); shadowOn(g, W * .008, .55); var sr = .024 * W, sg = g.createRadialGradient(x - sr * .4, cy - sr * .45, sr * .05, x, cy, sr);
-      sg.addColorStop(0, '#fff0b0'); sg.addColorStop(.45, '#c9a227'); sg.addColorStop(1, '#4f3b08'); g.beginPath(); g.arc(x, cy, sr, 0, TAU); g.fillStyle = sg; g.fill(); shadowOff(g); g.restore();
-      g.beginPath(); g.arc(x - sr * .4, cy - sr * .45, sr * .2, 0, TAU); g.fillStyle = 'rgba(255,255,240,.6)'; g.fill();
+      var x = (s ? .955 : .045) * W, edge = s ? sx + sw : sx;
+      var bx0 = Math.min(x, edge), bw2 = Math.abs(edge - x) + (s ? .0 : .0), bh = .034 * W, yb = .8 * W;
+      g.save(); shadowOn(g, W * .01, .6); g.fillStyle = lin(g, 0, yb - bh / 2, 0, yb + bh / 2, [0, '#b98457', .35, '#8a5a2f', .8, '#3d2410', 1, '#26150a']); g.fillRect(bx0, yb - bh / 2, bw2, bh); shadowOff(g); g.restore();
+      brushRect(g, bx0, yb - bh / 2, bw2, bh, rnd, 12, false);
+      pipeShort(g, x, VENT_Y * W + .02 * W, .875 * W, pw, rnd);
+      flange(g, x, VENT_Y * W + .022 * W, pw * 1.35, rnd); flange(g, x, .875 * W, pw * 1.45, rnd);
+      flange(g, x, yb, pw * 1.25, rnd);
+      nozzle(g, x, VENT_Y * W, pw);
     }
     return c;
   }
   function buildWheel(){
-    var r = .034 * W, sz = Math.ceil(2 * r) + 4, m = sz / 2, c = layer(sz), g = c.getContext('2d'), i;
+    var r = .03 * W, sz = Math.ceil(2 * r) + 4, m = sz / 2, c = layer(sz), g = c.getContext('2d'), i;
     g.save(); g.translate(m, m);
     g.lineCap = 'round'; g.lineWidth = Math.max(1.2, r * .13); g.strokeStyle = '#7a5c12';
     for (i = 0; i < 4; i++){ g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(i * TAU / 4 + .3) * r * .85, Math.sin(i * TAU / 4 + .3) * r * .85); g.stroke(); }
@@ -1458,7 +1573,7 @@ window.showDevice = function(o){
     var w = Math.round(cv.clientWidth * Math.min(window.devicePixelRatio || 1, 3));
     if (!w) return false;
     if (w !== W || !base){
-      W = w; H = Math.round(W * .95); D = Math.round(W * .78); OX = Math.round((W - D) / 2); OY = Math.round(.15 * W);
+      W = w; H = Math.round(W * .98); D = Math.round(W * .74); OX = Math.round((W - D) / 2); OY = Math.round(.48 * W - D / 2);
       cv.width = W; cv.height = H; rebuild();
     }
     return true;
@@ -1486,7 +1601,7 @@ window.showDevice = function(o){
   }
   function emit(q){
     if (parts.length >= MAXP) return;
-    var u = W / 1000, x = (q.side ? .948 : .052) * W + (Math.random() - .5) * 8 * u, y = .178 * W;
+    var u = W / 1000, x = (q.side ? .955 : .045) * W + (Math.random() - .5) * 8 * u, y = (VENT_Y - .012) * W;
     parts.push({x: x, y: y, vx: (q.side ? -1 : 1) * (4 + 10 * Math.random()) * u + (Math.random() - .5) * 14 * u, vy: -(q.big ? 150 : 100) * u * (.75 + .5 * Math.random()),
       age: 0, life: (q.big ? 2.4 : 1.7) * (.8 + .4 * Math.random()), r0: (8 + 3 * Math.random()) * u * q.sz, r1: (22 + 9 * Math.random()) * u * q.sz, a0: q.big ? .55 : .4, ph: Math.random() * TAU});
   }
@@ -1523,7 +1638,6 @@ window.showDevice = function(o){
     var text = css('--text', '#f2e8cc'), label = css('--label', '#e4d8b6'), ok = css('--ok', '#4fb8a3'), low = css('--low', '#ec7f5f'), copper = css('--copper', '#b87333');
     var isLow = data.level !== null && data.level <= 20, tone = isLow ? low : ok;
     ctx.clearRect(0, 0, W, H);
-    ctx.drawImage(back, 0, 0);
     // ingranaggi: ombra, spessore (due copie sfalsate in basso a destra), disco che gira, luce ferma
     var k = Math.max(1, W / 340);
     gears.forEach(function(gr){
@@ -1533,8 +1647,9 @@ window.showDevice = function(o){
       ctx.save(); ctx.translate(gr.cx, gr.cy); ctx.rotate(gr.ang); ctx.drawImage(gr.body, -h, -h); ctx.restore();
       ctx.drawImage(gr.lit, gr.cx - h, gr.cy - h);
     });
+    ctx.drawImage(back, 0, 0);
     // volantini sui tubi: si muovono un poco a ogni sbuffo
-    for (i = 0; i < 2; i++){ var wh = wheelSp.width / 2; ctx.save(); ctx.translate((i ? .948 : .052) * W, .36 * W); ctx.rotate(wheelAng[i]); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = .008 * W; ctx.shadowOffsetX = .004 * W; ctx.shadowOffsetY = .007 * W; ctx.drawImage(wheelSp, -wh, -wh); ctx.restore(); }
+    for (i = 0; i < 2; i++){ var wh = wheelSp.width / 2; ctx.save(); ctx.translate((i ? .955 : .045) * W, WHEEL_Y * W); ctx.rotate(wheelAng[i]); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = .008 * W; ctx.shadowOffsetX = .004 * W; ctx.shadowOffsetY = .007 * W; ctx.drawImage(wheelSp, -wh, -wh); ctx.restore(); }
     // quadrante
     ctx.save(); ctx.translate(OX, OY);
     ctx.drawImage(base, 0, 0);
@@ -1546,13 +1661,13 @@ window.showDevice = function(o){
     ctx.save(); ctx.translate(m, m); ctx.rotate(a);
     ctx.shadowColor = 'rgba(0,0,0,.65)'; ctx.shadowBlur = .016 * S; ctx.shadowOffsetX = .012 * S; ctx.shadowOffsetY = .018 * S;
     var lit = Math.sin(LIGHT - a) > 0;                      // il lato "destro" della lancetta (y > 0) è illuminato?
-    ctx.beginPath(); ctx.moveTo(-.07 * S, 0); ctx.lineTo(0, -.022 * S); ctx.lineTo(len, 0); ctx.lineTo(0, .022 * S); ctx.closePath(); ctx.fillStyle = '#7a4a0c'; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-.07 * S, 0); ctx.lineTo(0, -.022 * S); ctx.lineTo(len, 0); ctx.lineTo(0, .022 * S); ctx.closePath(); ctx.fillStyle = '#5e3c10'; ctx.fill();
     ctx.shadowColor = 'transparent';
-    ctx.beginPath(); ctx.moveTo(-.07 * S, 0); ctx.lineTo(0, -.022 * S); ctx.lineTo(len, 0); ctx.closePath(); ctx.fillStyle = lit ? '#b8741a' : '#ffd978'; ctx.fill();
-    ctx.beginPath(); ctx.moveTo(-.07 * S, 0); ctx.lineTo(0, .022 * S); ctx.lineTo(len, 0); ctx.closePath(); ctx.fillStyle = lit ? '#ffd978' : '#b8741a'; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-.07 * S, 0); ctx.lineTo(0, -.022 * S); ctx.lineTo(len, 0); ctx.closePath(); ctx.fillStyle = lit ? '#8a5e22' : '#d9bd72'; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-.07 * S, 0); ctx.lineTo(0, .022 * S); ctx.lineTo(len, 0); ctx.closePath(); ctx.fillStyle = lit ? '#d9bd72' : '#8a5e22'; ctx.fill();
     ctx.lineWidth = .003 * S; ctx.strokeStyle = 'rgba(40,24,4,.75)'; ctx.beginPath(); ctx.moveTo(-.07 * S, 0); ctx.lineTo(0, -.022 * S); ctx.lineTo(len, 0); ctx.lineTo(0, .022 * S); ctx.closePath(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(.02 * S, 0); ctx.lineTo(len * .96, 0); ctx.lineWidth = .0025 * S; ctx.strokeStyle = 'rgba(255,245,200,.5)'; ctx.stroke();
-    ctx.beginPath(); ctx.arc(-.07 * S, 0, .018 * S, 0, TAU); ctx.fillStyle = '#c9a227'; ctx.fill(); ctx.lineWidth = .003 * S; ctx.strokeStyle = 'rgba(40,24,4,.7)'; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(.02 * S, 0); ctx.lineTo(len * .96, 0); ctx.lineWidth = .0025 * S; ctx.strokeStyle = 'rgba(255,240,200,.35)'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(-.07 * S, 0, .018 * S, 0, TAU); ctx.fillStyle = '#a8873a'; ctx.fill(); ctx.lineWidth = .003 * S; ctx.strokeStyle = 'rgba(40,24,4,.7)'; ctx.stroke();
     ctx.restore();
     ctx.drawImage(hub, 0, 0);
     // percentuale al centro (crema, con una piccola ombra) e fulmine se è collegato un caricatore
@@ -1575,7 +1690,7 @@ window.showDevice = function(o){
       var bx = m, by = m - .105 * S, bs = .05 * S;
       ctx.beginPath(); ctx.moveTo(bx + .2 * bs, by - bs); ctx.lineTo(bx - .6 * bs, by + .15 * bs); ctx.lineTo(bx - .05 * bs, by + .15 * bs);
       ctx.lineTo(bx - .25 * bs, by + bs); ctx.lineTo(bx + .6 * bs, by - .2 * bs); ctx.lineTo(bx + .05 * bs, by - .2 * bs); ctx.closePath();
-      ctx.fillStyle = '#f0a62a'; ctx.fill();
+      ctx.fillStyle = '#d49a3a'; ctx.fill();
     }
     // stato sotto il medaglione, con la spia (verde acqua, rossa se scarica)
     var st = data.text || '', sf = .058 * S, ty = m + .345 * S;
@@ -1632,7 +1747,7 @@ window.showDevice = function(o){
     vent: function(kind){ vent(kind || 'puff'); },
     freeze: function(f, k){ frozen = !!f; keep = !!k; if (frozen && raf){ cancelAnimationFrame(raf); raf = 0; } tre = 0; if (on()){ go(); } },
     state: function(){
-      return {cur: cur, target: target, size: W, w: W, h: H, dial: D, animating: !!raf, vel: vel, tremor: tre, particles: parts.length, queued: queue.length, load: load(), interval: null,
+      return {cur: cur, target: target, size: W, w: W, h: H, dial: D, ox: OX, oy: OY, animating: !!raf, vel: vel, tremor: tre, particles: parts.length, queued: queue.length, load: load(), interval: null,
         nextVent: nextVent, nextPress: nextPress, clock: clock, speed: spCur, gears: gears.map(function(g){ return {n: g.n, ang: g.ang, cx: g.cx, cy: g.cy, ro: g.ro, rr: g.rr, rp: g.rp}; }), wheel: wheelAng.slice()};
     }
   };
@@ -1642,6 +1757,112 @@ window.showDevice = function(o){
   document.addEventListener('visibilitychange', function(){ if (raf){ cancelAnimationFrame(raf); raf = 0; } if (!document.hidden && on()) go(); });
   if (reduce.addEventListener) reduce.addEventListener('change', function(){ if (on()) go(); });
   if (window.gaugeData) window.gauge.set(window.gaugeData.level, window.gaugeData.text, window.gaugeData.plugged, window.gaugeData.nd, window.gaugeData);
+})();
+
+// ---- Dieselpunk: pelle della schermata (solo con data-theme=dieselpunk). Tutto generato a Canvas e passato al CSS come variabili: grana di metallo, cornice a gradini delle placche,
+// ornamenti del titolo e cornice dell'intero schermo. Nessun file immagine; le immagini sono piccole e si rifanno solo se serve.
+(function(){
+  var root = document.documentElement, frameCv = null;
+  var TAU = 2 * Math.PI, made = false;
+  function on(){ return root.dataset.theme === 'dieselpunk'; }
+  function layer(w, h){ var c = document.createElement('canvas'); c.width = w; c.height = h || w; return c; }
+  function rng(seed){ var s = seed >>> 0; return function(){ s = (s + 0x6D2B79F5) >>> 0; var t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function stepRect(g, x, y, w, h, st, n){
+    var k = st * n, i;
+    g.beginPath(); g.moveTo(x + k, y); g.lineTo(x + w - k, y);
+    for (i = 0; i < n; i++){ g.lineTo(x + w - k + st * (i + 1), y + st * i); g.lineTo(x + w - k + st * (i + 1), y + st * (i + 1)); }
+    g.lineTo(x + w, y + h - k);
+    for (i = 0; i < n; i++){ g.lineTo(x + w - st * i, y + h - k + st * (i + 1)); g.lineTo(x + w - st * (i + 1), y + h - k + st * (i + 1)); }
+    g.lineTo(x + k, y + h);
+    for (i = 0; i < n; i++){ g.lineTo(x + k - st * (i + 1), y + h - st * i); g.lineTo(x + k - st * (i + 1), y + h - st * (i + 1)); }
+    g.lineTo(x, y + k);
+    for (i = 0; i < n; i++){ g.lineTo(x + st * i, y + k - st * (i + 1)); g.lineTo(x + st * (i + 1), y + k - st * (i + 1)); }
+    g.closePath();
+  }
+  function rivet(g, x, y, r){
+    g.save(); g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = r * .8; g.shadowOffsetX = r * .3; g.shadowOffsetY = r * .5;
+    var gr = g.createRadialGradient(x - r * .4, y - r * .45, r * .05, x, y, r);
+    gr.addColorStop(0, '#e6d59c'); gr.addColorStop(.35, '#ad8d3e'); gr.addColorStop(.8, '#5f4a17'); gr.addColorStop(1, '#3a2c0b');
+    g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = gr; g.fill(); g.restore();
+    g.lineWidth = Math.max(.5, r * .16); g.strokeStyle = 'rgba(0,0,0,.55)'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
+    g.beginPath(); g.arc(x - r * .38, y - r * .42, r * .2, 0, TAU); g.fillStyle = 'rgba(255,250,225,.5)'; g.fill();
+  }
+  function diamond(g, x, y, r, fill){
+    g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r * .75, y); g.lineTo(x, y + r); g.lineTo(x - r * .75, y); g.closePath();
+    g.fillStyle = fill; g.fill(); g.lineWidth = Math.max(.6, r * .14); g.strokeStyle = 'rgba(0,0,0,.6)'; g.stroke();
+    g.beginPath(); g.moveTo(x, y - r); g.lineTo(x - r * .75, y); g.lineTo(x, y); g.closePath(); g.fillStyle = 'rgba(255,255,255,.25)'; g.fill();
+  }
+  // grana: puntini chiari e scuri, rigature orizzontali spazzolate, qualche graffio e macchia, a tessere di 128 px che si ripetono
+  function texture(){
+    var N = 128, c = layer(N), g = c.getContext('2d'), r = rng(5), i;
+    for (i = 0; i < 1300; i++){ g.fillStyle = r() < .5 ? 'rgba(255,240,200,' + (.02 + .035 * r()) + ')' : 'rgba(0,0,0,' + (.05 + .09 * r()) + ')'; g.fillRect(Math.floor(r() * N), Math.floor(r() * N), 1 + (r() < .2), 1); }
+    for (i = 0; i < 70; i++){ var y = r() * N, x = r() * N, l = 8 + r() * 40; g.strokeStyle = r() < .5 ? 'rgba(255,240,200,.035)' : 'rgba(0,0,0,.09)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y); g.stroke(); if (x + l > N){ g.beginPath(); g.moveTo(0, y); g.lineTo(x + l - N, y); g.stroke(); } }
+    for (i = 0; i < 6; i++){ var px = r() * N, py = r() * N, rs = 16 + r() * 22, gr = g.createRadialGradient(px, py, 0, px, py, rs); gr.addColorStop(0, r() < .5 ? 'rgba(110,70,30,.07)' : 'rgba(72,150,130,.06)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(px - rs, py - rs, 2 * rs, 2 * rs); }
+    return c.toDataURL('image/png');
+  }
+  // cornice in 9 parti, 72x72 (2 pixel per pixel CSS): filetto d'ottone opaco con smusso, filetto di rame dentro, rivetti negli angoli; angoli a gradini di 3 px CSS
+  function frame(rivets){
+    var N = 72, c = layer(N), g = c.getContext('2d'), st = 6;
+    function line(o, w, style){ stepRect(g, o, o, N - 2 * o, N - 2 * o, st, 3); g.lineWidth = w; g.strokeStyle = style; g.stroke(); }
+    // ombra sotto il filetto esterno
+    g.save(); g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 3; g.shadowOffsetX = 1; g.shadowOffsetY = 2; line(1.5, 2.4, '#8b6f2c'); g.restore();
+    var gr = g.createLinearGradient(0, 0, N, N); gr.addColorStop(0, '#d4bf84'); gr.addColorStop(.5, '#8b6f2c'); gr.addColorStop(1, '#4a3810');
+    line(1.5, 2.2, gr);
+    var gc = g.createLinearGradient(0, 0, N, N); gc.addColorStop(0, 'rgba(0,0,0,.6)'); gc.addColorStop(1, 'rgba(207,159,120,.45)');
+    line(4.2, 1.3, gc);
+    line(8, 1.4, 'rgba(154,98,52,.8)');
+    line(10, 1, 'rgba(0,0,0,.55)');
+    if (rivets){ rivet(g, 22.5, 22.5, 3.4); rivet(g, N - 22.5, 22.5, 3.4); rivet(g, 22.5, N - 22.5, 3.4); rivet(g, N - 22.5, N - 22.5, 3.4); }
+    return c.toDataURL('image/png');
+  }
+  // ornamento del titolo: filetto, rombo e due tacche; lo stesso, specchiato, a destra
+  function ornament(mirror){
+    var w = 200, h = 36, c = layer(w, h), g = c.getContext('2d');
+    if (mirror){ g.translate(w, 0); g.scale(-1, 1); }
+    var gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(139,111,44,0)'); gr.addColorStop(.4, '#8b6f2c'); gr.addColorStop(1, '#d4bf84');
+    g.fillStyle = gr; g.fillRect(0, 17, 150, 2); g.fillStyle = 'rgba(154,98,52,.7)'; g.fillRect(20, 22, 124, 1.5); g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(0, 19, 150, 1);
+    diamond(g, 166, 18, 10, '#a98a3a');
+    g.fillStyle = '#8b6f2c'; g.fillRect(182, 15, 6, 6); g.fillRect(192, 16, 4, 4);
+    diamond(g, 154, 18, 3.5, '#48a592');
+    return c.toDataURL('image/png');
+  }
+  function css(name, url){ root.style.setProperty(name, 'url("' + url + '")'); }
+  function make(){
+    if (made) return; made = true;
+    css('--dpTex', texture()); css('--dpFrame', frame(true)); css('--dpFrameN', frame(false)); css('--dpOrnL', ornament(false)); css('--dpOrnR', ornament(true));
+  }
+  // Cornice dell'intero schermo: filetto sottile, angoli a gradini con rombi déco, rombi al centro in alto e in basso, usura leggera ai bordi.
+  function drawFrame(){
+    // la cornice dell'intero schermo esiste solo col tema Dieselpunk (con gli altri temi la pagina non ha nessun elemento in più)
+    if (!on()){ if (frameCv && frameCv.parentNode) frameCv.parentNode.removeChild(frameCv); frameCv = null; return; }
+    if (!frameCv){ frameCv = document.createElement('canvas'); frameCv.id = 'dpFrame'; frameCv.setAttribute('aria-hidden', 'true'); document.body.insertBefore(frameCv, document.body.firstChild); }
+    var dpr = Math.min(window.devicePixelRatio || 1, 3), w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
+    if (!w || !h) return;
+    frameCv.width = w; frameCv.height = h;
+    var g = frameCv.getContext('2d'), k = dpr, m = 5 * k, st = 7 * k, rnd = rng(9), i;
+    g.clearRect(0, 0, w, h);
+    // velo scuro ai bordi (come una vecchia placca)
+    var vg = g.createLinearGradient(0, 0, 0, h); vg.addColorStop(0, 'rgba(0,0,0,.18)'); vg.addColorStop(.12, 'rgba(0,0,0,0)'); vg.addColorStop(.88, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.25)');
+    g.fillStyle = vg; g.fillRect(0, 0, w, h);
+    function path(o, n){ stepRect(g, m + o, m + o, w - 2 * (m + o), h - 2 * (m + o), st, n); }
+    var gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#c9b374'); gr.addColorStop(.5, '#8b6f2c'); gr.addColorStop(1, '#5a4514');
+    g.save(); g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 3 * k; g.shadowOffsetY = 1.5 * k; path(0, 3); g.lineWidth = 1.6 * k; g.strokeStyle = gr; g.stroke(); g.restore();
+    path(3.5 * k, 3); g.lineWidth = 1 * k; g.strokeStyle = 'rgba(154,98,52,.75)'; g.stroke();
+    path(6 * k, 3); g.lineWidth = .8 * k; g.strokeStyle = 'rgba(0,0,0,.5)'; g.stroke();
+    // rombi agli angoli (sui gradini) e al centro in alto e in basso
+    [[m + st * 1.5, m + st * 1.5], [w - m - st * 1.5, m + st * 1.5], [m + st * 1.5, h - m - st * 1.5], [w - m - st * 1.5, h - m - st * 1.5]].forEach(function(p){ diamond(g, p[0], p[1], 3.6 * k, '#48a592'); });
+    diamond(g, w / 2, m, 5 * k, '#a98a3a'); diamond(g, w / 2, h - m, 5 * k, '#a98a3a');
+    for (i = 0; i < 2; i++){ var x = w / 2 + (i ? 1 : -1) * 16 * k; diamond(g, x, m, 2.4 * k, '#48a592'); diamond(g, x, h - m, 2.4 * k, '#48a592'); }
+    // piccoli rivetti lungo i lati
+    for (i = 1; i < 6; i++){ var py = h * i / 6; rivet(g, m, py, 1.8 * k); rivet(g, w - m, py, 1.8 * k); }
+  }
+  // Gli ornamenti ai lati stanno bene solo col nome breve (Voltly); con titoli lunghi passerebbero sotto le lettere.
+  function shortTitle(){ var t = document.getElementById('title'); if (t) t.classList.toggle('dpshort', (t.textContent || '').trim().length <= 10); }
+  (function(){ var t = document.getElementById('title'); if (t) new MutationObserver(shortTitle).observe(t, {childList: true, characterData: true, subtree: true}); shortTitle(); })();
+  function apply(){ if (!on()) return; make(); drawFrame(); }
+  new MutationObserver(apply).observe(root, {attributes: true, attributeFilter: ['data-theme']});
+  window.addEventListener('resize', function(){ if (on()) drawFrame(); });
+  apply();
 })();
 
 // ---- Tema: automatico (segue Android), chiaro, scuro, amoled, dinamico, Dieselpunk o Giornale (Android 12+)

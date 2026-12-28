@@ -32,6 +32,15 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(38, "3.1.0",
+                    new String[]{
+                            "Nuova card «Bypass una volta» nella scheda Limite: carica al 100% solo per questa ricarica, senza cambiare il limite. Il limite torna da solo quando scolleghi il caricatore o arrivi al 100%, oppure subito se annulli.",
+                            "La card «Sostieni il progetto» ora sta in fondo alla scheda Dettagli.",
+                            "Tema Dieselpunk rifatto in stile Art Déco anni '30: ottone e rame opachi e invecchiati, placche di metallo con cornici a gradini e rivetti, manometro in una struttura a gradini con tubi e ingranaggi integrati. Gli altri temi e il widget non cambiano."},
+                    new String[]{
+                            "New \"One-time bypass\" card in the Limit tab: charge to 100% just for this charge, without changing your limit. The limit comes back by itself when you unplug the charger or reach 100%, or right away if you cancel.",
+                            "The \"Support the project\" card is now at the bottom of the Details tab.",
+                            "The Dieselpunk theme is redone in 1930s Art Deco style: aged matte brass and copper, metal plates with stepped frames and rivets, and a gauge set in a stepped structure with integrated pipes and gears. Other themes and the widget are unchanged."}),
             new Entry(37, "3.0.0",
                     new String[]{
                             "Tema Dieselpunk rifatto: il manometro ora sembra metallo vero, in rilievo, con cornice d'ottone e rame, rivetti, viti e luci e ombre coerenti.",
@@ -54,9 +63,9 @@ final class WhatsNew {
                             "From Android 13 notifications need permission: you can find it in Details > Notifications."}),
             new Entry(35, "2.8.12",
                     new String[]{
-                            "Tolto il pulsante TikTok dalla card «Sostieni il progetto»: restano PayPal, Ko-fi e Telegram."},
+                            "Tolto il pulsante TikTok dalla card «Sostieni il progetto»: restano PayPal e Ko-fi."},
                     new String[]{
-                            "Removed the TikTok button from the \"Support the project\" card: PayPal, Ko-fi and Telegram remain."}),
+                            "Removed the TikTok button from the \"Support the project\" card: PayPal and Ko-fi remain."}),
             new Entry(34, "2.8.11",
                     new String[]{
                             "Nuovo tema Dieselpunk (Dettagli → Aspetto): ottone, rame e verde petrolio in stile art déco anni '30, con la batteria su un manometro analogico dalla lancetta animata. Solo nell'app: il widget non cambia."},
@@ -79,9 +88,9 @@ final class WhatsNew {
                             "Widget: with the background opacity at 0%, text and icons turn white, in both light and dark themes."}),
             new Entry(30, "2.8.7",
                     new String[]{
-                            "Nella scheda Limite, la card «Sostieni il progetto» ha ora tre pulsanti: PayPal, Ko-fi e Telegram."},
+                            "Nella scheda Limite, la card «Sostieni il progetto» ha ora due pulsanti: PayPal e Ko-fi."},
                     new String[]{
-                            "In the Limit tab, the \"Support the project\" card now has three buttons: PayPal, Ko-fi and Telegram."}),
+                            "In the Limit tab, the \"Support the project\" card now has two buttons: PayPal and Ko-fi."}),
             new Entry(29, "2.8.6",
                     new String[]{
                             "Voltly è il nuovo nome dell'app.",

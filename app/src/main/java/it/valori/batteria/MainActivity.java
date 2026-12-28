@@ -48,6 +48,7 @@ public class MainActivity extends Activity implements Runnable {
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private Shizuku.UserServiceArgs serviceArgs;
     private volatile IBatteryService service;
+    private final java.util.concurrent.atomic.AtomicBoolean bypassEnding = new java.util.concurrent.atomic.AtomicBoolean();
     private volatile String dump;
     private boolean binding, asked;
     private volatile long lastRead;
@@ -96,6 +97,36 @@ public class MainActivity extends Activity implements Runnable {
         design = designCapacity();
         // La pagina è solo quella inclusa nell'app: l'unica funzione esposta è il limite di carica.
         web.addJavascriptInterface(new Object() {
+            /**
+             * "Bypass una volta": toglie il limite solo per questa ricarica. Il limite da ripristinare arriva dalla pagina (quello attivo ora) e si
+             * conserva; il limite scelto dall'utente ("limit") non cambia. Finisce in run() (caricatore scollegato o 100%) o con cancelBypass().
+             */
+            @JavascriptInterface
+            public void startBypass(int restoreLimit) {
+                final IBatteryService s = service;
+                Intent b = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+                if (s == null || b == null || bypassActive()) return;
+                int scale = b.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
+                int pct = scale > 0 ? b.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) * 100 / scale : -1;
+                if (!BypassRules.canStart(b.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0, pct, restoreLimit)) return;
+                worker.execute(() -> {
+                    try {
+                        limitError = localized(s.setChargeLimit(100));
+                        if (limitError.isEmpty()) getPreferences(MODE_PRIVATE).edit().putInt("bypassRestore", restoreLimit).apply();
+                    } catch (Exception e) {
+                        limitError = Lang.s(MainActivity.this, R.string.error) + e.getMessage();
+                    }
+                    writes++;
+                    lastRead = 0;
+                });
+            }
+
+            /** Annulla il bypass: il limite precedente torna subito. */
+            @JavascriptInterface
+            public void cancelBypass() {
+                endBypass();
+            }
+
             @JavascriptInterface
             public void setLimit(int percent) {
                 final IBatteryService s = service;
@@ -104,7 +135,7 @@ public class MainActivity extends Activity implements Runnable {
                     try {
                         limitError = localized(s.setChargeLimit(percent));
                         if (limitError.isEmpty()) {
-                            getPreferences(MODE_PRIVATE).edit().putInt("limit", percent).apply();
+                            getPreferences(MODE_PRIVATE).edit().putInt("limit", percent).remove("bypassRestore").apply();
                         }
                     } catch (Exception e) {
                         limitError = Lang.s(MainActivity.this, R.string.error) + e.getMessage();
@@ -263,7 +294,7 @@ public class MainActivity extends Activity implements Runnable {
                 runOnUiThread(() -> SliderHaptics.perform(web, value, min, max, percent));
             }
 
-            /** Card "Sostieni il progetto": apre nel browser uno dei quattro indirizzi fissi (SupportLinks); un id sconosciuto non fa niente. */
+            /** Card "Sostieni il progetto": apre nel browser uno dei due indirizzi fissi (SupportLinks); un id sconosciuto non fa niente. */
             @JavascriptInterface
             public void openSupport(String id) {
                 String url = SupportLinks.url(id);
@@ -1004,11 +1035,41 @@ public class MainActivity extends Activity implements Runnable {
         }
     }
 
+    /** C'è un bypass attivo (il limite da ripristinare è conservato). */
+    private boolean bypassActive() {
+        return getPreferences(MODE_PRIVATE).getInt("bypassRestore", 0) >= 50;
+    }
+
+    /** Fine del bypass: rimette il limite di prima. Se il servizio non c'è ancora, il bypass resta e si riprova al giro dopo. */
+    private void endBypass() {
+        final IBatteryService s = service;
+        final int restore = getPreferences(MODE_PRIVATE).getInt("bypassRestore", 0);
+        if (s == null || restore < 50 || !bypassEnding.compareAndSet(false, true)) return;
+        worker.execute(() -> {
+            try {
+                limitError = localized(s.setChargeLimit(restore));
+                if (limitError.isEmpty()) getPreferences(MODE_PRIVATE).edit().remove("bypassRestore").apply();
+            } catch (Exception e) {
+                limitError = Lang.s(MainActivity.this, R.string.error) + e.getMessage();
+            }
+            bypassEnding.set(false);
+            writes++;
+            lastRead = 0;
+        });
+    }
+
     @Override
     public void run() {
         Intent i = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
         BatteryManager bm = getSystemService(BatteryManager.class);
         PowerManager pm = getSystemService(PowerManager.class);
+        if (i != null && bypassActive()) {
+            int sc = i.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
+            int pc = sc > 0 ? i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) * 100 / sc : -1;
+            if (BypassRules.shouldEnd(i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0, pc)) {
+                endBypass();
+            }
+        }
         if (i != null) {
             try {
                 JSONObject d = new JSONObject();
@@ -1040,6 +1101,7 @@ public class MainActivity extends Activity implements Runnable {
                 d.put("samsung", "samsung".equalsIgnoreCase(Build.MANUFACTURER));
                 d.put("limitError", limitError);
                 d.put("applied", getPreferences(MODE_PRIVATE).getInt("limit", -1));
+                d.put("bypass", bypassActive());
                 d.put("writes", writes);
                 // Segnale privato di Samsung: caricatore rapido riconosciuto
                 Bundle extras = i.getExtras();
