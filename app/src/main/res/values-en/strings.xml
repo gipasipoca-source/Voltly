@@ -94,6 +94,7 @@
     <string name="channel_updates">Available updates</string>
     <string name="charge_alert">Charge alert</string>
     <string name="charge_alert_watching">Charge alert on</string>
+    <string name="bypass_watching">Bypass on: the limit comes back by itself</string>
     <string name="charge_alert_title">Battery at %1$d%%</string>
     <string name="charge_alert_text">You reached the %1$d%% threshold. You can unplug the charger.</string>
     <string name="charge_alert_test_title">Charge alert test</string>

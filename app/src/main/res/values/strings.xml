@@ -94,6 +94,7 @@
     <string name="channel_updates">Aggiornamenti disponibili</string>
     <string name="charge_alert">Avviso di carica</string>
     <string name="charge_alert_watching">Avviso di carica attivo</string>
+    <string name="bypass_watching">Bypass attivo: il limite torna da solo</string>
     <string name="charge_alert_title">Batteria al %1$d%%</string>
     <string name="charge_alert_text">Hai raggiunto la soglia del %1$d%%. Puoi scollegare il caricatore.</string>
     <string name="charge_alert_test_title">Prova dell\'avviso di carica</string>

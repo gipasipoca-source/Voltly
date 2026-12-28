@@ -112,7 +112,10 @@ public class MainActivity extends Activity implements Runnable {
                 worker.execute(() -> {
                     try {
                         limitError = localized(s.setChargeLimit(100));
-                        if (limitError.isEmpty()) getPreferences(MODE_PRIVATE).edit().putInt("bypassRestore", restoreLimit).apply();
+                        if (limitError.isEmpty()) {
+                            Bypass.start(MainActivity.this, restoreLimit);
+                            LiveService.sync(MainActivity.this);
+                        }
                     } catch (Exception e) {
                         limitError = Lang.s(MainActivity.this, R.string.error) + e.getMessage();
                     }
@@ -135,7 +138,9 @@ public class MainActivity extends Activity implements Runnable {
                     try {
                         limitError = localized(s.setChargeLimit(percent));
                         if (limitError.isEmpty()) {
-                            getPreferences(MODE_PRIVATE).edit().putInt("limit", percent).remove("bypassRestore").apply();
+                            getPreferences(MODE_PRIVATE).edit().putInt("limit", percent).apply();
+                            Bypass.clear(MainActivity.this);
+                            LiveService.sync(MainActivity.this);
                         }
                     } catch (Exception e) {
                         limitError = Lang.s(MainActivity.this, R.string.error) + e.getMessage();
@@ -1037,18 +1042,21 @@ public class MainActivity extends Activity implements Runnable {
 
     /** C'è un bypass attivo (il limite da ripristinare è conservato). */
     private boolean bypassActive() {
-        return getPreferences(MODE_PRIVATE).getInt("bypassRestore", 0) >= 50;
+        return Bypass.active(this);
     }
 
     /** Fine del bypass: rimette il limite di prima. Se il servizio non c'è ancora, il bypass resta e si riprova al giro dopo. */
     private void endBypass() {
         final IBatteryService s = service;
-        final int restore = getPreferences(MODE_PRIVATE).getInt("bypassRestore", 0);
+        final int restore = Bypass.restore(this);
         if (s == null || restore < 50 || !bypassEnding.compareAndSet(false, true)) return;
         worker.execute(() -> {
             try {
                 limitError = localized(s.setChargeLimit(restore));
-                if (limitError.isEmpty()) getPreferences(MODE_PRIVATE).edit().remove("bypassRestore").apply();
+                if (limitError.isEmpty()) {
+                    Bypass.clear(MainActivity.this);
+                    LiveService.sync(MainActivity.this);
+                }
             } catch (Exception e) {
                 limitError = Lang.s(MainActivity.this, R.string.error) + e.getMessage();
             }

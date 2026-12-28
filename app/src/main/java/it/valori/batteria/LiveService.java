@@ -18,11 +18,16 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.os.SystemClock;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import rikka.shizuku.Shizuku;
 
 /**
  * Tiene il widget aggiornato in tempo reale: Android non permette di ricevere le variazioni
  * della batteria da un'app chiusa, quindi serve un servizio in primo piano con una notifica silenziosa.
- * Per lo stesso motivo resta acceso anche per l'avviso di carica (ChargeAlert) quando è attivo, con o senza widget.
+ * Per lo stesso motivo resta acceso anche per l'avviso di carica (ChargeAlert) quando è attivo, con o senza widget,
+ * e mentre c'è un "Bypass una volta" attivo, per rimettere il limite quando finisce anche con l'app chiusa.
  */
 public class LiveService extends Service {
     private static final String CHANNEL = "live", PREFS = "settings", KEY = "live";
@@ -33,6 +38,7 @@ public class LiveService extends Service {
         Devices.invalidate();
         refresh(false);
     };
+    private final AtomicBoolean endingBypass = new AtomicBoolean();
     private long lastUpdate;
     private int lastLevel = -1, lastStatus = -1, lastPlug = -1, lastTemp = Integer.MIN_VALUE;
 
@@ -43,6 +49,12 @@ public class LiveService extends Service {
             if (Intent.ACTION_BATTERY_CHANGED.equals(a)) {
                 // Avviso di carica: a ogni variazione, senza i limiti di tempo del widget (le regole non danno mai due avvisi).
                 ChargeAlert.onBattery(context, intent);
+                // "Bypass una volta": caricatore scollegato o 100% -> torna il limite di prima, anche con l'app chiusa.
+                if (Bypass.active(context)) {
+                    int sc = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
+                    int pc = sc > 0 ? intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) * 100 / sc : -1;
+                    if (BypassRules.shouldEnd(intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0, pc)) endBypass();
+                }
                 int level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
                 int status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
                 int plug = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1);
@@ -75,6 +87,52 @@ public class LiveService extends Service {
             }
         }
     };
+
+    /**
+     * Rimette il limite di prima senza la schermata: si collega al servizio Shizuku (stessa identità di MainActivity), scrive il limite
+     * e si scollega. Se Shizuku non risponde non cambia niente e si riprova alla prossima variazione della batteria.
+     */
+    private void endBypass() {
+        final int restore = Bypass.restore(this);
+        if (restore < 50 || !endingBypass.compareAndSet(false, true)) return;
+        final Context app = getApplicationContext();
+        new Thread(() -> {
+            Shizuku.UserServiceArgs args = null;
+            android.content.ServiceConnection conn = null;
+            try {
+                if (!Shizuku.pingBinder() || Shizuku.checkSelfPermission() != android.content.pm.PackageManager.PERMISSION_GRANTED) return;
+                final IBatteryService[] svc = new IBatteryService[1];
+                final CountDownLatch latch = new CountDownLatch(1);
+                args = new Shizuku.UserServiceArgs(new android.content.ComponentName(app.getPackageName(), BatteryService.class.getName()))
+                        .daemon(false).processNameSuffix("shizuku").version(BuildConfig.VERSION_CODE);
+                conn = new android.content.ServiceConnection() {
+                    @Override
+                    public void onServiceConnected(android.content.ComponentName name, IBinder binder) {
+                        if (binder != null && binder.pingBinder()) svc[0] = IBatteryService.Stub.asInterface(binder);
+                        latch.countDown();
+                    }
+
+                    @Override
+                    public void onServiceDisconnected(android.content.ComponentName name) {
+                    }
+                };
+                Shizuku.bindUserService(args, conn);
+                if (latch.await(10, TimeUnit.SECONDS) && svc[0] != null && svc[0].setChargeLimit(restore).trim().isEmpty()) {
+                    Bypass.clear(app);
+                }
+            } catch (Exception ignored) {
+                // si riprova alla prossima variazione
+            } finally {
+                try {
+                    if (args != null && conn != null) Shizuku.unbindUserService(args, conn, false);
+                } catch (Exception ignored) {
+                    // già scollegato
+                }
+                endingBypass.set(false);
+                handler.post(() -> sync(app));
+            }
+        }, "bypass-end").start();
+    }
 
     private boolean interactive() {
         return getSystemService(PowerManager.class).isInteractive();
@@ -126,7 +184,8 @@ public class LiveService extends Service {
     private Notification notification() {
         Intent b = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
         boolean widget = widgetLive(this);
-        String text = Lang.s(this, widget ? R.string.widget_updating_in_real_time : R.string.charge_alert_watching);
+        boolean onlyBypass = !widget && !Alerts.chargeOn(this) && Bypass.active(this);
+        String text = Lang.s(this, widget ? R.string.widget_updating_in_real_time : onlyBypass ? R.string.bypass_watching : R.string.charge_alert_watching);
         if (b != null) {
             int scale = b.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
             int level = scale > 0 ? b.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) * 100 / scale : 0;
@@ -186,7 +245,7 @@ public class LiveService extends Service {
     static void sync(Context context) {
         Context app = context.getApplicationContext();
         Intent i = new Intent(app, LiveService.class);
-        if (widgetLive(app) || Alerts.chargeOn(app)) {
+        if (widgetLive(app) || Alerts.chargeOn(app) || Bypass.active(app)) {
             try {
                 app.startForegroundService(i);
             } catch (RuntimeException e) {
