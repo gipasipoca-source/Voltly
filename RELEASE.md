@@ -1,6 +1,9 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.1.2 (versionCode 40). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.1.3 (versionCode 41). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.1.3
+- Il riquadro del pannello rapido ora mostra solo la temperatura della batteria (per esempio 28,4 °C); toccandolo si apre l'app.
 
 ## Novità della 3.1.2
 - Dieselpunk meno «disegnato»: l'anello d'ottone e di rame, la struttura a gradini, i tubi, le flange, i rivetti e le gemme hanno ora smussi e rilievo veri con luce da in alto a sinistra, grana del metallo e patina. Cornici della schermata e delle card e ornamenti del titolo sono fasce d'ottone e rame in rilievo.

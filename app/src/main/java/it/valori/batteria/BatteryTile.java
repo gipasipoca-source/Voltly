@@ -57,16 +57,11 @@ public class BatteryTile extends TileService {
     private void update(Intent b) {
         Tile tile = getQsTile();
         if (tile == null || b == null) return;
-        int level = ChargeRules.percent(b.getIntExtra(BatteryManager.EXTRA_LEVEL, -1), b.getIntExtra(BatteryManager.EXTRA_SCALE, 100));
-        int status = b.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
         boolean plugged = b.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0;
-        int state = status == BatteryManager.BATTERY_STATUS_FULL ? R.string.fully_charged
-                : status == BatteryManager.BATTERY_STATUS_CHARGING ? R.string.charging_2
-                : plugged ? R.string.not_charging : R.string.discharging;
         String temp = TileFormat.temp(b.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0), b.hasExtra(BatteryManager.EXTRA_TEMPERATURE),
                 Lang.locale(this));
-        tile.setLabel(TileFormat.label(level));
-        tile.setSubtitle(TileFormat.subtitle(Lang.s(this, state), temp));
+        tile.setLabel(TileFormat.tempLabel(temp));
+        tile.setSubtitle(null);
         tile.setState(plugged ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
         tile.updateTile();
     }

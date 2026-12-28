@@ -32,6 +32,11 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(41, "3.1.3",
+                    new String[]{
+                            "Il riquadro del pannello rapido ora mostra solo la temperatura della batteria (per esempio 28,4 °C); toccandolo si apre l'app."},
+                    new String[]{
+                            "The Quick Settings tile now shows only the battery temperature (for example 28.4 °C); tap it to open the app."}),
             new Entry(40, "3.1.2",
                     new String[]{
                             "Dieselpunk meno «disegnato»: l'anello d'ottone e di rame, la struttura a gradini, i tubi, le flange, i rivetti e le gemme hanno ora smussi e rilievo veri con luce da in alto a sinistra, grana del metallo e patina. Cornici della schermata e delle card e ornamenti del titolo sono fasce d'ottone e rame in rilievo.",

@@ -12,6 +12,11 @@ final class TileFormat {
         return level < 0 ? "–" : level + "%";
     }
 
+    /** Titolo del riquadro: solo la temperatura ("–" se non è leggibile). */
+    static String tempLabel(String temp) {
+        return temp == null || temp.isEmpty() ? "–" : temp;
+    }
+
     /** Temperatura con il formato della lingua (virgola in italiano), per esempio "28,4 °C"; stringa vuota se manca. */
     static String temp(int tenths, boolean known, Locale locale) {
         if (!known) return "";
