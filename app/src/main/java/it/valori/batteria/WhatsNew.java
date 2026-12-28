@@ -32,6 +32,13 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(39, "3.1.1",
+                    new String[]{
+                            "Dieselpunk: il vapore dipende dalla temperatura della batteria. Sotto 18 °C niente; 18-25 °C un piccolo sbuffo ogni 30 s; 25-35 °C ogni 15 s; 35-38 °C ogni 5 s; da 38 °C vapore continuo leggero dai tubi.",
+                            "Da 40 °C il vapore è più evidente, il vetro del manometro si crepa e la lancetta trema molto di più, come sotto pressione. Le fasce si fondono piano, senza scatti, e percentuale e numeri restano sempre leggibili. Gli altri temi e il widget non cambiano."},
+                    new String[]{
+                            "Dieselpunk: the steam now follows the battery temperature. Below 18 °C none; 18-25 °C a small puff every 30 s; 25-35 °C every 15 s; 35-38 °C every 5 s; from 38 °C a light continuous steam from the pipes.",
+                            "From 40 °C the steam is more obvious, the gauge glass cracks and the needle trembles much more, as if under pressure. The bands blend smoothly, with no jumps, and the percentage and numbers stay readable. Other themes and the widget are unchanged."}),
             new Entry(38, "3.1.0",
                     new String[]{
                             "Nuova card «Bypass una volta» nella scheda Limite: carica al 100% solo per questa ricarica, senza cambiare il limite. Il limite torna da solo quando scolleghi il caricatore o arrivi al 100%, oppure subito se annulli.",

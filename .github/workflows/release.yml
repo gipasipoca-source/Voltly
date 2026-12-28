@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Versione da pubblicare, uguale a versionName in app/build.gradle (per esempio 3.1.0)
+        description: Versione da pubblicare, uguale a versionName in app/build.gradle (per esempio 3.1.1)
         required: true
-        default: '3.1.0'
+        default: '3.1.1'
         type: string
 
 # Permessi minimi: contents per creare tag e Release, actions per scaricare l'artefatto.
@@ -33,7 +33,7 @@ jobs:
       - name: Controlla la versione e che tag e Release non esistano già
         run: |
           if ! [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
-            echo "::error::La versione \"$VERSION\" non è valida: usa solo numeri separati da punti, per esempio 3.1.0."
+            echo "::error::La versione \"$VERSION\" non è valida: usa solo numeri separati da punti, per esempio 3.1.1."
             exit 1
           fi
           TAG="v$VERSION"
@@ -132,14 +132,12 @@ jobs:
           Voltly: free and open source battery app for Android.
 
           ## What's new in $VERSION
-          - New "One-time bypass" card in the Limit tab: charge to 100% just for this charge, without changing your limit. The limit comes back by itself when you unplug the charger or reach 100%, or right away if you cancel.
-          - The "Support the project" card is now at the bottom of the Details tab.
-          - The Dieselpunk theme is redone in 1930s Art Deco style: aged matte brass and copper, metal plates with stepped frames and rivets, and a gauge set in a stepped structure with integrated pipes and gears. Other themes and the widget are unchanged.
+          - Dieselpunk: the steam now follows the battery temperature. Below 18 °C none; 18-25 °C a small puff every 30 s; 25-35 °C every 15 s; 35-38 °C every 5 s; from 38 °C a light continuous steam from the pipes.
+          - From 40 °C the steam is more obvious, the gauge glass cracks and the needle trembles much more, as if under pressure. The bands blend smoothly, with no jumps, and the percentage and numbers stay readable. Other themes and the widget are unchanged.
 
           ## Novità della $VERSION
-          - Nuova card «Bypass una volta» nella scheda Limite: carica al 100% solo per questa ricarica, senza cambiare il limite. Il limite torna da solo quando scolleghi il caricatore o arrivi al 100%, oppure subito se annulli.
-          - La card «Sostieni il progetto» ora sta in fondo alla scheda Dettagli.
-          - Tema Dieselpunk rifatto in stile Art Déco anni '30: ottone e rame opachi e invecchiati, placche di metallo con cornici a gradini e rivetti, manometro in una struttura a gradini con tubi e ingranaggi integrati. Gli altri temi e il widget non cambiano.
+          - Dieselpunk: il vapore dipende dalla temperatura della batteria. Sotto 18 °C niente; 18-25 °C un piccolo sbuffo ogni 30 s; 25-35 °C ogni 15 s; 35-38 °C ogni 5 s; da 38 °C vapore continuo leggero dai tubi.
+          - Da 40 °C il vapore è più evidente, il vetro del manometro si crepa e la lancetta trema molto di più, come sotto pressione. Le fasce si fondono piano, senza scatti, e percentuale e numeri restano sempre leggibili. Gli altri temi e il widget non cambiano.
 
           ## Features
           - Charge limit on Samsung phones with Shizuku: choose a level from 50% to 100% and charging really stops there

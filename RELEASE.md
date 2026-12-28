@@ -1,6 +1,11 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.1.0 (versionCode 38). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.1.1 (versionCode 39). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.1.1
+- Dieselpunk: il vapore dipende dalla temperatura della batteria. Sotto 18 °C niente; 18-25 °C un piccolo sbuffo ogni 30 s; 25-35 °C ogni 15 s; 35-38 °C ogni 5 s; da 38 °C vapore continuo leggero dai tubi.
+- Da 40 °C il vapore è più evidente, il vetro del manometro si crepa e la lancetta trema molto di più, come sotto pressione. Le fasce si fondono piano, senza scatti, e percentuale e numeri restano sempre leggibili. Gli altri temi e il widget non cambiano.
+- Tecnica: `gauge.js` nella pagina: temperatura addolcita (costante 4 s, al massimo 1,2 °C/s) → `puffRate`, `contLight`, `contHeavy`, `crackAmt` (gradini morbidi larghi 2 °C sui confini); crepe disegnate a Canvas in `buildCracks` con zone pulite attorno a numeri, «%», medaglione e stato; sfiato di pressione al 100% tolto.
 
 ## Novità della 3.1.0
 - Nuova card «Bypass una volta» nella scheda Limite: carica al 100% solo per questa ricarica, senza cambiare il limite. Il limite torna da solo quando scolleghi il caricatore o arrivi al 100%, oppure subito se annulli.

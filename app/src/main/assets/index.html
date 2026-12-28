@@ -1212,7 +1212,8 @@ window.showDevice = function(o){
   var back = null, base = null, hub = null, gears = [], puff = null, wheelSp = null;
   var cur = 0, target = 0, vel = 0, tre = 0;           // lancetta: posizione, velocità (molla con un po' di inerzia), tremolio
   var raf = 0, prev = 0, lastDraw = 0, clock = 0, inView = true, frozen = false, keep = false;
-  var parts = [], queue = [], nextVent = 0, nextPress = 0, ventSide = 0, wheelKick = [0, 0], wheelAng = [0, 0];
+  var parts = [], queue = [], ventPhase = -1, ventTh = 1, ventSide = 0, contAcc = [0, 0], wheelKick = [0, 0], wheelAng = [0, 0];
+  var tS = null, cracks = null, puffCount = 0;                        // temperatura "addolcita" (gradi) che guida vapore, crepe e tremolio; sprite delle crepe
   var spCur = 4, spTarget = 4;
   var reduce = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : {matches: false};
   var MAXP = 40, FRAME = 33;
@@ -1566,8 +1567,49 @@ window.showDevice = function(o){
     return c;
   }
 
+  // Vetro crepato (da 40 °C): crepe sottili generate da codice, da un punto d'urto vicino al bordo a destra, dal bordo e dal medaglione, più un riflesso sul vetro.
+  // Intorno ai numeri, al «%» in alto, al medaglione con la percentuale e alla riga di stato le crepe si spengono: i dati restano sempre leggibili.
+  function buildCracks(){
+    var S = D, m = S / 2, c = layer(S), g = c.getContext('2d'), s = 20240611, i, j;
+    function rnd(){ s = (s + 0x6D2B79F5) >>> 0; var t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+    var paths = [];
+    function crack(x, y, a, len, depth){
+      var pts = [[x, y]], steps = Math.max(3, Math.round(len / (.028 * S)));
+      for (var k = 0; k < steps; k++){
+        a += (rnd() - .5) * .7; x += Math.cos(a) * len / steps; y += Math.sin(a) * len / steps; pts.push([x, y]);
+        if (depth < 2 && k > 0 && rnd() < .32) crack(x, y, a + (rnd() < .5 ? -1 : 1) * (.5 + rnd() * .6), len * (.35 + .25 * rnd()), depth + 1);
+      }
+      paths.push({pts: pts, w: depth ? .0016 : .0024});
+    }
+    var ia = 18 * Math.PI / 180, ix = m + Math.cos(ia) * .395 * S, iy = m + Math.sin(ia) * .395 * S;   // punto d'urto
+    for (i = 0; i < 9; i++) crack(ix, iy, Math.PI * .5 + ia + (i / 9) * TAU * .9 + (rnd() - .5) * .3, (.1 + .17 * rnd()) * S, 0);
+    [200, 255, 305, 150].forEach(function(deg){ var a = deg * Math.PI / 180; crack(m + Math.cos(a) * .425 * S, m + Math.sin(a) * .425 * S, a + Math.PI + (rnd() - .5) * .5, (.07 + .08 * rnd()) * S, 0); });
+    [100, 235, 330].forEach(function(deg){ var a = deg * Math.PI / 180; crack(m + Math.cos(a) * .2 * S, m + Math.sin(a) * .2 * S, a + (rnd() - .5) * .4, (.05 + .06 * rnd()) * S, 1); });
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    for (j = 0; j < 2; j++){
+      paths.forEach(function(q){
+        g.beginPath(); q.pts.forEach(function(pt, n){ var o = j ? 0 : .0013 * S; if (n) g.lineTo(pt[0] + o, pt[1] + o); else g.moveTo(pt[0] + o, pt[1] + o); });
+        g.lineWidth = Math.max(.7, q.w * S * (j ? 1 : 1.5)); g.strokeStyle = j ? 'rgba(255,248,226,.85)' : 'rgba(0,0,0,.6)'; g.stroke();
+      });
+    }
+    // piccole schegge chiare intorno al punto d'urto e riflesso diagonale sul vetro (dentro il cerchio del vetro)
+    var gl = g.createRadialGradient(ix, iy, 0, ix, iy, .09 * S); gl.addColorStop(0, 'rgba(255,250,235,.3)'); gl.addColorStop(1, 'rgba(255,250,235,0)');
+    g.fillStyle = gl; g.beginPath(); g.arc(ix, iy, .09 * S, 0, TAU); g.fill();
+    g.save(); g.beginPath(); g.arc(m, m, .43 * S, 0, TAU); g.clip();
+    var st = g.createLinearGradient(m - .45 * S, m - .45 * S, m + .1 * S, m + .1 * S);
+    st.addColorStop(0, 'rgba(255,252,240,0)'); st.addColorStop(.42, 'rgba(255,252,240,0)'); st.addColorStop(.5, 'rgba(255,252,240,.1)'); st.addColorStop(.58, 'rgba(255,252,240,0)'); st.addColorStop(1, 'rgba(255,252,240,0)');
+    g.fillStyle = st; g.fillRect(0, 0, S, S); g.restore();
+    // zone da lasciare pulite: numeri, «%», medaglione (percentuale e fulmine), riga di stato
+    g.globalCompositeOperation = 'destination-out';
+    function hole(x, y, r){ var h2 = g.createRadialGradient(x, y, r * .55, x, y, r); h2.addColorStop(0, 'rgba(0,0,0,1)'); h2.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = h2; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
+    for (i = 0; i <= 5; i++){ var na = ang(i * 20); hole(m + Math.cos(na) * .295 * S, m + Math.sin(na) * .295 * S, .062 * S); }
+    hole(m, m - .295 * S, .05 * S);
+    hole(m, m, .245 * S);
+    g.save(); g.translate(m, m + .345 * S); g.scale(2.4, 1); hole(0, 0, .09 * S); g.restore();
+    return c;
+  }
   function rebuild(){
-    back = buildBack(); base = buildBase(); hub = buildHub(); gears = buildGears(); wheelSp = buildWheel(); if (!puff) puff = buildPuff();
+    cracks = buildCracks(); back = buildBack(); base = buildBase(); hub = buildHub(); gears = buildGears(); wheelSp = buildWheel(); if (!puff) puff = buildPuff();
   }
   function size(){
     var w = Math.round(cv.clientWidth * Math.min(window.devicePixelRatio || 1, 3));
@@ -1584,15 +1626,21 @@ window.showDevice = function(o){
     var w = data.watt === null ? 0 : clamp((Math.abs(data.watt) - 5) / 20, 0, 1), t = data.temp === null ? 0 : clamp((data.temp - 32) / 12, 0, 1);
     return Math.max(w, t);
   }
-  function interval(){ return (data.plugged ? 6 + 4 * Math.random() : 25 + 10 * Math.random()) * (1 - .5 * load()); }
-  function schedule(first){
-    var iv = interval();
-    nextVent = clock + (first ? iv * (.35 + .3 * Math.random()) : iv);
-    if (data.plugged && data.level !== null && data.level >= 100 && !nextPress) nextPress = clock + 8 + 12 * Math.random();
-    if (!(data.plugged && data.level !== null && data.level >= 100)) nextPress = 0;
+  // Regole del vapore (dalla temperatura della batteria; tutte le fasce sono unite da curve morbide, niente scatti):
+  //   sotto 18 °C niente; 18-25 un piccolo sbuffo ogni 30 s; 25-35 ogni 15 s; 35-38 ogni 5 s;
+  //   da 38 °C vapore continuo leggero dai tubi; da 40 °C continuo più evidente, crepe sul vetro e lancetta che trema molto di più.
+  function sstep(a, b, x){ var u = clamp((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); }
+  function temp(){ return tS === null ? 22 : tS; }
+  function puffRate(T){                                 // sbuffi al secondo: somma di gradini morbidi (larghi 2 °C) sui confini delle fasce
+    return (1 / 30) * sstep(17, 19, T) + (1 / 15 - 1 / 30) * sstep(24, 26, T) + (1 / 5 - 1 / 15) * sstep(34, 36, T);
   }
+  function contLight(T){ return sstep(37, 39, T); }     // vapore continuo leggero (da 38)
+  function contHeavy(T){ return sstep(39, 41, T); }     // più evidente (da 40)
+  function crackAmt(T){ return sstep(40, 41.5, T); }    // crepe e tremolio forte: 0 fino a 40 °C compresi
+  function nextVentIn(){ var r = puffRate(temp()) * (1 - contLight(temp())); return r > 1e-4 ? Math.max(0, (ventTh - Math.max(ventPhase, 0)) / r) : 0; }
   function vent(kind){
-    var lo = load(), big = kind === 'pressure', n = big ? 16 : Math.round(5 + 4 * lo), sz = big ? 2.1 : 1 + .6 * lo, sides = big ? [0, 1] : [ventSide];
+    if (kind !== 'pressure') puffCount++;
+    var T = temp(), big = kind === 'pressure', n = big ? 16 : Math.round(4 + 3 * sstep(24, 26, T) + 3 * sstep(34, 36, T)), sz = big ? 2.1 : .75 + .25 * sstep(24, 26, T) + .35 * sstep(34, 36, T), sides = big ? [0, 1] : [ventSide];
     if (!big) ventSide = 1 - ventSide;
     sides.forEach(function(sd){
       for (var i = 0; i < n; i++) queue.push({at: clock + (big ? .9 : .5) * Math.pow(i / n, 1.4) + Math.random() * .05, side: sd, sz: sz, big: big});
@@ -1603,7 +1651,7 @@ window.showDevice = function(o){
     if (parts.length >= MAXP) return;
     var u = W / 1000, x = (q.side ? .955 : .045) * W + (Math.random() - .5) * 8 * u, y = (VENT_Y - .012) * W;
     parts.push({x: x, y: y, vx: (q.side ? -1 : 1) * (4 + 10 * Math.random()) * u + (Math.random() - .5) * 14 * u, vy: -(q.big ? 150 : 100) * u * (.75 + .5 * Math.random()),
-      age: 0, life: (q.big ? 2.4 : 1.7) * (.8 + .4 * Math.random()), r0: (8 + 3 * Math.random()) * u * q.sz, r1: (22 + 9 * Math.random()) * u * q.sz, a0: q.big ? .55 : .4, ph: Math.random() * TAU});
+      age: 0, life: (q.big ? 2.4 : 1.7) * (.8 + .4 * Math.random()), r0: (8 + 3 * Math.random()) * u * q.sz, r1: (22 + 9 * Math.random()) * u * q.sz, a0: q.a0 || (q.big ? .55 : .4), ph: Math.random() * TAU});
   }
   function stepSim(dt){
     clock += dt;
@@ -1613,9 +1661,17 @@ window.showDevice = function(o){
     gears[0].ang += gears[0].dir * spCur * Math.PI / 180 * dt;
     gears[1].ang = gears[1].ph + (gears[0].ang - gears[0].ph) * -gears[1].ratio;
     gears[2].ang += gears[2].dir * spCur * .95 * Math.PI / 180 * dt;
-    if (!nextVent) schedule(true);
-    if (clock >= nextVent){ vent('puff'); schedule(false); }
-    if (nextPress && clock >= nextPress){ vent('pressure'); nextPress = data.plugged && data.level !== null && data.level >= 100 ? clock + 18 + 14 * Math.random() : 0; }
+    // temperatura addolcita (costante di tempo 4 s e al massimo 1,2 °C al secondo): le fasce si fondono, mai accensioni o spegnimenti bruschi
+    if (data.temp !== null) tS = tS === null ? data.temp : tS + clamp((data.temp - tS) * (1 - Math.exp(-dt / 4)), -1.2 * dt, 1.2 * dt);
+    var T = temp(), cl = contLight(T), ch = contHeavy(T);
+    if (ventPhase < 0){ ventPhase = .3 + .4 * Math.random(); ventTh = 1; }
+    ventPhase += puffRate(T) * (1 - cl) * dt;
+    if (ventPhase >= ventTh){ vent('puff'); ventPhase = 0; ventTh = .85 + .3 * Math.random(); }
+    // vapore continuo e leggero dai due tubi (più fitto, grande e opaco da 40 °C)
+    for (var sd = 0; sd < 2; sd++){
+      contAcc[sd] += (3 * cl + 6 * ch) * dt;
+      while (contAcc[sd] >= 1){ contAcc[sd] -= 1; emit({side: sd, sz: .9 + .8 * ch, big: false, a0: .2 + .3 * ch}); }
+    }
     for (i = queue.length - 1; i >= 0; i--) if (queue[i].at <= clock){ emit(queue[i]); queue.splice(i, 1); }
     for (i = parts.length - 1; i >= 0; i--){
       var p = parts[i]; p.age += dt;
@@ -1628,8 +1684,8 @@ window.showDevice = function(o){
     var steps = Math.max(1, Math.ceil(dt / .016)), h = dt / steps;
     for (i = 0; i < steps; i++){ var acc = 90 * (target - cur) - 12 * vel; vel += acc * h; cur += vel * h; }
     if (Math.abs(target - cur) < .03 && Math.abs(vel) < .15){ cur = target; vel = 0; }
-    var amp = .1 + .2 * load() + (data.plugged ? .05 : 0);
-    tre = frozen ? 0 : amp * (Math.sin(clock * 37) + .6 * Math.sin(clock * 53 + 1.3) + .4 * Math.sin(clock * 91 + .4)) / 2;
+    var amp = .1 + .2 * load() + (data.plugged ? .05 : 0) + 1.3 * crackAmt(temp());   // da 40 °C trema molto di più, come sotto pressione
+    tre = frozen ? 0 : amp * (Math.sin(clock * 37) + .6 * Math.sin(clock * 53 + 1.3) + .4 * Math.sin(clock * 91 + .4) + crackAmt(temp()) * .5 * Math.sin(clock * 23 + 2.1)) / 2;
   }
 
   function draw(){
@@ -1702,6 +1758,9 @@ window.showDevice = function(o){
     ctx.lineWidth = Math.max(.6, .002 * S); ctx.strokeStyle = copper; ctx.stroke();
     ctx.textBaseline = 'middle'; ctx.fillStyle = label; ctx.fillText(st, lx + .04 * S, ty + .002 * S);
     ctx.restore();
+    // vetro crepato sopra il quadrante (si vede solo da 40 °C, sale piano; dati sempre leggibili: vedi buildCracks)
+    var kc = crackAmt(temp());
+    if (kc > .01){ ctx.globalAlpha = kc; ctx.drawImage(cracks, OX, OY); ctx.globalAlpha = 1; }
     // vapore sopra tutto
     for (i = 0; i < parts.length; i++){
       var p = parts[i], f = p.age / p.life, al = p.a0 * Math.pow(1 - f, 1.3) * Math.min(1, p.age / .12), r = p.r0 + (p.r1 - p.r0) * Math.sqrt(f);
@@ -1737,18 +1796,18 @@ window.showDevice = function(o){
       data = {level: level === null || level === undefined ? null : clamp(+level, 0, 100), text: text || '', plugged: !!plugged, nd: nd || '--',
         watt: extra && typeof extra.watt === 'number' ? extra.watt : null, temp: extra && typeof extra.temp === 'number' ? extra.temp : null};
       target = data.level === null ? 0 : data.level;
-      if (was !== data.plugged && nextVent){ var lim = clock + interval(); if (nextVent > lim) nextVent = lim; }
-      if (!(data.plugged && data.level !== null && data.level >= 100)) nextPress = 0; else if (!nextPress) nextPress = clock + 8 + 12 * Math.random();
+      if (data.temp !== null && tS === null) tS = data.temp;
       go();
     },
     theme: function(){ base = null; if (on()) { draw(); go(); } },
     // per le prove: fa avanzare la simulazione senza aspettare i frame, scatta uno sbuffo, ridisegna
     step: function(dt){ stepSim(dt); draw(); },
     vent: function(kind){ vent(kind || 'puff'); },
+    rates: function(T){ return {puff: puffRate(T), cont: contLight(T), heavy: contHeavy(T), crack: crackAmt(T)}; },
     freeze: function(f, k){ frozen = !!f; keep = !!k; if (frozen && raf){ cancelAnimationFrame(raf); raf = 0; } tre = 0; if (on()){ go(); } },
     state: function(){
       return {cur: cur, target: target, size: W, w: W, h: H, dial: D, ox: OX, oy: OY, animating: !!raf, vel: vel, tremor: tre, particles: parts.length, queued: queue.length, load: load(), interval: null,
-        nextVent: nextVent, nextPress: nextPress, clock: clock, speed: spCur, gears: gears.map(function(g){ return {n: g.n, ang: g.ang, cx: g.cx, cy: g.cy, ro: g.ro, rr: g.rr, rp: g.rp}; }), wheel: wheelAng.slice()};
+        puffs: puffCount, nextVent: nextVentIn(), nextPress: 0, temp: temp(), cont: contLight(temp()), heavy: contHeavy(temp()), crack: crackAmt(temp()), puffRate: puffRate(temp()), clock: clock, speed: spCur, gears: gears.map(function(g){ return {n: g.n, ang: g.ang, cx: g.cx, cy: g.cy, ro: g.ro, rr: g.rr, rp: g.rp}; }), wheel: wheelAng.slice()};
     }
   };
   window.addEventListener('resize', function(){ if (on()) draw(); });
