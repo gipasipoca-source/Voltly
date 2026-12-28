@@ -32,6 +32,11 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(46, "3.2.3",
+                    new String[]{
+                            "Consumi: al posto di «Tempo prima della ricarica» (che ripeteva la riga sopra il grafico) c'è «Consumo di notte»: la media %/h tra mezzanotte e le 7 nel periodo scelto, utile per scoprire consumi nascosti a telefono fermo. Se nel periodo non ci sono almeno 30 minuti di notte a batteria, mostra n.d. Telefono: toccando la riga «Sensori» si apre l'elenco completo di tutti i sensori del telefono, con nome e produttore. Consumi: sotto «Dall'ultima ricarica» due nuove card, «Ultime scariche» e «Ultime ricariche», con le ultime 5 sessioni di ciascun tipo (inizio, durata, livello da → a) dallo storico di circa 48 ore, quindi possono essere meno di 5. Gli altri temi e il widget non cambiano."},
+                    new String[]{
+                            "Usage: in place of \"Time before recharge\" (it repeated the line above the chart) there is now \"Overnight drain\": the average %/h between midnight and 7 am in the chosen period, handy to spot hidden drain while the phone sits idle. With less than 30 minutes of battery use at night in the period it shows n.d. Phone: tapping the \"Sensors\" row opens the full list of every sensor in the phone, with name and vendor. Usage: below \"Since last charge\" two new cards, \"Recent discharges\" and \"Recent charges\", with the last 5 sessions of each kind (start, duration, level from → to) from about 48 hours of history, so there can be fewer than 5. Other themes and the widget are unchanged."}),
             new Entry(45, "3.2.2",
                     new String[]{
                             "Dispositivi collegati: le cuffie elencate da Android come due voci con percentuali diverse (per esempio «Galaxy Buds4 Pro» e il nome che hai scelto) ora compaiono una volta sola, con il nome scelto da te e la percentuale più bassa. Gli altri temi e il widget non cambiano."},

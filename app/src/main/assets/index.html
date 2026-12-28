@@ -72,6 +72,10 @@ h2{color:var(--muted);font-size:14px;font-weight:700;padding:8px 22px 9px}
 .row.low b{color:var(--low)}
 .row.low svg{fill:var(--low)}
 .row.note span{color:var(--muted);font-size:14px}
+#sensAll{border-top:1px solid var(--line);padding:10px 0 4px}
+#sensAll .sensn{display:block;color:var(--label);font-size:13px;font-weight:600;margin-bottom:6px}
+#sensAll .sensl{color:var(--text);font-size:13px;line-height:1.5;padding:3px 0;word-break:break-word}
+.chev{font-style:normal;font-size:12px}
 #state{color:var(--muted);margin-top:8px;font-size:15px}
 .track{height:20px;background:var(--track);border-radius:10px;margin-top:20px;overflow:hidden}
 #fill{height:100%;width:0;border-radius:10px;background:var(--ok);transition:width .4s}
@@ -367,6 +371,7 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
     </div>
   </div>
   <div class="grid" id="cTiles"></div>
+  <div id="cSess"></div>
   <div id="cApps"></div>
 </section>
 
@@ -707,7 +712,7 @@ function duration(ms){
 }
 function rows(title, list){
   return '<h2>' + title + '</h2><div class="card">' + list.map(function(r){
-    return '<div class="row"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>';
+    return '<div class="row"' + (r[2] || '') + '><span>' + r[0] + '</span><b>' + r[1] + '</b></div>';
   }).join('') + '</div>';
 }
 
@@ -926,8 +931,8 @@ function usageMessage(){
 }
 
 // Punti del grafico nell'intervallo scelto, con il valore di adesso in fondo.
-function chartPoints(){
-  var now = Date.now(), t0 = now - range * 3600000, all = [], lastH = 0;
+function chartPoints(hrs){
+  var now = Date.now(), t0 = now - (hrs || range) * 3600000, all = [], lastH = 0;
   (usage.history || []).forEach(function(p){
     if (p[0] <= now){ all.push({t: p[0], l: p[1], on: p[2]}); lastH = Math.max(lastH, p[0]); }
   });
@@ -1057,6 +1062,28 @@ function discharge(pts){
   return ms >= 1800000 && drop > 0 ? drop / (ms / 3600000) : null;
 }
 
+// Consumo di notte: media %/h nei tratti a batteria tra mezzanotte e le 7 (ora locale).
+// Ogni tratto si taglia sulla finestra notturna; servono almeno 30 minuti di notte, altrimenti null.
+function nightDrain(pts){
+  var drop = 0, ms = 0, H = 3600000;
+  var d0 = new Date(pts[0].t); d0.setHours(0, 0, 0, 0);
+  var last = pts[pts.length - 1].t;
+  for (var day = d0.getTime(); day <= last; ){
+    var ws = day, we = day + 7 * H;
+    for (var i = 0; i < pts.length - 1; i++){
+      var a = pts[i], b = pts[i + 1];
+      if (a.on || b.l > a.l || b.t <= a.t) continue;
+      var s = Math.max(a.t, ws), e = Math.min(b.t, we);
+      if (e <= s) continue;
+      drop += (a.l - b.l) * (e - s) / (b.t - a.t);
+      ms += e - s;
+    }
+    var n = new Date(day); n.setDate(n.getDate() + 1); n.setHours(0, 0, 0, 0);
+    day = n.getTime();
+  }
+  return ms >= 1800000 && drop > 0 ? drop / (ms / H) : null;
+}
+
 // Durata breve: oltre le 10 ore i minuti non servono.
 function autonomy(ms){
   return ms >= 36000000 ? Math.round(ms / 3600000) + ' h' : duration(ms);
@@ -1070,12 +1097,46 @@ function sinceChange(pts){
   return autonomy(pts[n].t - pts[i > 0 ? i : 0].t);
 }
 
+// Sessioni di scarica e di ricarica dallo storico (fino a 48 ore): inizio, durata, livello da -> a.
+// Si ignorano i tratti sotto i 10 minuti; l'ultimo, ancora aperto, è «in corso».
+function sessions(pts){
+  var out = [], start = 0, n = pts.length - 1, i;
+  for (i = 1; i <= n; i++){
+    var closing = !!pts[i].on !== !!pts[start].on;
+    if (closing || i === n){
+      var e = pts[i], s0 = pts[start];
+      if (e.t - s0.t >= 600000) out.push({on: !!s0.on, t0: s0.t, t1: e.t, l0: s0.l, l1: e.l, open: !closing});
+      if (closing) start = i;
+    }
+  }
+  return out;
+}
+function dayName(ts){
+  var d = new Date(ts), n = new Date(Date.now());
+  var a = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(), b = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
+  if (a === b) return t('today');
+  if (a === b - 86400000) return t('yesterday');
+  return d.toLocaleDateString(LOC, {weekday: 'short', day: 'numeric'});
+}
+function sessionRows(list, max){
+  return list.slice(-max).reverse().map(function(x){
+    return [dayName(x.t0) + ' ' + clock(x.t0), duration(x.t1 - x.t0) + ' · ' + x.l0 + '% → ' + x.l1 + '%' + (x.open ? ' · ' + t('in_progress') : '')];
+  });
+}
+function drawSessions(){
+  var all = sessions(chartPoints(48)), html = '';
+  var dis = all.filter(function(x){ return !x.on; }), chg = all.filter(function(x){ return x.on; });
+  if (dis.length) html += rows(t('last_discharges'), sessionRows(dis, 5));
+  if (chg.length) html += rows(t('last_charges'), sessionRows(chg, 5));
+  el('cSess').innerHTML = html;
+}
+
 // Grafico e riquadri: si ridisegnano spesso, senza toccare l'elenco delle app.
 function drawTop(){
   var msg = usageMessage();
   el('cMsg').hidden = false; el('cBody').hidden = true;
   el('cMsg').textContent = msg;
-  el('cTiles').innerHTML = '';
+  el('cTiles').innerHTML = ''; el('cSess').innerHTML = '';
   if (msg) return false;
   var pts = chartPoints();
   if (pts.length < 2){
@@ -1088,17 +1149,19 @@ function drawTop(){
   drawChart(pts);
   chart.rate = rate;
   readChart(null);
+  var nightRate = nightDrain(pts);
   var since = sinceChange(pts), eta = lastD && lastD.eta > 0 ? lastD.eta : 0;
   var tiles = [
     [t('average_drain'), rate === null ? ND : num(rate, 1) + ' %/h'],
     charging
       ? [t('until_fully_charged'), eta ? duration(eta) : ND]
-      : [t('time_before_recharge'), rate === null || level <= 0 ? ND : '≈ ' + autonomy(level / rate * 3600000)],
+      : [t('night_drain'), nightRate === null ? ND : num(nightRate, 1) + ' %/h'],
     [charging ? t('charging_for') : t('since_last_charge'), since, true]
   ];
   el('cTiles').innerHTML = tiles.map(function(r){
     return '<div class="tile"' + (r[2] ? ' style="grid-column:1/-1"' : '') + '><span>' + r[0] + '</span><b>' + r[1] + '</b></div>';
   }).join('');
+  drawSessions();
   return true;
 }
 
@@ -1172,8 +1235,27 @@ window.showDevice = function(o){
       var g = gpuName();
       if (g) list.push([t('gpu'), esc(g)]);
     }
-    return rows(esc(sec.t), list);
+    var html = rows(esc(sec.t), list);
+    if (sec.all && sec.all.length){
+      // Sensori: la riga si tocca per aprire l'elenco completo.
+      // La riga «Sensori» è l'ultima della sezione che porta l'elenco completo.
+      var k = list.length - 1;
+      list[k] = [list[k][0], list[k][1] + ' <i class="chev">▾</i>', ' id="sensRow" role="button" tabindex="0" aria-expanded="false" style="cursor:pointer"'];
+      html = rows(esc(sec.t), list).replace(/<\/div>$/, '<div id="sensAll" hidden><b class="sensn">' + t('all_sensors') + ' (' + sec.all.length + ')</b>' +
+        sec.all.map(function(x){ return '<div class="sensl">' + esc(x) + '</div>'; }).join('') + '</div></div>');
+    }
+    return html;
   }).join('');
+  var sr = el('sensRow'), sa = el('sensAll');
+  if (sr && sa){
+    var openIt = function(){
+      var on = sa.hidden;
+      sa.hidden = !on; sr.setAttribute('aria-expanded', String(on));
+      sr.querySelector('.chev').textContent = on ? '▴' : '▾';
+    };
+    sr.onclick = openIt;
+    sr.onkeydown = function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openIt(); } };
+  }
 };
 
 // ---- Opacità dello sfondo del widget

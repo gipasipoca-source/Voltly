@@ -37,7 +37,8 @@ import java.util.TreeMap;
 
 /** Informazioni sul telefono: processore, memoria, schermo, fotocamere, sensori. */
 final class DeviceInfo {
-    private static JSONArray cameras, sensors;
+    private static JSONArray cameras, sensors, allSensors;
+    private static String allSensorsLang = "";
     private static String cachedLang;
 
     private DeviceInfo() {
@@ -338,7 +339,29 @@ final class DeviceInfo {
         StringBuilder names = new StringBuilder();
         for (int i = 0; i < sensors.length(); i++) names.append(i == 0 ? "" : ", ").append(sensors.optString(i));
         s.add(Lang.s(context, R.string.sensors), names.toString());
+        if (allSensors == null || !allSensorsLang.equals(Lang.get(context))) {
+            allSensors = allSensorList(context);
+            allSensorsLang = Lang.get(context);
+        }
+        s.json.put("all", allSensors);
         return s;
+    }
+
+    /** Tutti i sensori del telefono, uno per riga: «nome · produttore», in ordine alfabetico. */
+    private static JSONArray allSensorList(Context context) {
+        JSONArray out = new JSONArray();
+        SensorManager sm = context.getSystemService(SensorManager.class);
+        if (sm == null) return out;
+        List<String> lines = new ArrayList<>();
+        for (Sensor x : sm.getSensorList(Sensor.TYPE_ALL)) {
+            String name = x.getName() == null ? "" : x.getName().trim();
+            String vendor = x.getVendor() == null ? "" : x.getVendor().trim();
+            if (name.isEmpty()) continue;
+            lines.add(vendor.isEmpty() ? name : name + " · " + vendor);
+        }
+        java.util.Collections.sort(lines, String.CASE_INSENSITIVE_ORDER);
+        for (String l : lines) out.put(l);
+        return out;
     }
 
     private static JSONArray sensorNames(Context context) {
