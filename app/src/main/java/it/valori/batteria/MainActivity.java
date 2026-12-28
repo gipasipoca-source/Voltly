@@ -658,12 +658,14 @@ public class MainActivity extends Activity implements Runnable {
         try {
             updater.execute(() -> {
                 ReleaseInfo release = null;
+                String why = null;
                 try {
                     release = UpdateChecker.fetch();
                 } catch (Exception e) {
-                    // GitHub non risponde, risposta non valida o limite di richieste: controllo fallito.
+                    // GitHub non risponde, risposta non valida o limite di richieste: controllo fallito (il motivo breve si mostra col manuale).
+                    why = UpdateChecker.reason(e);
                 }
-                Updates.finish(app, release, manual);
+                Updates.finish(app, release, manual, why);
                 pushUpdates();
             });
         } catch (RuntimeException e) {

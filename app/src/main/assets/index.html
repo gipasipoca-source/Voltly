@@ -2046,7 +2046,8 @@ var DPM = (function(){
   // Gli ornamenti ai lati stanno bene solo col nome breve (Voltly); con titoli lunghi passerebbero sotto le lettere.
   function shortTitle(){ var t = document.getElementById('title'); if (t) t.classList.toggle('dpshort', (t.textContent || '').trim().length <= 10); }
   (function(){ var t = document.getElementById('title'); if (t) new MutationObserver(shortTitle).observe(t, {childList: true, characterData: true, subtree: true}); shortTitle(); })();
-  function apply(){ if (!on()) return; make(); drawFrame(); }
+  // Con un altro tema drawFrame() toglie la cornice a tutto schermo (prima si usciva subito e restava il bordo dorato).
+  function apply(){ if (on()) make(); drawFrame(); }
   new MutationObserver(apply).observe(root, {attributes: true, attributeFilter: ['data-theme']});
   window.addEventListener('resize', function(){ if (on()) drawFrame(); });
   apply();
@@ -2210,7 +2211,7 @@ try {
     if (UPD.checking) txt = t('checking');
     else if (UPD.status === 'available'){ txt = t('update_available_version', UPD.latest); cls = 'acc'; }
     else if (UPD.status === 'uptodate'){ txt = t('up_to_date'); cls = 'ok'; }
-    else if (UPD.status === 'error'){ txt = t('update_check_failed'); cls = 'bad'; }
+    else if (UPD.status === 'error'){ txt = t('update_check_failed') + (UPD.why ? ' (' + UPD.why + ')' : ''); cls = 'bad'; }
     el('updStatus').textContent = txt;
     el('updStatus').className = cls;
     el('updStatus').hidden = !txt;

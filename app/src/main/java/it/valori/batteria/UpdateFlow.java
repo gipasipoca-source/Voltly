@@ -115,13 +115,19 @@ final class UpdateFlow {
 
     /** Esito di un controllo; "r" nullo = fallito (l'automatico non mostra niente, il manuale mostra l'errore). */
     synchronized void finish(ReleaseInfo r, boolean manual, long now) {
+        finish(r, manual, now, null);
+    }
+
+    private String why = "";
+
+    synchronized void finish(ReleaseInfo r, boolean manual, long now, String reason) {
         checking = false;
         if (r == null) {
             kv.putBoolean("failed", true);
-            if (manual) error = true;
+            if (manual) { error = true; why = reason == null ? "" : reason; }
             return;
         }
-        error = false;
+        error = false; why = "";
         kv.putBoolean("failed", false);
         kv.putLong("checked", now);
         kv.putString("latest", r.version);
@@ -289,6 +295,7 @@ final class UpdateFlow {
                 + ",\"auto\":" + kv.getBoolean("auto", true)
                 + ",\"checking\":" + checking
                 + ",\"status\":" + q(status)
+                + ",\"why\":" + q(error ? why : "")
                 + ",\"available\":" + available
                 + ",\"latest\":" + q(latest)
                 + ",\"published\":" + q(kv.getString("published", ""))

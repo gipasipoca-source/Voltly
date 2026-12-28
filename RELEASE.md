@@ -1,6 +1,10 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.1.3 (versionCode 41). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.1.4 (versionCode 42). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.1.4
+- Controllo aggiornamenti più affidabile: attesa più lunga (10 secondi) e una seconda prova se la rete cade per un attimo. Se il controllo manuale fallisce, accanto all'errore compare il motivo breve (per esempio il codice di risposta di GitHub), così si capisce cosa è andato storto.
+- Corretto un difetto: passando dal Dieselpunk a un altro tema restava il bordo dorato a tutto schermo.
 
 ## Novità della 3.1.3
 - Il riquadro del pannello rapido ora mostra solo la temperatura della batteria (per esempio 28,4 °C); toccandolo si apre l'app.

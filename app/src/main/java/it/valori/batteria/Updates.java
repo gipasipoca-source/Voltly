@@ -77,7 +77,11 @@ final class Updates {
     }
 
     static void finish(Context c, ReleaseInfo release, boolean manual) {
-        flow(c).finish(release, manual, System.currentTimeMillis());
+        finish(c, release, manual, null);
+    }
+
+    static void finish(Context c, ReleaseInfo release, boolean manual, String reason) {
+        flow(c).finish(release, manual, System.currentTimeMillis(), reason);
     }
 
     static void abort(Context c) {

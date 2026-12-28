@@ -32,6 +32,13 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(42, "3.1.4",
+                    new String[]{
+                            "Controllo aggiornamenti più affidabile: attesa più lunga (10 secondi) e una seconda prova se la rete cade per un attimo. Se il controllo manuale fallisce, accanto all'errore compare il motivo breve (per esempio il codice di risposta di GitHub), così si capisce cosa è andato storto.",
+                            "Corretto un difetto: passando dal Dieselpunk a un altro tema restava il bordo dorato a tutto schermo."},
+                    new String[]{
+                            "More reliable update check: a longer wait (10 seconds) and a second try if the network drops for a moment. If the manual check fails, a short reason now appears next to the error (for example GitHub's response code), so you can tell what went wrong.",
+                            "Fixed a bug: switching from Dieselpunk to another theme left the full-screen golden border."}),
             new Entry(41, "3.1.3",
                     new String[]{
                             "Il riquadro del pannello rapido ora mostra solo la temperatura della batteria (per esempio 28,4 °C); toccandolo si apre l'app."},

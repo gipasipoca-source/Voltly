@@ -20,7 +20,7 @@ import java.util.Locale;
  */
 final class UpdateChecker {
     private static final String API = "https://api.github.com/repos/" + UpdateRules.OWNER_REPO + "/releases/latest";
-    private static final int TIMEOUT_MS = 5000, MAX_BYTES = 1 << 20;
+    private static final int TIMEOUT_MS = 10000, MAX_BYTES = 1 << 20;
 
     private UpdateChecker() {
     }
@@ -34,7 +34,16 @@ final class UpdateChecker {
      * lancia un'eccezione: chi chiama la tratta come "controllo fallito".
      */
     static ReleaseInfo fetch() throws IOException, JSONException {
-        JSONObject o = new JSONObject(get(API, true));
+        String body;
+        try {
+            body = get(API, true);
+        } catch (IOException e) {
+            // Rete mobile lenta o caduta di un attimo: una sola altra prova (non per risposte di GitHub come 403 o 404).
+            String m = e.getMessage();
+            if (m != null && (m.startsWith("HTTP") || m.startsWith("reindirizzamento"))) throw e;
+            body = get(API, true);
+        }
+        JSONObject o = new JSONObject(body);
         String version = UpdateRules.clean(o.optString("tag_name", ""));
         if (version == null) throw new IOException("tag_name non valido");
         List<String> apks = new ArrayList<>();
@@ -59,6 +68,14 @@ final class UpdateChecker {
         if (notes.length() > MAX_NOTES) notes = notes.substring(0, MAX_NOTES);
         return new ReleaseInfo(version, target, UpdateRules.isReleasePage(html) ? html : UpdateRules.RELEASES_PAGE,
                 published, notes, size);
+    }
+
+    /** Motivo breve di un controllo fallito, da mostrare accanto all'errore (solo codice di risposta o tipo di errore, niente dati). */
+    static String reason(Exception e) {
+        String m = e.getMessage();
+        if (e instanceof IOException && m != null && (m.startsWith("HTTP") || m.startsWith("reindirizzamento"))) return m;
+        if (e instanceof JSONException) return "risposta non valida";
+        return e.getClass().getSimpleName();
     }
 
     private static String get(String address, boolean mayRedirect) throws IOException {
