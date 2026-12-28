@@ -41,7 +41,7 @@
       delete root.dataset.theme;
       return;
     }
-    if (t === 'light' || t === 'dark' || t === 'amoled' || t === 'dieselpunk') root.dataset.theme = t;
+    if (t === 'light' || t === 'dark' || t === 'amoled' || t === 'dieselpunk' || t === 'futuristic') root.dataset.theme = t;
     else delete root.dataset.theme;
   };
   try { applyTheme(window.app && window.app.getTheme && window.app.getTheme()); } catch (e) {}
@@ -280,6 +280,43 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
 :root[data-theme=dieselpunk] #hero{position:relative;padding:16px 12px}
 :root[data-theme=dieselpunk] #gauge{display:block;width:100%;max-width:400px;aspect-ratio:1/.98;margin:0 auto}
 :root[data-theme=dieselpunk] #hero #pct,:root[data-theme=dieselpunk] #hero #state,:root[data-theme=dieselpunk] #hero .track{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Futuristico: neon ciano, viola e magenta su blu notte; vetro scuro con bordo luminoso, anello della batteria con bagliore. Solo colori, ombre e gradienti (nessuna immagine);
+   sempre scuro. Misure, margini e contenuto restano quelli degli altri temi, tranne la scheda della batteria che diventa un anello (gli elementi veri restano nella pagina). */
+:root[data-theme=futuristic]{color-scheme:dark;--bg:#04050e;--card:#070a1a;--text:#eaf7ff;--label:#c4dcea;--muted:#9bb6c8;--line:rgba(127,231,255,.16);--edge:rgba(127,231,255,.55);--glass:rgba(10,14,34,.86);--sel:rgba(127,231,255,.18);--track:rgba(255,255,255,.1);--accent:#5ce1ff;--onacc:#021018;--thumb:#eaf7ff;--ok:#2ef2d6;--chg:#19d3f0;--okSoft:rgba(46,242,214,.16);--low:#ff6b95;--cl1:#5ce1ff;--cl2:#b06bff;--neon:#7fe7ff;--vio:#7b5cff;--mag:#ff3df2}
+:root[data-theme=futuristic] body{background:var(--bg)}
+:root[data-theme=futuristic] body::before{content:'';position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;pointer-events:none;background:radial-gradient(520px 420px at 85% -5%,rgba(42,69,224,.85),transparent 62%),radial-gradient(520px 460px at -15% 42%,rgba(154,20,184,.7),transparent 58%),radial-gradient(420px 300px at 50% 30%,rgba(0,229,255,.2),transparent 70%),radial-gradient(500px 260px at 60% 100%,rgba(255,61,242,.26),transparent 70%),linear-gradient(rgba(80,200,255,.06) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,rgba(80,200,255,.06) 1px,transparent 1px) 0 0/32px 32px}
+:root[data-theme=futuristic] #hdr{background:linear-gradient(180deg,#04050e 60%,rgba(4,5,14,0))}
+:root[data-theme=futuristic] #title,:root[data-theme=futuristic] #bar{background:linear-gradient(90deg,#fff,#7fe7ff 60%,#ff6bd5);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 8px rgba(127,231,255,.85)) drop-shadow(0 0 20px rgba(255,61,242,.5));letter-spacing:.03em}
+:root[data-theme=futuristic] .card,:root[data-theme=futuristic] .tile,:root[data-theme=futuristic] .rem,:root[data-theme=futuristic] .dlg{position:relative;background:linear-gradient(145deg,rgba(255,255,255,.06),rgba(255,255,255,.01)),var(--card);box-shadow:inset 0 0 0 1px rgba(127,231,255,.55),0 0 14px rgba(0,229,255,.42),0 0 36px rgba(0,229,255,.2),0 0 54px rgba(123,92,255,.2),inset 0 0 24px rgba(127,231,255,.07)}
+:root[data-theme=futuristic] .card::before,:root[data-theme=futuristic] .tile::before{content:'';position:absolute;left:18px;top:0;width:38px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--neon),transparent);box-shadow:0 0 10px var(--neon),0 0 22px var(--neon);pointer-events:none}
+:root[data-theme=futuristic] nav{background:var(--glass);box-shadow:inset 0 0 0 1px rgba(127,231,255,.65),0 0 16px rgba(0,229,255,.5),0 0 44px rgba(123,92,255,.35)}
+:root[data-theme=futuristic] nav button.on{color:#031018;background:linear-gradient(135deg,#7fe7ff,#b9a4ff);box-shadow:0 0 16px rgba(127,231,255,.95),0 0 40px rgba(127,231,255,.6),0 0 60px rgba(185,164,255,.4)}
+:root[data-theme=futuristic] h2{color:var(--neon);font-size:12px;letter-spacing:.2em;text-transform:uppercase;text-shadow:0 0 8px rgba(0,229,255,.9),0 0 20px rgba(0,229,255,.5)}
+:root[data-theme=futuristic] .tile span{text-transform:uppercase;letter-spacing:.16em;font-size:11px;color:var(--muted)}
+:root[data-theme=futuristic] .tile b,:root[data-theme=futuristic] #limVal{text-shadow:0 0 10px rgba(127,231,255,.8),0 0 24px rgba(0,229,255,.45)}
+:root[data-theme=futuristic] .row b{text-shadow:0 0 8px rgba(92,225,255,.7)}
+:root[data-theme=futuristic] #apply,:root[data-theme=futuristic] .btn{background:linear-gradient(90deg,#5ce1ff,#9a7bff 60%,#ff6bd5);color:#021018;box-shadow:0 0 14px rgba(92,225,255,.65),0 0 34px rgba(123,92,255,.45)}
+:root[data-theme=futuristic] .btn.sec{background:var(--track);color:var(--text);box-shadow:inset 0 0 0 1px rgba(127,231,255,.5),0 0 12px rgba(0,229,255,.25)}
+:root[data-theme=futuristic] #apply.done,:root[data-theme=futuristic] .btn.on{background:var(--okSoft);color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok),0 0 14px rgba(46,242,214,.4)}
+:root[data-theme=futuristic] .rem .ra{background:linear-gradient(90deg,#5ce1ff,#9a7bff);color:#021018;box-shadow:0 0 12px rgba(92,225,255,.6)}
+:root[data-theme=futuristic] #slider,:root[data-theme=futuristic] .sl{background:linear-gradient(to right,#00d4ff,#9a7bff calc(10px + (100% - 20px) * var(--f,.6) * .5),#ff3df2 calc(20px + (100% - 40px) * var(--f,.6)),rgba(255,255,255,.1) 0);box-shadow:0 0 12px rgba(0,229,255,.4)}
+:root[data-theme=futuristic] #slider::-webkit-slider-thumb,:root[data-theme=futuristic] .sl::-webkit-slider-thumb{background:#fff;border:5px solid var(--neon);box-shadow:0 0 12px var(--neon),0 0 26px var(--neon)}
+:root[data-theme=futuristic] .seg button.on{background:linear-gradient(135deg,#7fe7ff,#b9a4ff);color:#031018;box-shadow:0 0 12px rgba(127,231,255,.7)}
+:root[data-theme=futuristic] .don .dbtn.fill{background:linear-gradient(90deg,#5ce1ff,#9a7bff);color:#021018;border-color:transparent;box-shadow:0 0 12px rgba(92,225,255,.55)}
+:root[data-theme=futuristic] .don .dbtn.line{box-shadow:0 0 10px rgba(92,225,255,.4),inset 0 0 8px rgba(92,225,255,.15)}
+:root[data-theme=futuristic] .track{background:rgba(255,255,255,.09);filter:drop-shadow(0 0 8px rgba(0,229,255,.6))}
+:root[data-theme=futuristic] #fill{box-shadow:0 0 14px currentColor,0 0 30px rgba(123,92,255,.6)}
+:root[data-theme=futuristic] #fill:not(.lowl){background-image:linear-gradient(90deg,#00e5ff,#7b5cff,#ff3df2) !important}
+:root[data-theme=futuristic] .gl{stroke-dasharray:2 5;opacity:.5}
+:root[data-theme=futuristic] .cf0{fill:var(--cl1);fill-opacity:.1}
+:root[data-theme=futuristic] .cf1{fill:var(--cl2);fill-opacity:.2}
+/* Scheda della batteria a forma di anello: percentuale e stato al centro, barra sotto; --lvl (0-100) la mette la pagina */
+:root[data-theme=futuristic] #hero{--lvl:0;position:relative;display:flex;flex-direction:column;align-items:center;padding:24px 22px 22px;text-align:center}
+:root[data-theme=futuristic] #hero::after{content:'';position:absolute;top:24px;left:50%;width:250px;height:250px;margin-left:-125px;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,#00e5ff 0,#7b5cff calc(var(--lvl) * .5%),#ff3df2 calc(var(--lvl) * 1%),rgba(255,255,255,.09) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 15px),#000 calc(100% - 14px));mask:radial-gradient(farthest-side,transparent calc(100% - 15px),#000 calc(100% - 14px));filter:drop-shadow(0 0 8px #00e5ff) drop-shadow(0 0 22px rgba(123,92,255,.9))}
+:root[data-theme=futuristic] #hero #pct{position:relative;margin-top:84px;font-size:64px;text-shadow:0 0 10px #7fe7ff,0 0 26px #00e5ff}
+:root[data-theme=futuristic] #hero #state{position:relative;margin-top:4px;color:var(--muted);letter-spacing:.2em;text-transform:uppercase;font-size:12px}
+:root[data-theme=futuristic] #hero .track{align-self:stretch;margin-top:96px}
 </style>
 </head>
 <body>
@@ -348,7 +385,7 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
   <h2 data-i18n="appearance">Aspetto</h2>
   <div class="card pad">
     <div class="seg full" id="themeSeg" style="margin-bottom:12px">
-      <button data-t="auto" data-i18n="auto">Automatico</button><button data-t="light" data-i18n="theme_light">Chiaro</button><button data-t="dark" data-i18n="dark">Scuro</button><button data-t="amoled" data-i18n="amoled">Amoled</button><button data-t="dynamic" data-i18n="dynamic">Dinamico</button><button data-t="dieselpunk" data-i18n="theme_dieselpunk">Dieselpunk</button><button data-t="newspaper" data-i18n="theme_newspaper">Giornale (segue il dispositivo)</button>
+      <button data-t="auto" data-i18n="auto">Automatico</button><button data-t="light" data-i18n="theme_light">Chiaro</button><button data-t="dark" data-i18n="dark">Scuro</button><button data-t="amoled" data-i18n="amoled">Amoled</button><button data-t="dynamic" data-i18n="dynamic">Dinamico</button><button data-t="dieselpunk" data-i18n="theme_dieselpunk">Dieselpunk</button><button data-t="futuristic" data-i18n="theme_futuristic">Futuristico</button><button data-t="newspaper" data-i18n="theme_newspaper">Giornale (segue il dispositivo)</button>
     </div>
     <p id="dynNote" hidden data-i18n="requires_android_12_or_higher">Richiede Android 12 o superiore</p>
     <p data-i18n="auto_follows_the_android_theme_amoled">Automatico segue il tema di Android. Amoled usa il nero puro, che sugli schermi OLED spegne i pixel e risparmia batteria. La scelta vale anche per il widget.</p>
@@ -769,7 +806,9 @@ function update(d){
   document.getElementById('state').textContent = stateLine(d.status, d.plugged);
   var fill = document.getElementById('fill');
   fill.style.width = (level || 0) + '%';
+  var heroEl = document.getElementById('hero'); if (heroEl) heroEl.style.setProperty('--lvl', String(level || 0));
   fill.style.background = level !== null && level <= 20 ? 'var(--low)' : 'var(--ok)';
+  fill.classList.toggle('lowl', level !== null && level <= 20);
   // Dieselpunk: il manometro prende gli stessi valori (con gli altri temi non c'è e questa riga non fa nulla)
   window.gaugeData = {level: level, text: el('state').textContent, plugged: d.plugged > 0, nd: ND, watt: watt, temp: temp};
   if (window.gauge) window.gauge.set(level, window.gaugeData.text, window.gaugeData.plugged, ND, window.gaugeData);

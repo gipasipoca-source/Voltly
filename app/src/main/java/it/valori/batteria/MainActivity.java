@@ -257,7 +257,7 @@ public class MainActivity extends Activity implements Runnable {
                 runOnUiThread(() -> web.loadUrl(page() + "#dettagli"));
             }
 
-            /** Tema scelto: "auto", "light", "dark", "amoled", "dynamic", "newspaper" (Giornale) o "dieselpunk". */
+            /** Tema scelto: "auto", "light", "dark", "amoled", "dynamic", "newspaper" (Giornale), "dieselpunk" o "futuristic". */
             @JavascriptInterface
             public String getTheme() {
                 return Theme.get(MainActivity.this);
@@ -777,6 +777,11 @@ public class MainActivity extends Activity implements Runnable {
         if (Theme.dieselpunk(this)) {
             night = true;
             bg = Theme.DIESEL_BG;
+        }
+        // Futuristico: blu notte, sempre, con icone chiare nelle barre di sistema (come il Dieselpunk, solo nell'app).
+        if (Theme.futuristic(this)) {
+            night = true;
+            bg = Theme.FUTURE_BG;
         }
         if (Theme.dynamic(this)) {
             // Dinamico: stesso sfondo della pagina; senza colori di sistema resta chiaro o scuro di Android (già impostato sopra).

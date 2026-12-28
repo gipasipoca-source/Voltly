@@ -1,6 +1,9 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.1.4 (versionCode 42). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.2.0 (versionCode 43). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.2.0
+- Nuovo tema Futuristico: sfondo notte con griglia, schede di vetro con bagliori ciano e viola, titolo luminoso, percentuale della batteria dentro un grande anello sfumato ciano-viola-magenta, barre e cursori al neon. Si sceglie in Dettagli, tra i temi. Gli altri temi e il widget non cambiano.
 
 ## Novità della 3.1.4
 - Controllo aggiornamenti più affidabile: attesa più lunga (10 secondi) e una seconda prova se la rete cade per un attimo. Se il controllo manuale fallisce, accanto all'errore compare il motivo breve (per esempio il codice di risposta di GitHub), così si capisce cosa è andato storto.

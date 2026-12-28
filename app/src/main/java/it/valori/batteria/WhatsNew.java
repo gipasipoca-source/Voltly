@@ -32,6 +32,11 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(43, "3.2.0",
+                    new String[]{
+                            "Nuovo tema Futuristico: sfondo notte con griglia, schede di vetro con bagliori ciano e viola, titolo luminoso, percentuale della batteria dentro un grande anello sfumato ciano-viola-magenta, barre e cursori al neon. Si sceglie in Dettagli, tra i temi. Gli altri temi e il widget non cambiano."},
+                    new String[]{
+                            "New Futuristic theme: night background with a grid, glass cards with cyan and violet glows, a glowing title, the battery percentage inside a large cyan-violet-magenta gradient ring, neon bars and sliders. Pick it in Details, among the themes. Other themes and the widget are unchanged."}),
             new Entry(42, "3.1.4",
                     new String[]{
                             "Controllo aggiornamenti più affidabile: attesa più lunga (10 secondi) e una seconda prova se la rete cade per un attimo. Se il controllo manuale fallisce, accanto all'errore compare il motivo breve (per esempio il codice di risposta di GitHub), così si capisce cosa è andato storto.",
