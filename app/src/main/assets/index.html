@@ -234,6 +234,7 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
 :root[data-theme=dieselpunk] .card,:root[data-theme=dieselpunk] .tile{position:relative;border-radius:0;
   background:var(--dpTex,none),linear-gradient(165deg,#233230,#15201f 48%,#0e1716);box-shadow:none;
   clip-path:polygon(0 9px,3px 9px,3px 6px,6px 6px,6px 3px,9px 3px,9px 0,calc(100% - 9px) 0,calc(100% - 9px) 3px,calc(100% - 6px) 3px,calc(100% - 6px) 6px,calc(100% - 3px) 6px,calc(100% - 3px) 9px,100% 9px,100% calc(100% - 9px),calc(100% - 3px) calc(100% - 9px),calc(100% - 3px) calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) calc(100% - 3px),calc(100% - 9px) calc(100% - 3px),calc(100% - 9px) 100%,9px 100%,9px calc(100% - 3px),6px calc(100% - 3px),6px calc(100% - 6px),3px calc(100% - 6px),3px calc(100% - 9px),0 calc(100% - 9px))}
+:root[data-theme=dieselpunk] .card,:root[data-theme=dieselpunk] .tile{box-shadow:inset 0 0 22px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,236,170,.07),0 6px 14px rgba(0,0,0,.35)}
 :root[data-theme=dieselpunk] .card::after,:root[data-theme=dieselpunk] .tile::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;border:14px solid transparent;border-image:var(--dpFrame,none) 28/14px round}
 :root[data-theme=dieselpunk] section.on{filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
 :root[data-theme=dieselpunk] .rem,:root[data-theme=dieselpunk] .dlg{border-radius:10px;background:var(--dpTex,none),linear-gradient(165deg,#233230,#15201f 48%,#0e1716);box-shadow:inset 0 0 0 1px var(--edge),inset 0 0 0 4px #0e1716,inset 0 0 0 5px rgba(154,98,52,.6),0 3px 12px rgba(0,0,0,.55)}
@@ -1409,7 +1410,7 @@ var DPM = (function(){
   var data = {level: null, text: '', plugged: false, nd: '--', watt: null, temp: null};
   var VENT_Y = .575, WHEEL_Y = .70;                    // altezza delle bocchette e dei volantini (in larghezze del disegno)
   var W = 0, H = 0, D = 0, OX = 0, OY = 0;             // canvas, quadrante, posizione del quadrante
-  var back = null, base = null, hub = null, gears = [], puff = null, wheelSp = null, mv = null, glass = null;
+  var GEMS = [], back = null, base = null, hub = null, gears = [], puff = null, wheelSp = null, mv = null, glass = null, fog = null;
   var cur = 0, target = 0, vel = 0, tre = 0;           // lancetta: posizione, velocità (molla con un po' di inerzia), tremolio
   var raf = 0, prev = 0, lastDraw = 0, clock = 0, inView = true, frozen = false, keep = false;
   var parts = [], queue = [], ventPhase = -1, ventTh = 1, ventSide = 0, contAcc = [0, 0], wheelKick = [0, 0], wheelAng = [0, 0];
@@ -1568,6 +1569,16 @@ var DPM = (function(){
     g.beginPath(); g.ellipse(m - .06 * S, m - .2 * S, .33 * S, .19 * S, -.5, 0, TAU); g.fillStyle = rg; g.fill();
     g.strokeStyle = lin(g, 0, 0, S, S, [0, 'rgba(255,255,255,.22)', .45, 'rgba(255,255,255,0)', 1, 'rgba(255,255,255,.06)']); g.lineWidth = .006 * S; g.beginPath(); g.arc(m, m, .418 * S, 0, TAU); g.stroke();
     g.restore();
+    // quadrante invecchiato: ombra interna sotto il bordo (il vetro è incassato), aloni caldi di ossido e macchie, piccoli graffi circolari
+    g.save(); g.beginPath(); g.arc(m, m, .424 * S, 0, TAU); g.clip();
+    var ig = g.createRadialGradient(m, m, .375 * S, m, m, .424 * S); ig.addColorStop(0, 'rgba(0,0,0,0)'); ig.addColorStop(.6, 'rgba(0,0,0,.14)'); ig.addColorStop(1, 'rgba(0,0,0,.5)');
+    g.fillStyle = ig; g.fillRect(0, 0, S, S);
+    var pr = rng(31);
+    for (i = 0; i < 9; i++){ var px = m + (pr() - .5) * .7 * S, py = m + (pr() - .5) * .7 * S, pr2 = (.04 + .06 * pr()) * S, pg2 = g.createRadialGradient(px, py, 0, px, py, pr2);
+      pg2.addColorStop(0, pr() < .5 ? 'rgba(150,110,40,.06)' : 'rgba(30,90,80,.06)'); pg2.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = pg2; g.fillRect(px - pr2, py - pr2, 2 * pr2, 2 * pr2); }
+    g.lineWidth = Math.max(.5, S * .0012);
+    for (i = 0; i < 18; i++){ var ra = (.362 + .055 * pr()) * S, a0 = pr() * TAU; g.strokeStyle = pr() < .5 ? 'rgba(255,245,210,.05)' : 'rgba(0,0,0,.14)'; g.beginPath(); g.arc(m, m, ra, a0, a0 + .15 + .6 * pr()); g.stroke(); }
+    g.restore();
     return c;
   }
   // Vetro bombato: riflesso a mezzaluna in alto a sinistra, filo di luce sul bordo, controriflesso in basso a destra e un punto luce. Si disegna per ultimo sul quadrante.
@@ -1603,6 +1614,24 @@ var DPM = (function(){
     var rn = rng(77); g.lineWidth = Math.max(.5, .0012 * S);
     for (i = 0; i < 14; i++){ var a = rn() * TAU, r = rn() * R * .9, x2 = m + Math.cos(a) * r, y2 = m + Math.sin(a) * r, l = (.01 + .03 * rn()) * S, b = rn() * TAU;
       g.strokeStyle = 'rgba(255,255,255,' + (.05 + .07 * rn()) + ')'; g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 + Math.cos(b) * l, y2 + Math.sin(b) * l); g.stroke(); }
+    // spessore del vetro: smusso sul bordo, chiaro dalla parte della luce e scuro dall'altra
+    g.lineWidth = .014 * S; g.strokeStyle = lin(g, m - R, m - R, m + R, m + R, [0, 'rgba(255,255,255,.4)', .45, 'rgba(255,255,255,.04)', .55, 'rgba(0,0,0,.04)', 1, 'rgba(0,0,0,.45)']);
+    g.beginPath(); g.arc(m, m, R - .007 * S, 0, TAU); g.stroke();
+    g.lineWidth = Math.max(.6, .002 * S); g.strokeStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.arc(m, m, R - .016 * S, Math.PI * .95, Math.PI * 1.55); g.stroke();
+    g.restore();
+    return c;
+  }
+  // Condensa sul vetro quando fa caldo: velo di nebbia più fitto in basso e goccioline con un punto luce; si mostra in proporzione alla temperatura
+  function buildFog(){
+    var S = D, c = layer(S), g = c.getContext('2d'), m = S / 2, R = .424 * S, rn = rng(53), i;
+    g.save(); g.beginPath(); g.arc(m, m, R, 0, TAU); g.clip();
+    var fg = g.createLinearGradient(0, m - R, 0, m + R); fg.addColorStop(0, 'rgba(210,235,228,.05)'); fg.addColorStop(1, 'rgba(210,235,228,.2)'); g.fillStyle = fg; g.fillRect(0, 0, S, S);
+    for (i = 0; i < 70; i++){
+      var a = rn() * TAU, r = Math.sqrt(rn()) * R * .95, x = m + Math.cos(a) * r, y = m + Math.sin(a) * r * (rn() < .6 ? 1 : .9), dr = (.0025 + .006 * rn()) * S * (y > m ? 1.3 : .8);
+      var dg = g.createRadialGradient(x - dr * .3, y - dr * .3, 0, x, y, dr); dg.addColorStop(0, 'rgba(255,255,255,.55)'); dg.addColorStop(.35, 'rgba(210,235,228,.16)'); dg.addColorStop(1, 'rgba(0,0,0,.18)');
+      g.fillStyle = dg; g.beginPath(); g.arc(x, y, dr, 0, TAU); g.fill();
+      if (dr > .006 * S && rn() < .35){ g.strokeStyle = 'rgba(220,240,235,.1)'; g.lineWidth = Math.max(.5, dr * .35); g.beginPath(); g.moveTo(x, y + dr); g.lineTo(x, y + dr + (.02 + .04 * rn()) * S); g.stroke(); }
+    }
     g.restore();
     return c;
   }
@@ -1845,6 +1874,7 @@ var DPM = (function(){
     g.save(); shadowOn(g, W * .005, .5); diamond(g, W / 2, by + .026 * W, .02 * W, '#3fa391'); g.restore();
     // gemme turchesi negli angoli bassi della struttura
     gem(g, sx + .075 * W, sy + sh - .075 * W, .018 * W); gem(g, sx + sw - .075 * W, sy + sh - .075 * W, .018 * W);
+    GEMS = [[sx + .075 * W, sy + sh - .075 * W, .018 * W], [sx + sw - .075 * W, sy + sh - .075 * W, .018 * W]];
     // tubi corti e spessi ai lati bassi: integrati nella struttura con flange; sopra il tubo una bocchetta di sfiato
     var pw = .062 * W;
     for (s = 0; s < 2; s++){
@@ -1949,7 +1979,7 @@ var DPM = (function(){
     return c;
   }
   function rebuild(){
-    cracks = buildCracks(); back = buildBack(); base = buildBase(); hub = buildHub(); glass = buildGlass(); gears = buildGears(); mv = buildMove(); wheelSp = buildWheel(); if (!puff) puff = buildPuff();
+    cracks = buildCracks(); back = buildBack(); base = buildBase(); hub = buildHub(); glass = buildGlass(); fog = buildFog(); gears = buildGears(); mv = buildMove(); wheelSp = buildWheel(); if (!puff) puff = buildPuff();
   }
   function size(){
     var w = Math.round(cv.clientWidth * Math.min(window.devicePixelRatio || 1, 3));
@@ -2068,8 +2098,10 @@ var DPM = (function(){
     var lit = Math.sin(LIGHT - a) > 0;                      // il lato "destro" della lancetta (y > 0) è illuminato?
     ctx.beginPath(); ctx.moveTo(-.07 * S, 0); ctx.lineTo(0, -.022 * S); ctx.lineTo(len, 0); ctx.lineTo(0, .022 * S); ctx.closePath(); ctx.fillStyle = '#5e3c10'; ctx.fill();
     ctx.shadowColor = 'transparent';
-    ctx.beginPath(); ctx.moveTo(-.07 * S, 0); ctx.lineTo(0, -.022 * S); ctx.lineTo(len, 0); ctx.closePath(); ctx.fillStyle = lit ? '#8a5e22' : '#d9bd72'; ctx.fill();
-    ctx.beginPath(); ctx.moveTo(-.07 * S, 0); ctx.lineTo(0, .022 * S); ctx.lineTo(len, 0); ctx.closePath(); ctx.fillStyle = lit ? '#d9bd72' : '#8a5e22'; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-.07 * S, 0); ctx.lineTo(0, -.022 * S); ctx.lineTo(len, 0); ctx.closePath(); var nl = ctx.createLinearGradient(-.07 * S, 0, len, 0); nl.addColorStop(0, '#a47a2a'); nl.addColorStop(.25, '#e6c466'); nl.addColorStop(.45, '#c49a3c'); nl.addColorStop(.75, '#ebcf78'); nl.addColorStop(1, '#b08a30');
+    var nd = ctx.createLinearGradient(-.07 * S, 0, len, 0); nd.addColorStop(0, '#4a2f0c'); nd.addColorStop(.3, '#7a5420'); nd.addColorStop(.6, '#5e3c10'); nd.addColorStop(1, '#6a4818');
+    ctx.fillStyle = lit ? nd : nl; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-.07 * S, 0); ctx.lineTo(0, .022 * S); ctx.lineTo(len, 0); ctx.closePath(); ctx.fillStyle = lit ? nl : nd; ctx.fill();
     ctx.lineWidth = .003 * S; ctx.strokeStyle = 'rgba(40,24,4,.75)'; ctx.beginPath(); ctx.moveTo(-.07 * S, 0); ctx.lineTo(0, -.022 * S); ctx.lineTo(len, 0); ctx.lineTo(0, .022 * S); ctx.closePath(); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(.02 * S, 0); ctx.lineTo(len * .96, 0); ctx.lineWidth = .0025 * S; ctx.strokeStyle = 'rgba(255,240,200,.35)'; ctx.stroke();
     ctx.beginPath(); ctx.arc(-.07 * S, 0, .018 * S, 0, TAU); ctx.fillStyle = '#a8873a'; ctx.fill(); ctx.lineWidth = .003 * S; ctx.strokeStyle = 'rgba(40,24,4,.7)'; ctx.stroke();
@@ -2111,6 +2143,22 @@ var DPM = (function(){
     ctx.lineWidth = Math.max(.6, .002 * S); ctx.strokeStyle = copper; ctx.stroke();
     ctx.textBaseline = 'middle'; ctx.fillStyle = label; ctx.fillText(l1, lx + .04 * S, ty + .002 * S);
     if (l2) ctx.fillText(l2, m - w2b / 2, ty2 + .002 * S);
+    // gemme: respirano con un bagliore turchese quando è collegato un caricatore (lento, ~4 s)
+    if (data.plugged && !window.__noGlass){
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      GEMS.forEach(function(q0, n){ var q = [q0[0] - OX, q0[1] - OY, q0[2]], pu = .5 + .5 * Math.sin(clock * 1.6 + n * 1.3), rr = q[2] * (2.2 + 1.2 * pu), gg = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], rr); gg.addColorStop(0, 'rgba(90,255,220,' + (.22 + .22 * pu) + ')'); gg.addColorStop(1, 'rgba(90,255,220,0)'); ctx.fillStyle = gg; ctx.fillRect(q[0] - rr, q[1] - rr, 2 * rr, 2 * rr); });
+      ctx.restore();
+    }
+    // riflesso che attraversa il vetro: ogni ~11 s una fascia chiara scorre in diagonale in circa 1,4 s
+    var gph = (clock % 11) / 1.4;
+    if (gph < 1 && !window.__noGlass){
+      ctx.save(); ctx.beginPath(); ctx.arc(m, m, .424 * S, 0, TAU); ctx.clip(); ctx.translate(m, m); ctx.rotate(-.7);
+      var gx = (-.6 + 1.2 * gph) * S, ga = Math.sin(Math.PI * gph) * .22, bg = ctx.createLinearGradient(gx - .09 * S, 0, gx + .09 * S, 0);
+      bg.addColorStop(0, 'rgba(255,255,255,0)'); bg.addColorStop(.5, 'rgba(255,255,255,' + ga + ')'); bg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = bg; ctx.fillRect(gx - .1 * S, -S, .2 * S, 2 * S); ctx.restore();
+    }
+    var fa = clamp((temp() - 28) / 14, 0, 1) * .9;                   // condensa dai 28 °C, piena verso i 42 °C
+    if (fa > .02 && !window.__noGlass){ ctx.globalAlpha = fa; ctx.drawImage(fog, 0, 0); ctx.globalAlpha = 1; }
     if (!window.__noGlass) ctx.drawImage(glass, 0, 0);          // (i test di colore la escludono)
     ctx.restore();
     // vetro crepato sopra il quadrante (si vede solo da 40 °C, sale piano; dati sempre leggibili: vedi buildCracks)

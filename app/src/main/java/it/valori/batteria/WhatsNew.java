@@ -32,6 +32,11 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(50, "3.2.7",
+                    new String[]{
+                            "Dieselpunk: quadrante invecchiato con ombra interna e macchie d'ossido, gemme turchesi che pulsano durante la ricarica, un riflesso di luce che attraversa ogni tanto il vetro, lancetta con riflesso metallico, vetro con spessore e condensa con goccioline quando fa caldo, e schede con ombra interna per più profondità."},
+                    new String[]{
+                            "Dieselpunk: aged dial with inner shadow and oxide stains, turquoise gems that pulse while charging, a glint of light that sweeps across the glass now and then, a needle with a metallic sheen, thicker glass and condensation droplets when it is hot, and cards with an inner shadow for more depth."}),
             new Entry(49, "3.2.6",
                     new String[]{
                             "Dieselpunk: il vetro del manometro ha un riflesso più realistico (riflesso curvo, mezzaluna lucida sul bordo e punto luce) e il vapore dai tubi è più grande, più denso e più visibile, e resta un momento nell'aria prima di svanire."},
