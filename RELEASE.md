@@ -1,6 +1,9 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.2.3 (versionCode 46). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.2.4 (versionCode 47). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.2.4
+- Dieselpunk: la scritta di stato sotto il medaglione (per esempio «In carica · Caricatore di rete») è più grande e va su due righe, con la spia sulla prima. Gli altri temi e il widget non cambiano.
 
 ## Novità della 3.2.3
 - Consumi: al posto di «Tempo prima della ricarica» (che ripeteva la riga sopra il grafico) c'è «Consumo di notte»: la media %/h tra mezzanotte e le 7 nel periodo scelto, utile per scoprire consumi nascosti a telefono fermo. Se nel periodo non ci sono almeno 30 minuti di notte a batteria, mostra n.d. Telefono: toccando la riga «Sensori» si apre l'elenco completo di tutti i sensori del telefono, con nome e produttore. Consumi: sotto «Dall'ultima ricarica» due nuove card, «Ultime scariche» e «Ultime ricariche», con le ultime 5 sessioni di ciascun tipo (inizio, durata, livello da → a) dallo storico di circa 48 ore, quindi possono essere meno di 5. Gli altri temi e il widget non cambiano.

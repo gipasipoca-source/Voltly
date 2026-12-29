@@ -19,6 +19,9 @@ Voltly is a free and open source Android app to check your phone's battery.
 - Updates from GitHub: manual check from the Details tab or automatic (on by default, every hour, when you open the app and in the background), with download and install inside the app; the automatic check can be turned off in Details
 - A what's new window after each update, and a reminder at the top of the app if you postpone an update or the news
 
+## What's new in 3.2.4
+- Dieselpunk: the status text under the medallion (for example "Charging · AC charger") is larger and runs on two lines, with the indicator on the first. Other themes and the widget are unchanged.
+
 ## What's new in 3.2.3
 - Usage: in place of "Time before recharge" (it repeated the line above the chart) there is now "Overnight drain": the average %/h between midnight and 7 am in the chosen period, handy to spot hidden drain while the phone sits idle. With less than 30 minutes of battery use at night in the period it shows n.d. Phone: tapping the "Sensors" row opens the full list of every sensor in the phone, with name and vendor. Usage: below "Since last charge" two new cards, "Recent discharges" and "Recent charges", with the last 5 sessions of each kind (start, duration, level from → to) from about 48 hours of history, so there can be fewer than 5. Other themes and the widget are unchanged.
 

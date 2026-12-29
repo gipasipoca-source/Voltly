@@ -1980,14 +1980,19 @@ var DPM = (function(){
       ctx.fillStyle = '#d49a3a'; ctx.fill();
     }
     // stato sotto il medaglione, con la spia (verde acqua, rossa se scarica)
-    var st = data.text || '', sf = .058 * S, ty = m + .345 * S;
+    var st = data.text || '', sf = .066 * S;
+    // «In carica · Caricatore di rete» su due righe: la prima con la spia, la seconda sotto (più grande e leggibile)
+    var stParts = st.split(' · '), l1 = stParts[0], l2 = stParts.slice(1).join(' · ');
+    var ty = m + (l2 ? .288 : .33) * S, ty2 = m + .346 * S, maxw = .4 * S;
     ctx.font = '500 ' + sf + 'px ' + SERIF;
-    var sw = ctx.measureText(st).width, maxw = .4 * S;
-    if (sw > maxw){ sf *= maxw / sw; ctx.font = '500 ' + sf + 'px ' + SERIF; sw = ctx.measureText(st).width; }
-    var lx = m - (sw + .04 * S) / 2;
+    var w1 = ctx.measureText(l1).width, w2b = l2 ? ctx.measureText(l2).width : 0;
+    var sw = Math.max(w1 + .04 * S, w2b * 1.1);
+    if (sw > maxw){ sf *= maxw / sw; ctx.font = '500 ' + sf + 'px ' + SERIF; w1 = ctx.measureText(l1).width; w2b = l2 ? ctx.measureText(l2).width : 0; }
+    var lx = m - (w1 + .04 * S) / 2;
     ctx.beginPath(); ctx.arc(lx + .012 * S, ty, .011 * S, 0, TAU); ctx.fillStyle = tone; ctx.fill();
     ctx.lineWidth = Math.max(.6, .002 * S); ctx.strokeStyle = copper; ctx.stroke();
-    ctx.textBaseline = 'middle'; ctx.fillStyle = label; ctx.fillText(st, lx + .04 * S, ty + .002 * S);
+    ctx.textBaseline = 'middle'; ctx.fillStyle = label; ctx.fillText(l1, lx + .04 * S, ty + .002 * S);
+    if (l2) ctx.fillText(l2, m - w2b / 2, ty2 + .002 * S);
     ctx.restore();
     // vetro crepato sopra il quadrante (si vede solo da 40 °C, sale piano; dati sempre leggibili: vedi buildCracks)
     var kc = crackAmt(temp());
