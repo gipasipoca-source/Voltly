@@ -32,6 +32,11 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(48, "3.2.5",
+                    new String[]{
+                            "Dieselpunk: nel manometro si vedono ingranaggi d'ottone e rame che girano dentro il medaglione, il vetro ha un riflesso più realistico, e i tubi e gli ingranaggi ai lati hanno luce e materiali più veri."},
+                    new String[]{
+                            "Dieselpunk: the gauge now shows brass and copper gears turning inside the medallion, the glass has a more realistic reflection, and the pipes and side gears have more realistic light and materials."}),
             new Entry(47, "3.2.4",
                     new String[]{
                             "Dieselpunk: la scritta di stato sotto il medaglione (per esempio «In carica · Caricatore di rete») è più grande e va su due righe, con la spia sulla prima. Gli altri temi e il widget non cambiano."},

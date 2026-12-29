@@ -1409,7 +1409,7 @@ var DPM = (function(){
   var data = {level: null, text: '', plugged: false, nd: '--', watt: null, temp: null};
   var VENT_Y = .575, WHEEL_Y = .70;                    // altezza delle bocchette e dei volantini (in larghezze del disegno)
   var W = 0, H = 0, D = 0, OX = 0, OY = 0;             // canvas, quadrante, posizione del quadrante
-  var back = null, base = null, hub = null, gears = [], puff = null, wheelSp = null;
+  var back = null, base = null, hub = null, gears = [], puff = null, wheelSp = null, mv = null, glass = null;
   var cur = 0, target = 0, vel = 0, tre = 0;           // lancetta: posizione, velocità (molla con un po' di inerzia), tremolio
   var raf = 0, prev = 0, lastDraw = 0, clock = 0, inView = true, frozen = false, keep = false;
   var parts = [], queue = [], ventPhase = -1, ventTh = 1, ventSide = 0, contAcc = [0, 0], wheelKick = [0, 0], wheelAng = [0, 0];
@@ -1570,19 +1570,92 @@ var DPM = (function(){
     g.restore();
     return c;
   }
-  // Medaglione al centro: cupola di ottone che copre il perno della lancetta e regge la percentuale
-  function buildHub(){
-    var S = D, c = layer(S), g = c.getContext('2d'), m = S / 2, rnd = rng(11);
-    g.save(); shadowOn(g, S * .02, .7); g.beginPath(); g.arc(m, m, .215 * S, 0, TAU); g.fillStyle = '#0c1818'; g.fill(); g.restore();
-    var hg = g.createRadialGradient(m - .05 * S, m - .07 * S, S * .01, m, m, .2 * S);
-    hg.addColorStop(0, '#26504c'); hg.addColorStop(.6, '#102523'); hg.addColorStop(1, '#091514');
-    g.beginPath(); g.arc(m, m, .2 * S, 0, TAU); g.fillStyle = hg; g.fill();
-    annulus(g, m, m, .215 * S, .199 * S, ringGrad(g, m, m, 'brass'));
-    brushRing(g, m, m, .215 * S, .199 * S, rnd, 30);
-    g.lineWidth = Math.max(.8, .003 * S); g.strokeStyle = lin(g, 0, 0, S, S, [0, 'rgba(255,250,220,.8)', .5, 'rgba(255,250,220,0)', 1, 'rgba(0,0,0,.5)']); g.beginPath(); g.arc(m, m, .2135 * S, 0, TAU); g.stroke();
-    annulus(g, m, m, .192 * S, .186 * S, ringGrad(g, m, m, 'copper'));
-    g.strokeStyle = lin(g, 0, 0, S, S, [0, 'rgba(0,0,0,.55)', 1, 'rgba(255,220,170,.35)']); g.beginPath(); g.arc(m, m, .1925 * S, 0, TAU); g.stroke();
+  // Vetro bombato: riflesso a mezzaluna in alto a sinistra, filo di luce sul bordo, controriflesso in basso a destra e un punto luce. Si disegna per ultimo sul quadrante.
+  function buildGlass(){
+    var S = D, c = layer(S), g = c.getContext('2d'), m = S / 2, R = .424 * S;
+    g.save(); g.beginPath(); g.arc(m, m, R, 0, TAU); g.clip();
+    // mezzaluna: il disco del quadrante meno un disco spostato in basso a destra
+    g.beginPath(); g.arc(m, m, R * .985, 0, TAU); g.arc(m + .075 * S, m + .1 * S, R * .93, 0, TAU, true);
+    g.fillStyle = lin(g, m - R, m - R, m + .1 * S, m + .1 * S, [0, 'rgba(255,255,255,.46)', .5, 'rgba(255,255,255,.16)', 1, 'rgba(255,255,255,0)']); g.fill('evenodd');
+    // riflesso ampio e morbido (finestra): fascia diagonale chiara
+    g.save(); g.translate(m - .06 * S, m - .14 * S); g.rotate(-.62);
+    var sg = g.createLinearGradient(0, -.1 * S, 0, .1 * S); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(.35, 'rgba(255,255,255,.11)'); sg.addColorStop(.7, 'rgba(255,255,255,.05)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = sg; g.fillRect(-.5 * S, -.1 * S, S, .2 * S); g.restore();
+    // punto luce e filo di luce vicino al bordo
+    var hs = g.createRadialGradient(m - .24 * S, m - .27 * S, 0, m - .24 * S, m - .27 * S, .06 * S); hs.addColorStop(0, 'rgba(255,255,255,.55)'); hs.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = hs; g.fillRect(m - .32 * S, m - .35 * S, .16 * S, .16 * S);
+    g.lineCap = 'round'; g.lineWidth = .009 * S; g.strokeStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(m, m, .4 * S, Math.PI * 1.08, Math.PI * 1.45); g.stroke();
+    g.lineWidth = .005 * S; g.strokeStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.arc(m, m, .4 * S, Math.PI * .02, Math.PI * .3); g.stroke();
+    // ombra leggera sul bordo opposto (curvatura) e velo freddo
+    var vg = g.createRadialGradient(m, m, R * .6, m, m, R); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,10,10,.22)'); g.fillStyle = vg; g.fillRect(0, 0, S, S);
+    g.restore();
     return c;
+  }
+
+  // Medaglione al centro: anello d'ottone in rilievo attorno alla finestra del meccanismo, con un velo scuro semi-trasparente che regge la percentuale
+  function buildHub(){
+    var S = D, c = layer(S), g = c.getContext('2d'), m = S / 2, rnd = rng(11), R = Math.max(1, Math.round(.004 * S));
+    var vg = g.createRadialGradient(m - .05 * S, m - .07 * S, S * .01, m, m, .2 * S);
+    vg.addColorStop(0, 'rgba(22,56,52,.22)'); vg.addColorStop(.6, 'rgba(8,22,20,.34)'); vg.addColorStop(1, 'rgba(4,10,10,.5)');
+    g.beginPath(); g.arc(m, m, .2 * S, 0, TAU); g.fillStyle = vg; g.fill();
+    // anello: colore + altezze, poi luce da in alto a sinistra
+    var rl = layer(S), rg = rl.getContext('2d'), rh = layer(S), hg = rh.getContext('2d');
+    annulus(rg, m, m, .215 * S, .199 * S, ringGrad(rg, m, m, 'brassL')); brushRing(rg, m, m, .215 * S, .199 * S, rnd, 30);
+    annulus(rg, m, m, .199 * S, .186 * S, ringGrad(rg, m, m, 'copperL')); brushRing(rg, m, m, .199 * S, .186 * S, rnd, 14);
+    for (var i = 0; i < 8; i++){ var a = (i * 45 + 22.5) * Math.PI / 180; rivet(rg, m + Math.cos(a) * .207 * S, m + Math.sin(a) * .207 * S, .0052 * S); }
+    var d1 = hg.createRadialGradient(m, m, .199 * S, m, m, .215 * S); d1.addColorStop(0, '#505050'); d1.addColorStop(.5, '#d0d0d0'); d1.addColorStop(1, '#505050'); annulus(hg, m, m, .215 * S, .199 * S, d1);
+    var d2 = hg.createRadialGradient(m, m, .186 * S, m, m, .199 * S); d2.addColorStop(0, '#303030'); d2.addColorStop(.5, '#909090'); d2.addColorStop(1, '#383838'); annulus(hg, m, m, .199 * S, .186 * S, d2);
+    for (i = 0; i < 8; i++){ var b = (i * 45 + 22.5) * Math.PI / 180, bx = m + Math.cos(b) * .207 * S, by = m + Math.sin(b) * .207 * S, br = .0052 * S, bgr = hg.createRadialGradient(bx, by, 0, bx, by, br);
+      bgr.addColorStop(0, '#ffffff'); bgr.addColorStop(1, '#a0a0a0'); hg.beginPath(); hg.arc(bx, by, br, 0, TAU); hg.fillStyle = bgr; hg.fill(); }
+    DPM.materialize(rl, {height: rh, bevel: R, depth: .02 * S, grain: .35, aniso: [m, m], mottle: .25, spec: .55, shin: 18, gs: S / 600});
+    g.save(); shadowOn(g, S * .016, .7); g.drawImage(rl, 0, 0); shadowOff(g); g.restore();
+    return c;
+  }
+
+  // ---- Meccanismo nella finestra al centro del quadrante (come nel manometro d'epoca di riferimento): cinque ruote che si incastrano, sotto un velo scuro
+  // semi-trasparente (la percentuale resta leggibile), con ponti e viti d'ottone sopra le ruote. Le ruote girano; fondo e ponti sono fermi.
+  var MV_R = .19;                                       // raggio della finestra (in larghezze del quadrante)
+  function buildMove(){
+    var S = D, m = S / 2, rnd = rng(91), i;
+    var bk = layer(S), g = bk.getContext('2d');
+    var cg = g.createRadialGradient(m - .05 * S, m - .06 * S, S * .01, m, m, MV_R * S);
+    cg.addColorStop(0, '#2a3a35'); cg.addColorStop(.6, '#131f1d'); cg.addColorStop(1, '#070e0e');
+    g.beginPath(); g.arc(m, m, MV_R * S, 0, TAU); g.fillStyle = cg; g.fill();
+    // piastra di fondo traforata: cerchi concentrici incisi e piccole viti, grana
+    g.save(); g.beginPath(); g.arc(m, m, MV_R * S, 0, TAU); g.clip();
+    g.lineWidth = Math.max(.6, S * .0015);
+    for (i = 1; i < 7; i++){ g.strokeStyle = i % 2 ? 'rgba(0,0,0,.35)' : 'rgba(210,190,120,.07)'; g.beginPath(); g.arc(m, m, i * MV_R * S / 7, 0, TAU); g.stroke(); }
+    for (i = 0; i < 160; i++){ g.fillStyle = rnd() < .5 ? 'rgba(255,255,230,.03)' : 'rgba(0,0,0,.08)'; g.fillRect(m - MV_R * S + rnd() * 2 * MV_R * S, m - MV_R * S + rnd() * 2 * MV_R * S, Math.max(1, S * .003), Math.max(1, S * .003)); }
+    g.restore();
+    // ruote: stessa misura dei denti per tutte (passo piccolo), centri in larghezze del disegno rispetto al centro del quadrante
+    var q = .0034 * W, ts = .7, list = [];
+    function mk(n, x, y, pal, seed, win){ var gr = makeGear(n, n * q, m + x * W, m + y * W, pal, seed, win, ts); gr.par = null; return gr; }
+    function mesh(par, ch, deg){
+      var phi = deg * Math.PI / 180, dist = (par.rp + ch.rp) * 1.02;
+      ch.cx = par.cx + Math.cos(phi) * dist; ch.cy = par.cy + Math.sin(phi) * dist; ch.par = par; ch.phi = phi; ch.dir = -1; ch.ratio = par.n / ch.n;
+    }
+    var A = mk(14, -.03, .025, 'brass', 101, 3), B = mk(9, 0, 0, 'copper', 103, 0), C = mk(11, 0, 0, 'copper', 107, 0), Dd = mk(7, 0, 0, 'brass', 109, 0), E = mk(10, 0, 0, 'brass', 113, 0);
+    mesh(A, B, -50); mesh(A, C, 165); mesh(B, Dd, 20); mesh(Dd, E, 60);
+    A.ang = A.ph = .7;
+    list = [A, B, C, Dd, E]; gearSync(list);
+    // ponti e perni: dischi d'ottone sopra ogni asse (fermi), con vite, e una barra che collega due assi; rilievo da mappa di altezze
+    var pl = layer(S), p = pl.getContext('2d'), ph = layer(S), h = ph.getContext('2d'), R = Math.max(1, Math.round(.003 * S));
+    function bar(a, b, w){ [[p, null], [h, '#ffffff']].forEach(function(t){ var c = t[0]; c.lineCap = 'round'; c.lineWidth = w; c.strokeStyle = t[1] || ringGrad(c, m, m, 'brassL'); c.beginPath(); c.moveTo(a.cx, a.cy); c.lineTo(b.cx, b.cy); c.stroke(); }); }
+    bar(A, C, .03 * S); bar(B, E, .022 * S);
+    list.forEach(function(gr, k){
+      var cr = gr.ro * (k === 0 ? .3 : .34);
+      p.beginPath(); p.arc(gr.cx, gr.cy, cr, 0, TAU); p.fillStyle = ringGrad(p, m, m, k % 2 ? 'copperL' : 'brassL'); p.fill();
+      var hg = h.createRadialGradient(gr.cx, gr.cy, 0, gr.cx, gr.cy, cr); hg.addColorStop(0, '#ffffff'); hg.addColorStop(.7, '#e0e0e0'); hg.addColorStop(1, '#909090');
+      h.beginPath(); h.arc(gr.cx, gr.cy, cr, 0, TAU); h.fillStyle = hg; h.fill();
+    });
+    brushRect(p, 0, 0, S, S, rnd, 0, false);
+    DPM.materialize(pl, {height: ph, bevel: R, depth: .02 * S, grain: .6, mottle: .4, spec: .5, shin: 16, gs: S / 450});
+    var fr = layer(S), f = fr.getContext('2d');
+    f.save(); f.beginPath(); f.arc(m, m, MV_R * S, 0, TAU); f.clip();
+    shadowOn(f, S * .012, .7); f.drawImage(pl, 0, 0); shadowOff(f);
+    list.forEach(function(gr, k){ screwHead(f, gr.cx, gr.cy, Math.max(1.5, gr.ro * .13), 1.2 * k + .3); });
+    f.restore();
+    return {back: bk, front: fr, gears: list};
   }
 
   // ---- Ingranaggi: profilo con denti trapezoidali, finestre nel disco, mozzo con viti. Il disco gira; la luce e l'ombra non girano.
@@ -1602,8 +1675,9 @@ var DPM = (function(){
     }
     g.closePath();
   }
-  function makeGear(n, rp, cx, cy, pal, seed, windows){
-    var ro = rp + .0075 * W, rr = rp - .0085 * W, pad = Math.ceil(.03 * W), sz = Math.ceil(2 * ro) + 2 * pad, m = sz / 2, rnd = rng(seed), P = PALETTES[pal], i, a;
+  function makeGear(n, rp, cx, cy, pal, seed, windows, ts){
+    ts = ts || 1;
+    var ro = rp + .0075 * W * ts, rr = rp - .0085 * W * ts, pad = Math.ceil(.03 * W), sz = Math.ceil(2 * ro) + 2 * pad, m = sz / 2, rnd = rng(seed), P = PALETTES[pal], i, a;
     var body = layer(sz), g = body.getContext('2d');
     gearPath(g, n, ro, rr, m, m);
     var gr = g.createRadialGradient(m - ro * .35, m - ro * .4, ro * .05, m, m, ro * 1.05);
@@ -1641,9 +1715,15 @@ var DPM = (function(){
     // luce che non gira: corona e mozzo
     var lit = layer(sz), l = lit.getContext('2d');
     l.beginPath(); l.arc(m, m, rr, 0, TAU); l.arc(m, m, rr * .86, 0, TAU, true); l.fillStyle = lin(l, m - ro, m - ro, m + ro, m + ro, [0, 'rgba(255,248,215,.16)', .5, 'rgba(255,248,215,0)', 1, 'rgba(0,0,0,.36)']); l.fill();
+    // riflesso metallico: due fasce lucide in diagonale sul disco e filo di luce sui denti in alto a sinistra
+    l.save(); gearPath(l, n, ro, rr, m, m); l.clip();
+    var sh2 = l.createLinearGradient(m - ro, m - ro * .2, m + ro * .2, m - ro); sh2.addColorStop(0, 'rgba(255,248,215,0)'); sh2.addColorStop(.5, 'rgba(255,248,215,.2)'); sh2.addColorStop(1, 'rgba(255,248,215,0)');
+    l.fillStyle = sh2; l.fillRect(0, 0, sz, sz);
+    l.lineWidth = Math.max(1, ro * .035); l.strokeStyle = lin(l, m - ro, m - ro, m + ro, m + ro, [0, 'rgba(255,250,225,.65)', .5, 'rgba(255,250,225,0)', 1, 'rgba(0,0,0,.3)']); gearPath(l, n, ro - l.lineWidth * .5, rr, m, m); l.stroke();
+    l.restore();
     l.beginPath(); l.arc(m, m, hr, 0, TAU); l.fillStyle = lin(l, m - hr, m - hr, m + hr, m + hr, [0, 'rgba(255,250,215,.25)', .55, 'rgba(255,250,215,0)', 1, 'rgba(0,0,0,.3)']); l.fill();
     l.beginPath(); l.arc(m - hr * .45, m - hr * .5, hr * .16, 0, TAU); l.fillStyle = 'rgba(255,250,230,.28)'; l.fill();
-    return {n: n, rp: rp, ro: ro, rr: rr, cx: cx, cy: cy, sz: sz, body: body, sil: sil, shadow: sh, lit: lit, ang: 0, dir: 1, ratio: 1, ph: 0};
+    return {n: n, rp: rp, ro: ro, rr: rr, cx: cx, cy: cy, sz: sz, body: body, sil: sil, shadow: sh, lit: lit, ang: 0, dir: 1, ratio: 1, ph: 0, ts: ts};
   }
   function buildGears(){
     // Ingranaggi integrati: ruote dentate che sbucano da dietro la struttura (la parte sotto la placca non si vede), come organi di trasmissione del quadro.
@@ -1778,6 +1858,18 @@ var DPM = (function(){
     [[sx + .075 * W, sy + sh - .075 * W], [sx + sw - .075 * W, sy + sh - .075 * W]].forEach(function(p){ var gr = hg.createRadialGradient(p[0], p[1], 0, p[0], p[1], .026 * W); gr.addColorStop(0, hgray(1)); gr.addColorStop(.6, hgray(.9)); gr.addColorStop(1, hgray(.7)); hg.beginPath(); hg.arc(p[0], p[1], .026 * W, 0, TAU); hg.fillStyle = gr; hg.fill(); });
     pts.forEach(function(p){ var rx2 = sx + ins + (sw - 2 * ins) * p[0], ry2 = sy + ins + (sh - 2 * ins) * p[1], gr = hg.createRadialGradient(rx2, ry2, 0, rx2, ry2, rr); gr.addColorStop(0, hgray(1)); gr.addColorStop(1, hgray(.86)); hg.beginPath(); hg.arc(rx2, ry2, rr, 0, TAU); hg.fillStyle = gr; hg.fill(); });
     DPM.materialize(c, {height: hc, bevel: Math.max(1, Math.round(.003 * W)), depth: .035 * W, grain: .5, mottle: .5, spec: .38, shin: 18, gs: W / 400});
+    // tubi metallici: luce cilindrica (bordi scuri, striscia di riflesso stretta a sinistra, calore di rimbalzo a destra), ossidazione ai raccordi e piccoli graffi
+    for (s = 0; s < 2; s++){
+      var tx = (s ? .955 : .045) * W, ty0 = VENT_Y * W + .02 * W, ty1 = .875 * W, tw = pw;
+      g.save(); g.beginPath(); g.rect(tx - tw / 2, ty0, tw, ty1 - ty0); g.clip();
+      g.fillStyle = lin(g, tx - tw / 2, 0, tx + tw / 2, 0, [0, 'rgba(0,0,0,.5)', .12, 'rgba(0,0,0,.08)', .28, 'rgba(255,238,205,.34)', .36, 'rgba(255,238,205,.05)', .7, 'rgba(0,0,0,.14)', .88, 'rgba(255,150,80,.12)', 1, 'rgba(0,0,0,.55)']);
+      g.fillRect(tx - tw / 2, ty0, tw, ty1 - ty0);
+      for (i = 0; i < 30; i++){ var ky = ty0 + rnd() * (ty1 - ty0), kl = tw * (.15 + .5 * rnd()), kx = tx - tw / 2 + rnd() * (tw - kl); g.strokeStyle = rnd() < .5 ? 'rgba(255,240,205,.12)' : 'rgba(0,0,0,.25)'; g.lineWidth = Math.max(.5, W * .0009); g.beginPath(); g.moveTo(kx, ky); g.lineTo(kx + kl, ky + W * .002 * (rnd() - .5)); g.stroke(); }
+      [ty0, ty1, .8 * W].forEach(function(fy){ var vg2 = g.createLinearGradient(0, fy - .03 * W, 0, fy + .03 * W); vg2.addColorStop(0, 'rgba(79,170,140,0)'); vg2.addColorStop(.5, 'rgba(79,170,140,.14)'); vg2.addColorStop(1, 'rgba(79,170,140,0)'); g.fillStyle = vg2; g.fillRect(tx - tw / 2, fy - .03 * W, tw, .06 * W); });
+      g.restore();
+      // sotto le flange il tubo getta un'ombra morbida sulla placca
+      g.save(); g.globalCompositeOperation = 'multiply'; var sg2 = g.createLinearGradient(0, ty1, 0, ty1 + .02 * W); sg2.addColorStop(0, 'rgba(0,0,0,.35)'); sg2.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sg2; g.fillRect(tx - tw * .7, ty1, tw * 1.4, .02 * W); g.restore();
+    }
     return c;
   }
   function buildWheel(){
@@ -1840,7 +1932,7 @@ var DPM = (function(){
     return c;
   }
   function rebuild(){
-    cracks = buildCracks(); back = buildBack(); base = buildBase(); hub = buildHub(); gears = buildGears(); wheelSp = buildWheel(); if (!puff) puff = buildPuff();
+    cracks = buildCracks(); back = buildBack(); base = buildBase(); hub = buildHub(); glass = buildGlass(); gears = buildGears(); mv = buildMove(); wheelSp = buildWheel(); if (!puff) puff = buildPuff();
   }
   function size(){
     var w = Math.round(cv.clientWidth * Math.min(window.devicePixelRatio || 1, 3));
@@ -1892,6 +1984,8 @@ var DPM = (function(){
     gears[0].ang += gears[0].dir * spCur * Math.PI / 180 * dt;
     gears[2].ang += gears[2].dir * spCur * .95 * Math.PI / 180 * dt;
     gearSync(gears);
+    mv.gears[0].ang += mv.gears[0].dir * spCur * 2.2 * Math.PI / 180 * dt;     // meccanismo nella finestra: più svelto delle ruote esterne
+    gearSync(mv.gears);
     // temperatura addolcita (costante di tempo 4 s e al massimo 1,2 °C al secondo): le fasce si fondono, mai accensioni o spegnimenti bruschi
     if (data.temp !== null) tS = tS === null ? data.temp : tS + clamp((data.temp - tS) * (1 - Math.exp(-dt / 4)), -1.2 * dt, 1.2 * dt);
     var T = temp(), cl = contLight(T), ch = contHeavy(T);
@@ -1927,19 +2021,26 @@ var DPM = (function(){
     ctx.clearRect(0, 0, W, H);
     // ingranaggi: ombra, spessore (due copie sfalsate in basso a destra), disco che gira, luce ferma
     var k = Math.max(1, W / 340);
-    gears.forEach(function(gr){
-      var h = gr.sz / 2;
-      ctx.drawImage(gr.shadow, gr.cx - h + .012 * W, gr.cy - h + .016 * W);
-      for (var e = 2; e >= 1; e--){ ctx.save(); ctx.translate(gr.cx + e * .9 * k, gr.cy + e * 1.3 * k); ctx.rotate(gr.ang); ctx.drawImage(gr.sil, -h, -h); ctx.restore(); }
+    function drawGear(gr, kk){
+      var h = gr.sz / 2, t = gr.ts || 1;
+      ctx.drawImage(gr.shadow, gr.cx - h + .012 * W * t, gr.cy - h + .016 * W * t);
+      for (var e = 2; e >= 1; e--){ ctx.save(); ctx.translate(gr.cx + e * .9 * kk * t, gr.cy + e * 1.3 * kk * t); ctx.rotate(gr.ang); ctx.drawImage(gr.sil, -h, -h); ctx.restore(); }
       ctx.save(); ctx.translate(gr.cx, gr.cy); ctx.rotate(gr.ang); ctx.drawImage(gr.body, -h, -h); ctx.restore();
       ctx.drawImage(gr.lit, gr.cx - h, gr.cy - h);
-    });
+    }
+    gears.forEach(function(gr){ drawGear(gr, k); });
     ctx.drawImage(back, 0, 0);
     // volantini sui tubi: si muovono un poco a ogni sbuffo
     for (i = 0; i < 2; i++){ var wh = wheelSp.width / 2; ctx.save(); ctx.translate((i ? .955 : .045) * W, WHEEL_Y * W); ctx.rotate(wheelAng[i]); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = .008 * W; ctx.shadowOffsetX = .004 * W; ctx.shadowOffsetY = .007 * W; ctx.drawImage(wheelSp, -wh, -wh); ctx.restore(); }
     // quadrante
     ctx.save(); ctx.translate(OX, OY);
     ctx.drawImage(base, 0, 0);
+    // finestra del meccanismo: fondo, ruote che girano, ponti e viti (tutto dentro il cerchio)
+    ctx.save(); ctx.beginPath(); ctx.arc(m, m, MV_R * S, 0, TAU); ctx.clip();
+    ctx.drawImage(mv.back, 0, 0);
+    mv.gears.forEach(function(gr){ drawGear(gr, k); });
+    ctx.restore();
+    ctx.drawImage(mv.front, 0, 0);
     ctx.lineCap = 'round'; ctx.lineWidth = .014 * S;
     ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.beginPath(); ctx.arc(m, m, .245 * S, A0, A0 + SWEEP); ctx.stroke();
     if (cur > .3){ ctx.strokeStyle = tone; ctx.beginPath(); ctx.arc(m, m, .245 * S, A0, ang(cur)); ctx.stroke(); }
@@ -1993,6 +2094,7 @@ var DPM = (function(){
     ctx.lineWidth = Math.max(.6, .002 * S); ctx.strokeStyle = copper; ctx.stroke();
     ctx.textBaseline = 'middle'; ctx.fillStyle = label; ctx.fillText(l1, lx + .04 * S, ty + .002 * S);
     if (l2) ctx.fillText(l2, m - w2b / 2, ty2 + .002 * S);
+    if (!window.__noGlass) ctx.drawImage(glass, 0, 0);          // (i test di colore la escludono)
     ctx.restore();
     // vetro crepato sopra il quadrante (si vede solo da 40 °C, sale piano; dati sempre leggibili: vedi buildCracks)
     var kc = crackAmt(temp());

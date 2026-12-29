@@ -1,6 +1,9 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.2.4 (versionCode 47). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.2.5 (versionCode 48). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.2.5
+- Dieselpunk: nel manometro si vedono ingranaggi d'ottone e rame che girano dentro il medaglione, il vetro ha un riflesso più realistico, e i tubi e gli ingranaggi ai lati hanno luce e materiali più veri.
 
 ## Novità della 3.2.4
 - Dieselpunk: la scritta di stato sotto il medaglione (per esempio «In carica · Caricatore di rete») è più grande e va su due righe, con la spia sulla prima. Gli altri temi e il widget non cambiano.
