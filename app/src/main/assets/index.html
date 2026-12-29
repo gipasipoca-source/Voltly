@@ -1572,22 +1572,37 @@ var DPM = (function(){
   }
   // Vetro bombato: riflesso a mezzaluna in alto a sinistra, filo di luce sul bordo, controriflesso in basso a destra e un punto luce. Si disegna per ultimo sul quadrante.
   function buildGlass(){
-    var S = D, c = layer(S), g = c.getContext('2d'), m = S / 2, R = .424 * S;
+    var S = D, c = layer(S), g = c.getContext('2d'), m = S / 2, R = .424 * S, i;
     g.save(); g.beginPath(); g.arc(m, m, R, 0, TAU); g.clip();
-    // mezzaluna: il disco del quadrante meno un disco spostato in basso a destra
-    g.beginPath(); g.arc(m, m, R * .985, 0, TAU); g.arc(m + .075 * S, m + .1 * S, R * .93, 0, TAU, true);
-    g.fillStyle = lin(g, m - R, m - R, m + .1 * S, m + .1 * S, [0, 'rgba(255,255,255,.46)', .5, 'rgba(255,255,255,.16)', 1, 'rgba(255,255,255,0)']); g.fill('evenodd');
-    // riflesso ampio e morbido (finestra): fascia diagonale chiara
-    g.save(); g.translate(m - .06 * S, m - .14 * S); g.rotate(-.62);
-    var sg = g.createLinearGradient(0, -.1 * S, 0, .1 * S); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(.35, 'rgba(255,255,255,.11)'); sg.addColorStop(.7, 'rgba(255,255,255,.05)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = sg; g.fillRect(-.5 * S, -.1 * S, S, .2 * S); g.restore();
-    // punto luce e filo di luce vicino al bordo
-    var hs = g.createRadialGradient(m - .24 * S, m - .27 * S, 0, m - .24 * S, m - .27 * S, .06 * S); hs.addColorStop(0, 'rgba(255,255,255,.55)'); hs.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = hs; g.fillRect(m - .32 * S, m - .35 * S, .16 * S, .16 * S);
-    g.lineCap = 'round'; g.lineWidth = .009 * S; g.strokeStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(m, m, .4 * S, Math.PI * 1.08, Math.PI * 1.45); g.stroke();
-    g.lineWidth = .005 * S; g.strokeStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.arc(m, m, .4 * S, Math.PI * .02, Math.PI * .3); g.stroke();
-    // ombra leggera sul bordo opposto (curvatura) e velo freddo
-    var vg = g.createRadialGradient(m, m, R * .6, m, m, R); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,10,10,.22)'); g.fillStyle = vg; g.fillRect(0, 0, S, S);
+    // 1) il vetro è una calotta: velo freddo leggero al centro, più denso verso il bordo
+    var vg = g.createRadialGradient(m - .05 * S, m - .06 * S, R * .2, m, m, R);
+    vg.addColorStop(0, 'rgba(190,230,225,.035)'); vg.addColorStop(.75, 'rgba(120,170,165,.02)'); vg.addColorStop(1, 'rgba(0,12,12,.3)');
+    g.fillStyle = vg; g.fillRect(0, 0, S, S);
+    // 2) grande riflesso curvo: un segmento del disco in alto a sinistra, bordo interno morbido e leggermente curvo, chiaro vicino al bordo e trasparente verso il centro
+    var a0 = Math.PI * 1.02, a1 = Math.PI * 1.6, rr0 = R * .96;
+    g.beginPath(); g.arc(m, m, rr0, a0, a1);
+    g.quadraticCurveTo(m - .06 * S, m - .2 * S, m + Math.cos(a0) * rr0, m + Math.sin(a0) * rr0); g.closePath();
+    var sg = g.createRadialGradient(m - .3 * S, m - .3 * S, 0, m - .3 * S, m - .3 * S, .42 * S); sg.addColorStop(0, 'rgba(255,255,255,.3)'); sg.addColorStop(.5, 'rgba(240,252,250,.12)'); sg.addColorStop(1, 'rgba(240,252,250,0)');
+    g.fillStyle = sg; g.fill();
+    // fascia stretta e morbida in diagonale (riflesso lungo)
+    g.save(); g.translate(m - .02 * S, m - .02 * S); g.rotate(-.78);
+    var dg = g.createLinearGradient(0, -.2 * S, 0, .2 * S); dg.addColorStop(0, 'rgba(255,255,255,0)'); dg.addColorStop(.4, 'rgba(255,255,255,.07)'); dg.addColorStop(.5, 'rgba(255,255,255,.1)'); dg.addColorStop(.6, 'rgba(255,255,255,.03)'); dg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = dg; g.fillRect(-.5 * S, -.2 * S, S, .4 * S); g.restore();
+    // 3) mezzaluna lucida sul bordo in alto a sinistra: sottile, molto chiara, con una coda che sfuma
+    g.lineCap = 'round';
+    [[.405, .012, .62, 1.06, 1.5, .7], [.385, .005, .36, 1.12, 1.42, .3]].forEach(function(a){
+      g.lineWidth = a[1] * S; g.strokeStyle = lin(g, m - R, m - R, m, m - R * .2, [0, 'rgba(255,255,255,0)', .3, 'rgba(255,255,255,' + a[5] + ')', .7, 'rgba(255,255,255,' + a[5] + ')', 1, 'rgba(255,255,255,0)']);
+      g.beginPath(); g.arc(m, m, a[0] * S, Math.PI * a[3], Math.PI * a[4]); g.stroke();
+    });
+    // 4) controriflesso in basso a destra: arco sottile e caldo, più debole
+    g.lineWidth = .006 * S; g.strokeStyle = lin(g, m + R, m + R, m, m, [0, 'rgba(255,225,170,.4)', 1, 'rgba(255,225,170,0)']); g.beginPath(); g.arc(m, m, .402 * S, Math.PI * .08, Math.PI * .36); g.stroke();
+    // 5) punto luce vivo (la lampada) e piccola scia
+    var hx = m - .235 * S, hy = m - .275 * S, hs = g.createRadialGradient(hx, hy, 0, hx, hy, .045 * S); hs.addColorStop(0, 'rgba(255,255,255,.9)'); hs.addColorStop(.25, 'rgba(255,255,255,.4)'); hs.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = hs; g.fillRect(hx - .05 * S, hy - .05 * S, .1 * S, .1 * S);
+    // 6) polvere e micrograffi sul vetro, quasi invisibili
+    var rn = rng(77); g.lineWidth = Math.max(.5, .0012 * S);
+    for (i = 0; i < 14; i++){ var a = rn() * TAU, r = rn() * R * .9, x2 = m + Math.cos(a) * r, y2 = m + Math.sin(a) * r, l = (.01 + .03 * rn()) * S, b = rn() * TAU;
+      g.strokeStyle = 'rgba(255,255,255,' + (.05 + .07 * rn()) + ')'; g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 + Math.cos(b) * l, y2 + Math.sin(b) * l); g.stroke(); }
     g.restore();
     return c;
   }
@@ -1884,9 +1899,11 @@ var DPM = (function(){
     return c;
   }
   function buildPuff(){
-    var c = layer(64), g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    gr.addColorStop(0, 'rgba(244,250,244,.95)'); gr.addColorStop(.45, 'rgba(226,238,230,.55)'); gr.addColorStop(1, 'rgba(210,226,220,0)');
-    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    // nuvoletta di vapore: un nucleo chiaro più grumi attorno (rumore a macchie), bordi che sfumano; è l'unica immagine, poi si scala e si ruota
+    var N = 128, c = layer(N), g = c.getContext('2d'), rn = rng(5), i;
+    function blob(x, y, r, a){ var gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(246,251,247,' + a + ')'); gr.addColorStop(.5, 'rgba(228,240,233,' + a * .6 + ')'); gr.addColorStop(1, 'rgba(210,226,220,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+    blob(N / 2, N / 2, N * .46, .85);
+    for (i = 0; i < 9; i++){ var a = rn() * TAU, d = N * (.08 + .2 * rn()); blob(N / 2 + Math.cos(a) * d, N / 2 + Math.sin(a) * d, N * (.16 + .12 * rn()), .55); }
     return c;
   }
 
@@ -1973,8 +1990,8 @@ var DPM = (function(){
   function emit(q){
     if (parts.length >= MAXP) return;
     var u = W / 1000, x = (q.side ? .955 : .045) * W + (Math.random() - .5) * 8 * u, y = (VENT_Y - .012) * W;
-    parts.push({x: x, y: y, vx: (q.side ? -1 : 1) * (4 + 10 * Math.random()) * u + (Math.random() - .5) * 14 * u, vy: -(q.big ? 150 : 100) * u * (.75 + .5 * Math.random()),
-      age: 0, life: (q.big ? 2.4 : 1.7) * (.8 + .4 * Math.random()), r0: (8 + 3 * Math.random()) * u * q.sz, r1: (22 + 9 * Math.random()) * u * q.sz, a0: q.a0 || (q.big ? .55 : .4), ph: Math.random() * TAU});
+    parts.push({x: x, y: y, vx: (q.side ? -1 : 1) * (22 + 26 * Math.random()) * u + (Math.random() - .5) * 14 * u, vy: -(q.big ? 150 : 100) * u * (.75 + .5 * Math.random()),
+      age: 0, life: (q.big ? 4.2 : 3.4) * (.8 + .4 * Math.random()), r0: (13 + 4 * Math.random()) * u * q.sz, r1: (42 + 16 * Math.random()) * u * q.sz, a0: q.a0 || (q.big ? .8 : .65), ph: Math.random() * TAU});
   }
   function stepSim(dt){
     clock += dt;
@@ -2001,7 +2018,7 @@ var DPM = (function(){
     for (i = parts.length - 1; i >= 0; i--){
       var p = parts[i]; p.age += dt;
       if (p.age >= p.life){ parts.splice(i, 1); continue; }
-      p.vy *= Math.exp(-1.5 * dt); p.vx *= Math.exp(-.8 * dt); p.vx += Math.sin(clock * 2.3 + p.ph) * 14 * (W / 1000) * dt;
+      p.vy *= Math.exp(-2.2 * dt); p.vx *= Math.exp(-1.4 * dt); p.vx += Math.sin(clock * 2.3 + p.ph) * 14 * (W / 1000) * dt;
       p.x += p.vx * dt; p.y += p.vy * dt;
     }
     for (i = 0; i < 2; i++){ wheelKick[i] = Math.max(0, wheelKick[i] - dt * 1.1); wheelAng[i] += wheelKick[i] * 5 * dt * (i ? -1 : 1); }
@@ -2101,8 +2118,8 @@ var DPM = (function(){
     if (kc > .01){ ctx.globalAlpha = kc; ctx.drawImage(cracks, OX, OY); ctx.globalAlpha = 1; }
     // vapore sopra tutto
     for (i = 0; i < parts.length; i++){
-      var p = parts[i], f = p.age / p.life, al = p.a0 * Math.pow(1 - f, 1.3) * Math.min(1, p.age / .12), r = p.r0 + (p.r1 - p.r0) * Math.sqrt(f);
-      al *= clamp(p.y / (r * 1.4), 0, 1) * clamp(Math.min(p.x, W - p.x) / (r * .9), 0, 1);   // sfuma prima del bordo del disegno
+      var p = parts[i], f = p.age / p.life, al = p.a0 * (1 - sstep(.5, 1, f)) * Math.min(1, p.age / .12), r = p.r0 + (p.r1 - p.r0) * Math.sqrt(f);
+      al *= clamp(p.y / (r * 1.4), 0, 1) * clamp(Math.min(p.x, W - p.x) / (r * .3), 0, 1);   // sfuma prima del bordo del disegno
       ctx.globalAlpha = al; ctx.drawImage(puff, p.x - r, p.y - r, 2 * r, 2 * r);
     }
     ctx.globalAlpha = 1;

@@ -32,6 +32,11 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(49, "3.2.6",
+                    new String[]{
+                            "Dieselpunk: il vetro del manometro ha un riflesso più realistico (riflesso curvo, mezzaluna lucida sul bordo e punto luce) e il vapore dai tubi è più grande, più denso e più visibile, e resta un momento nell'aria prima di svanire."},
+                    new String[]{
+                            "Dieselpunk: the gauge glass has a more realistic reflection (curved glare, bright crescent on the rim and a highlight) and the steam from the pipes is larger, denser and easier to see, and it lingers in the air for a moment before fading."}),
             new Entry(48, "3.2.5",
                     new String[]{
                             "Dieselpunk: nel manometro si vedono ingranaggi d'ottone e rame che girano dentro il medaglione, il vetro ha un riflesso più realistico, e i tubi e gli ingranaggi ai lati hanno luce e materiali più veri."},

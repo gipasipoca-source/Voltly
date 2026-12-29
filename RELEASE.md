@@ -1,6 +1,9 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.2.5 (versionCode 48). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.2.6 (versionCode 49). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.2.6
+- Dieselpunk: il vetro del manometro ha un riflesso più realistico (riflesso curvo, mezzaluna lucida sul bordo e punto luce) e il vapore dai tubi è più grande, più denso e più visibile, e resta un momento nell'aria prima di svanire.
 
 ## Novità della 3.2.5
 - Dieselpunk: nel manometro si vedono ingranaggi d'ottone e rame che girano dentro il medaglione, il vetro ha un riflesso più realistico, e i tubi e gli ingranaggi ai lati hanno luce e materiali più veri.
