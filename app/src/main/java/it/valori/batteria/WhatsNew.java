@@ -32,6 +32,19 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(52, "3.3.0",
+                    new String[]{
+                            "Nuovo tema Pixel in stile videogioco retrò: font a pixel, finestre con bordi a gradini, pulsanti a tasto, batteria in pixel art con segmenti come i punti vita e il fulmine che lampeggia in carica, sfondo notte con le stelle. Si sceglie in Dettagli, tra i temi. Gli altri temi e il widget non cambiano.",
+                            "Il tema Futuristico è stato tolto: chi lo usava torna ad Automatico.",
+                            "Dieselpunk: i tubi ai lati ora poggiano sulla placca, tra il quadrante e il bordo, con collari e una base imbullonata; non tagliano più il bordo e non sembrano più sospesi. Le gemme turchesi sono passate agli angoli in alto.",
+                            "Dieselpunk: gli ingranaggi girano un po' più veloci anche quando il caricatore è scollegato; in carica il vapore esce continuo dai due tubi, come una colonna alta che sale dritta, invece che a sbuffi.",
+                            "Riquadro nelle impostazioni rapide: nuova icona in stile One UI, con il livello che segue la batteria e il fulmine quando il caricatore è collegato."},
+                    new String[]{
+                            "New Pixel theme in the style of retro video games: a pixel font, windows with stepped borders, key-style buttons, a pixel-art battery with segments like hit points and a bolt that blinks while charging, and a starry night background. Pick it in Details, among the themes. Other themes and the widget are unchanged.",
+                            "The Futuristic theme has been removed: anyone using it goes back to Automatic.",
+                            "Dieselpunk: the pipes at the sides now rest on the plate, between the dial and the edge, with collars and a bolted base; they no longer cut across the edge and no longer look suspended. The turquoise gems moved to the top corners.",
+                            "Dieselpunk: the gears turn a bit faster when the charger is unplugged; while charging, the steam comes out of both pipes continuously, as a tall column rising straight up, instead of in puffs.",
+                            "Quick Settings tile: new One UI-style icon, with the level following the battery and a bolt when the charger is connected."}),
             new Entry(51, "3.2.8",
                     new String[]{
                             "Dieselpunk: gli ingranaggi ai lati del manometro ora sono interi (prima i denti venivano tagliati dal bordo), si incastrano con un vero gioco tra i denti senza compenetrarsi, e la placca proietta un'ombra su di loro, così si vede che stanno dietro."},
@@ -72,11 +85,6 @@ final class WhatsNew {
                             "Dispositivi collegati: se Android elenca le stesse cuffie due volte (stesso tipo e stessa percentuale) ora compaiono una volta sola, con il nome scelto da te e non quello di fabbrica «Galaxy …». La batteria separata di sinistro e destro non è leggibile da un'app normale. Gli altri temi e il widget non cambiano."},
                     new String[]{
                             "Connected devices: if Android lists the same earbuds twice (same type and same percentage) they now appear once, with the name you chose rather than the factory \"Galaxy ...\" name. Separate left and right earbud levels can't be read by a normal app. Other themes and the widget are unchanged."}),
-            new Entry(43, "3.2.0",
-                    new String[]{
-                            "Nuovo tema Futuristico: sfondo notte con griglia, schede di vetro con bagliori ciano e viola, titolo luminoso, percentuale della batteria dentro un grande anello sfumato ciano-viola-magenta, barre e cursori al neon. Si sceglie in Dettagli, tra i temi. Gli altri temi e il widget non cambiano."},
-                    new String[]{
-                            "New Futuristic theme: night background with a grid, glass cards with cyan and violet glows, a glowing title, the battery percentage inside a large cyan-violet-magenta gradient ring, neon bars and sliders. Pick it in Details, among the themes. Other themes and the widget are unchanged."}),
             new Entry(42, "3.1.4",
                     new String[]{
                             "Controllo aggiornamenti più affidabile: attesa più lunga (10 secondi) e una seconda prova se la rete cade per un attimo. Se il controllo manuale fallisce, accanto all'errore compare il motivo breve (per esempio il codice di risposta di GitHub), così si capisce cosa è andato storto.",

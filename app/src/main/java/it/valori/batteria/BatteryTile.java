@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.graphics.drawable.Icon;
 import android.os.BatteryManager;
 import android.os.Build;
 import android.service.quicksettings.Tile;
@@ -16,6 +17,8 @@ import android.service.quicksettings.TileService;
  * I testi sono in TileFormat (provati a parte).
  */
 public class BatteryTile extends TileService {
+    private static final int[] ICONS = {R.drawable.ic_tile_battery_bolt, R.drawable.ic_tile_battery_1, R.drawable.ic_tile_battery_2,
+            R.drawable.ic_tile_battery_3, R.drawable.ic_tile_battery_4, R.drawable.ic_tile_battery_5};
     private boolean listening;
 
     private final BroadcastReceiver receiver = new BroadcastReceiver() {
@@ -62,6 +65,13 @@ public class BatteryTile extends TileService {
                 Lang.locale(this));
         tile.setLabel(TileFormat.tempLabel(temp));
         tile.setSubtitle(null);
+        // icona in stile One UI: batteria col livello che segue la carica, con il fulmine se il caricatore è collegato
+        try {
+            tile.setIcon(Icon.createWithResource(this, ICONS[TileFormat.iconStep(b.getIntExtra(BatteryManager.EXTRA_LEVEL, -1),
+                    b.getIntExtra(BatteryManager.EXTRA_SCALE, 100), plugged)]));
+        } catch (RuntimeException ignored) {
+            // resta l'icona del manifest
+        }
         tile.setState(plugged ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
         tile.updateTile();
     }

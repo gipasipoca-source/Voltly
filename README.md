@@ -8,7 +8,7 @@ Voltly is a free and open source Android app to check your phone's battery.
 - Battery level, temperature and charging information
 - Resizable home screen widget, from 1x1 to 4x4
 - Battery usage chart for the last 6, 24 or 48 hours
-- Light, dark, AMOLED, Dynamic, Dieselpunk and Newspaper themes (Dieselpunk is Art Deco brass, copper and deep teal, with the battery on an analog gauge; Dynamic follows your wallpaper colors, Material You, on Android 12 or later; Newspaper is ivory paper with black ink by day and black paper with cream ink by night, and follows your device theme)
+- Light, dark, AMOLED, Dynamic, Dieselpunk, Pixel and Newspaper themes (Dieselpunk is Art Deco brass, copper and deep teal, with the battery on an analog gauge; Dynamic follows your wallpaper colors, Material You, on Android 12 or later; Newspaper is ivory paper with black ink by day and black paper with cream ink by night, and follows your device theme)
 - Battery level of connected Bluetooth devices, such as earbuds and watches
 - Optional advanced features with Shizuku, for example charge cycles on Samsung devices and per-app battery usage
 - Charge limit on Samsung phones: choose a level from 50% to 100% and charging stops there (requires Shizuku)
@@ -18,6 +18,13 @@ Voltly is a free and open source Android app to check your phone's battery.
 - Update notification: a background check about every hour (WorkManager) alerts you once for each new version, respecting "Later" for 24 hours; tap it to open the update window
 - Updates from GitHub: manual check from the Details tab or automatic (on by default, every hour, when you open the app and in the background), with download and install inside the app; the automatic check can be turned off in Details
 - A what's new window after each update, and a reminder at the top of the app if you postpone an update or the news
+
+## What's new in 3.3.0
+- New Pixel theme in the style of retro video games: a pixel font, windows with stepped borders, key-style buttons, a pixel-art battery with segments like hit points and a bolt that blinks while charging, and a starry night background. Pick it in Details, among the themes. Other themes and the widget are unchanged.
+- The Futuristic theme has been removed: anyone using it goes back to Automatic.
+- Dieselpunk: the pipes at the sides now rest on the plate, between the dial and the edge, with collars and a bolted base; they no longer cut across the edge and no longer look suspended. The turquoise gems moved to the top corners.
+- Dieselpunk: the gears turn a bit faster when the charger is unplugged; while charging, the steam comes out of both pipes continuously, as a tall column rising straight up, instead of in puffs.
+- Quick Settings tile: new One UI-style icon, with the level following the battery and a bolt when the charger is connected.
 
 ## What's new in 3.2.8
 - Dieselpunk: the gears at the sides of the gauge are now whole (their teeth used to be cut off by the edge), mesh with a real gap between the teeth without overlapping, and the plate casts a shadow on them so they clearly sit behind it.
@@ -42,9 +49,6 @@ Voltly is a free and open source Android app to check your phone's battery.
 
 ## What's new in 3.2.1
 - Connected devices: if Android lists the same earbuds twice (same type and same percentage) they now appear once, with the name you chose rather than the factory "Galaxy ..." name. Separate left and right earbud levels can't be read by a normal app. Other themes and the widget are unchanged.
-
-## What's new in 3.2.0
-- New Futuristic theme: night background with a grid, glass cards with cyan and violet glows, a glowing title, the battery percentage inside a large cyan-violet-magenta gradient ring, neon bars and sliders. Pick it in Details, among the themes. Other themes and the widget are unchanged.
 
 ## What's new in 3.1.4
 - More reliable update check: a longer wait (10 seconds) and a second try if the network drops for a moment. If the manual check fails, a short reason now appears next to the error (for example GitHub's response code), so you can tell what went wrong.

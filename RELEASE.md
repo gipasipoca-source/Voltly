@@ -1,6 +1,13 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.2.8 (versionCode 51). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.3.0 (versionCode 52). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.3.0
+- Nuovo tema Pixel in stile videogioco retrò: font a pixel, finestre con bordi a gradini, pulsanti a tasto, batteria in pixel art con segmenti come i punti vita e il fulmine che lampeggia in carica, sfondo notte con le stelle. Si sceglie in Dettagli, tra i temi. Gli altri temi e il widget non cambiano.
+- Il tema Futuristico è stato tolto: chi lo usava torna ad Automatico.
+- Dieselpunk: i tubi ai lati ora poggiano sulla placca, tra il quadrante e il bordo, con collari e una base imbullonata; non tagliano più il bordo e non sembrano più sospesi. Le gemme turchesi sono passate agli angoli in alto.
+- Dieselpunk: gli ingranaggi girano un po' più veloci anche quando il caricatore è scollegato; in carica il vapore esce continuo dai due tubi, come una colonna alta che sale dritta, invece che a sbuffi.
+- Riquadro nelle impostazioni rapide: nuova icona in stile One UI, con il livello che segue la batteria e il fulmine quando il caricatore è collegato.
 
 ## Novità della 3.2.8
 - Dieselpunk: gli ingranaggi ai lati del manometro ora sono interi (prima i denti venivano tagliati dal bordo), si incastrano con un vero gioco tra i denti senza compenetrarsi, e la placca proietta un'ombra su di loro, così si vede che stanno dietro.
@@ -25,9 +32,6 @@ Versione del progetto: 3.2.8 (versionCode 51). In questo progetto non c'è nessu
 
 ## Novità della 3.2.1
 - Dispositivi collegati: se Android elenca le stesse cuffie due volte (stesso tipo e stessa percentuale) ora compaiono una volta sola, con il nome scelto da te e non quello di fabbrica «Galaxy …». La batteria separata di sinistro e destro non è leggibile da un'app normale. Gli altri temi e il widget non cambiano.
-
-## Novità della 3.2.0
-- Nuovo tema Futuristico: sfondo notte con griglia, schede di vetro con bagliori ciano e viola, titolo luminoso, percentuale della batteria dentro un grande anello sfumato ciano-viola-magenta, barre e cursori al neon. Si sceglie in Dettagli, tra i temi. Gli altri temi e il widget non cambiano.
 
 ## Novità della 3.1.4
 - Controllo aggiornamenti più affidabile: attesa più lunga (10 secondi) e una seconda prova se la rete cade per un attimo. Se il controllo manuale fallisce, accanto all'errore compare il motivo breve (per esempio il codice di risposta di GitHub), così si capisce cosa è andato storto.

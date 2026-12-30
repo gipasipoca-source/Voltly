@@ -41,9 +41,11 @@
       delete root.dataset.theme;
       return;
     }
-    if (t === 'light' || t === 'dark' || t === 'amoled' || t === 'dieselpunk' || t === 'futuristic') root.dataset.theme = t;
+    if (t === 'light' || t === 'dark' || t === 'amoled' || t === 'dieselpunk' || t === 'pixel') root.dataset.theme = t;
     else delete root.dataset.theme;
   };
+  // Pixel: un "pixel" del font vale un numero intero di pixel dello schermo, così il testo resta netto (--fp corpo, --fh titoli, --fl voci piccole)
+  try { var dp = window.devicePixelRatio || 1, nn = Math.max(2, Math.round(1.5 * dp)), rs = document.documentElement.style; rs.setProperty('--fp', nn / dp + 'px'); rs.setProperty('--fh', (nn + 1) / dp + 'px'); rs.setProperty('--fl', (nn - 1) / dp + 'px'); } catch (e) {}
   try { applyTheme(window.app && window.app.getTheme && window.app.getTheme()); } catch (e) {}
 })();
 </script>
@@ -286,42 +288,78 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
 :root[data-theme=dieselpunk] #gauge{display:block;width:100%;max-width:400px;aspect-ratio:1/.98;margin:0 auto}
 :root[data-theme=dieselpunk] #hero #pct,:root[data-theme=dieselpunk] #hero #state,:root[data-theme=dieselpunk] #hero .track{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* Futuristico: neon ciano, viola e magenta su blu notte; vetro scuro con bordo luminoso, anello della batteria con bagliore. Solo colori, ombre e gradienti (nessuna immagine);
-   sempre scuro. Misure, margini e contenuto restano quelli degli altri temi, tranne la scheda della batteria che diventa un anello (gli elementi veri restano nella pagina). */
-:root[data-theme=futuristic]{color-scheme:dark;--bg:#04050e;--card:#070a1a;--text:#eaf7ff;--label:#c4dcea;--muted:#9bb6c8;--line:rgba(127,231,255,.16);--edge:rgba(127,231,255,.55);--glass:rgba(10,14,34,.86);--sel:rgba(127,231,255,.18);--track:rgba(255,255,255,.1);--accent:#5ce1ff;--onacc:#021018;--thumb:#eaf7ff;--ok:#2ef2d6;--chg:#19d3f0;--okSoft:rgba(46,242,214,.16);--low:#ff6b95;--cl1:#5ce1ff;--cl2:#b06bff;--neon:#7fe7ff;--vio:#7b5cff;--mag:#ff3df2}
-:root[data-theme=futuristic] body{background:var(--bg)}
-:root[data-theme=futuristic] body::before{content:'';position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;pointer-events:none;background:radial-gradient(520px 420px at 85% -5%,rgba(42,69,224,.85),transparent 62%),radial-gradient(520px 460px at -15% 42%,rgba(154,20,184,.7),transparent 58%),radial-gradient(420px 300px at 50% 30%,rgba(0,229,255,.2),transparent 70%),radial-gradient(500px 260px at 60% 100%,rgba(255,61,242,.26),transparent 70%),linear-gradient(rgba(80,200,255,.06) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,rgba(80,200,255,.06) 1px,transparent 1px) 0 0/32px 32px}
-:root[data-theme=futuristic] #hdr{background:linear-gradient(180deg,#04050e 60%,rgba(4,5,14,0))}
-:root[data-theme=futuristic] #title,:root[data-theme=futuristic] #bar{background:linear-gradient(90deg,#fff,#7fe7ff 60%,#ff6bd5);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 8px rgba(127,231,255,.85)) drop-shadow(0 0 20px rgba(255,61,242,.5));letter-spacing:.03em}
-:root[data-theme=futuristic] .card,:root[data-theme=futuristic] .tile,:root[data-theme=futuristic] .rem,:root[data-theme=futuristic] .dlg{position:relative;background:linear-gradient(145deg,rgba(255,255,255,.06),rgba(255,255,255,.01)),var(--card);box-shadow:inset 0 0 0 1px rgba(127,231,255,.55),0 0 14px rgba(0,229,255,.42),0 0 36px rgba(0,229,255,.2),0 0 54px rgba(123,92,255,.2),inset 0 0 24px rgba(127,231,255,.07)}
-:root[data-theme=futuristic] .card::before,:root[data-theme=futuristic] .tile::before{content:'';position:absolute;left:18px;top:0;width:38px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--neon),transparent);box-shadow:0 0 10px var(--neon),0 0 22px var(--neon);pointer-events:none}
-:root[data-theme=futuristic] nav{background:var(--glass);box-shadow:inset 0 0 0 1px rgba(127,231,255,.65),0 0 16px rgba(0,229,255,.5),0 0 44px rgba(123,92,255,.35)}
-:root[data-theme=futuristic] nav button.on{color:#031018;background:linear-gradient(135deg,#7fe7ff,#b9a4ff);box-shadow:0 0 16px rgba(127,231,255,.95),0 0 40px rgba(127,231,255,.6),0 0 60px rgba(185,164,255,.4)}
-:root[data-theme=futuristic] h2{color:var(--neon);font-size:12px;letter-spacing:.2em;text-transform:uppercase;text-shadow:0 0 8px rgba(0,229,255,.9),0 0 20px rgba(0,229,255,.5)}
-:root[data-theme=futuristic] .tile span{text-transform:uppercase;letter-spacing:.16em;font-size:11px;color:var(--muted)}
-:root[data-theme=futuristic] .tile b,:root[data-theme=futuristic] #limVal{text-shadow:0 0 10px rgba(127,231,255,.8),0 0 24px rgba(0,229,255,.45)}
-:root[data-theme=futuristic] .row b{text-shadow:0 0 8px rgba(92,225,255,.7)}
-:root[data-theme=futuristic] #apply,:root[data-theme=futuristic] .btn{background:linear-gradient(90deg,#5ce1ff,#9a7bff 60%,#ff6bd5);color:#021018;box-shadow:0 0 14px rgba(92,225,255,.65),0 0 34px rgba(123,92,255,.45)}
-:root[data-theme=futuristic] .btn.sec{background:var(--track);color:var(--text);box-shadow:inset 0 0 0 1px rgba(127,231,255,.5),0 0 12px rgba(0,229,255,.25)}
-:root[data-theme=futuristic] #apply.done,:root[data-theme=futuristic] .btn.on{background:var(--okSoft);color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok),0 0 14px rgba(46,242,214,.4)}
-:root[data-theme=futuristic] .rem .ra{background:linear-gradient(90deg,#5ce1ff,#9a7bff);color:#021018;box-shadow:0 0 12px rgba(92,225,255,.6)}
-:root[data-theme=futuristic] #slider,:root[data-theme=futuristic] .sl{background:linear-gradient(to right,#00d4ff,#9a7bff calc(10px + (100% - 20px) * var(--f,.6) * .5),#ff3df2 calc(20px + (100% - 40px) * var(--f,.6)),rgba(255,255,255,.1) 0);box-shadow:0 0 12px rgba(0,229,255,.4)}
-:root[data-theme=futuristic] #slider::-webkit-slider-thumb,:root[data-theme=futuristic] .sl::-webkit-slider-thumb{background:#fff;border:5px solid var(--neon);box-shadow:0 0 12px var(--neon),0 0 26px var(--neon)}
-:root[data-theme=futuristic] .seg button.on{background:linear-gradient(135deg,#7fe7ff,#b9a4ff);color:#031018;box-shadow:0 0 12px rgba(127,231,255,.7)}
-:root[data-theme=futuristic] .don .dbtn.fill{background:linear-gradient(90deg,#5ce1ff,#9a7bff);color:#021018;border-color:transparent;box-shadow:0 0 12px rgba(92,225,255,.55)}
-:root[data-theme=futuristic] .don .dbtn.line{box-shadow:0 0 10px rgba(92,225,255,.4),inset 0 0 8px rgba(92,225,255,.15)}
-:root[data-theme=futuristic] .track{background:rgba(255,255,255,.09);filter:drop-shadow(0 0 8px rgba(0,229,255,.6))}
-:root[data-theme=futuristic] #fill{box-shadow:0 0 14px currentColor,0 0 30px rgba(123,92,255,.6)}
-:root[data-theme=futuristic] #fill:not(.lowl){background-image:linear-gradient(90deg,#00e5ff,#7b5cff,#ff3df2) !important}
-:root[data-theme=futuristic] .gl{stroke-dasharray:2 5;opacity:.5}
-:root[data-theme=futuristic] .cf0{fill:var(--cl1);fill-opacity:.1}
-:root[data-theme=futuristic] .cf1{fill:var(--cl2);fill-opacity:.2}
-/* Scheda della batteria a forma di anello: percentuale e stato al centro, barra sotto; --lvl (0-100) la mette la pagina */
-:root[data-theme=futuristic] #hero{--lvl:0;position:relative;display:flex;flex-direction:column;align-items:center;padding:24px 22px 22px;text-align:center}
-:root[data-theme=futuristic] #hero::after{content:'';position:absolute;top:24px;left:50%;width:250px;height:250px;margin-left:-125px;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,#00e5ff 0,#7b5cff calc(var(--lvl) * .5%),#ff3df2 calc(var(--lvl) * 1%),rgba(255,255,255,.09) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 15px),#000 calc(100% - 14px));mask:radial-gradient(farthest-side,transparent calc(100% - 15px),#000 calc(100% - 14px));filter:drop-shadow(0 0 8px #00e5ff) drop-shadow(0 0 22px rgba(123,92,255,.9))}
-:root[data-theme=futuristic] #hero #pct{position:relative;margin-top:84px;font-size:64px;text-shadow:0 0 10px #7fe7ff,0 0 26px #00e5ff}
-:root[data-theme=futuristic] #hero #state{position:relative;margin-top:4px;color:var(--muted);letter-spacing:.2em;text-transform:uppercase;font-size:12px}
-:root[data-theme=futuristic] #hero .track{align-self:stretch;margin-top:96px}
+/* Pixel: videogioco retrò anni '80-'90. Blu notte, finestre con bordo a gradini (angoli mancanti come negli RPG), barra a segmenti, font a pixel disegnato da codice (incorporato, nessun file),
+   batteria in pixel art nella scheda dello stato. Stesse variabili CSS degli altri temi; solo colori, ombre dure e font: misure e contenuto restano quelli degli altri temi. Sempre scuro. */
+@font-face{font-family:'VoltlyPixel';src:url(data:font/woff;base64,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) format('woff');font-weight:400;font-style:normal;font-display:block}
+:root[data-theme=pixel]{color-scheme:dark;--bg:#14122b;--card:#1d1a4d;--text:#f6f3ff;--label:#dcd8ff;--muted:#aaa6e4;--line:#4a4499;--edge:#f6f3ff;--glass:#1d1a4d;--sel:#ffd23f;--track:#0b0a1f;--accent:#ffd23f;--onacc:#14122b;--thumb:#f6f3ff;--ok:#3ddc57;--chg:#5ce1ff;--okSoft:#14452a;--low:#ff6b6b;--cl1:#ffd23f;--cl2:#5ce1ff;--ink:#0b0a1f;
+  --b:calc(var(--fp,1.5px)*3);--nb:calc(var(--fp,1.5px)*-3);--t:calc(var(--fp,1.5px)*2);--star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cg fill='%23ffffff' opacity='.55'%3E%3Crect x='14' y='22' width='2' height='2'/%3E%3Crect x='92' y='10' width='2' height='2'/%3E%3Crect x='60' y='74' width='2' height='2'/%3E%3Crect x='112' y='98' width='2' height='2'/%3E%3Crect x='30' y='112' width='2' height='2'/%3E%3C/g%3E%3Cg fill='%238e89d9' opacity='.7'%3E%3Crect x='46' y='36' width='2' height='2'/%3E%3Crect x='6' y='70' width='2' height='2'/%3E%3Crect x='80' y='52' width='2' height='2'/%3E%3Crect x='104' y='60' width='2' height='2'/%3E%3Crect x='70' y='118' width='2' height='2'/%3E%3C/g%3E%3Cg fill='%23ffd23f' opacity='.6'%3E%3Crect x='118' y='30' width='3' height='3'/%3E%3Crect x='24' y='92' width='3' height='3'/%3E%3Crect x='58' y='8' width='1' height='3'/%3E%3Crect x='57' y='9' width='3' height='1'/%3E%3C/g%3E%3C/svg%3E");
+  --win:0 var(--nb) 0 0 var(--edge),0 var(--b) 0 0 var(--edge),var(--nb) 0 0 0 var(--edge),var(--b) 0 0 0 var(--edge),var(--b) calc(var(--fp,1.5px)*7) 0 0 rgba(0,0,0,.55),inset var(--b) var(--b) 0 0 rgba(255,255,255,.1),inset var(--nb) var(--nb) 0 0 rgba(0,0,0,.28);
+  --bs:0 var(--nb) 0 0 var(--ink),0 var(--b) 0 0 var(--ink),var(--nb) 0 0 0 var(--ink),var(--b) 0 0 0 var(--ink),inset 0 calc(var(--t)*-1) 0 0 #c9930a,inset 0 var(--t) 0 0 #fff4a8;
+  --bs2:0 var(--nb) 0 0 var(--ink),0 var(--b) 0 0 var(--ink),var(--nb) 0 0 0 var(--ink),var(--b) 0 0 0 var(--ink),inset 0 calc(var(--t)*-1) 0 0 #25225c,inset 0 var(--t) 0 0 #6a63c7;
+  --bs3:0 var(--nb) 0 0 var(--ink),0 var(--b) 0 0 var(--ink),var(--nb) 0 0 0 var(--ink),var(--b) 0 0 0 var(--ink),inset 0 calc(var(--t)*-1) 0 0 #1e9e3a,inset 0 var(--t) 0 0 #9dffb0}
+:root[data-theme=pixel] *{font-family:'VoltlyPixel',ui-monospace,monospace !important;font-weight:400 !important;font-synthesis:none;font-kerning:none;font-variant-ligatures:none;letter-spacing:0}
+:root[data-theme=pixel] body{font-size:calc(var(--fp,1.5px)*8);line-height:1.5}
+:root[data-theme=pixel] body::before{content:'';position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;pointer-events:none;background:var(--star) 0 0/128px 128px repeat}
+:root[data-theme=pixel] #hdr{background:var(--star) 0 0/128px 128px repeat,var(--bg)}
+:root[data-theme=pixel] #title{font-size:min(calc(var(--fh,2px)*16),calc((100vw - 16px)/12));color:var(--accent);text-shadow:var(--t) var(--t) 0 #000}
+:root[data-theme=pixel] #bar{font-size:calc(var(--fh,2px)*8);color:var(--accent);text-shadow:var(--fp,1.5px) var(--fp,1.5px) 0 #000}
+:root[data-theme=pixel] .card,:root[data-theme=pixel] .tile,:root[data-theme=pixel] .rem,:root[data-theme=pixel] .dlg{border-radius:0;background:var(--card);box-shadow:var(--win)}
+:root[data-theme=pixel] .card{padding:6px 18px;margin-bottom:calc(var(--b)*3)}
+:root[data-theme=pixel] .pad{padding:20px}
+:root[data-theme=pixel] .grid{gap:calc(var(--b)*3);margin-bottom:calc(var(--b)*3)}
+:root[data-theme=pixel] .ov{background:rgba(8,7,26,.82)}
+:root[data-theme=pixel] h2{color:var(--accent);font-size:calc(var(--fh,2px)*8);text-transform:uppercase;padding:calc(var(--fp,1.5px)*4) 0 calc(var(--fp,1.5px)*3);text-shadow:var(--fp,1.5px) var(--fp,1.5px) 0 #000}
+:root[data-theme=pixel] h2::before{content:'\25B6\00A0';color:var(--chg)}
+:root[data-theme=pixel] p{font-size:calc(var(--fp,1.5px)*8);line-height:1.6}
+:root[data-theme=pixel] .row{font-size:calc(var(--fp,1.5px)*8);border-top:0;background:linear-gradient(90deg,var(--line) 50%,transparent 0) 0 0/calc(var(--fp,1.5px)*4) var(--fp,1.5px) repeat-x}
+:root[data-theme=pixel] .row:first-child{background:none}
+:root[data-theme=pixel] .row.note span{font-size:calc(var(--fp,1.5px)*8)}
+:root[data-theme=pixel] .tile span{color:var(--muted);font-size:calc(var(--fp,1.5px)*8);text-transform:uppercase}
+:root[data-theme=pixel] .tile b{font-size:calc(var(--fh,2px)*8);margin-top:calc(var(--fp,1.5px)*3);color:var(--text);text-shadow:var(--fp,1.5px) var(--fp,1.5px) 0 #000}
+:root[data-theme=pixel] #limVal{font-size:calc(var(--fp,1.5px)*8*5);color:var(--accent);text-shadow:var(--t) var(--t) 0 #000}
+:root[data-theme=pixel] #state,:root[data-theme=pixel] #updStatus,:root[data-theme=pixel] #updLast,:root[data-theme=pixel] .scale,:root[data-theme=pixel] .legend,:root[data-theme=pixel] #cRead,:root[data-theme=pixel] #cRead small,:root[data-theme=pixel] .app .nm,:root[data-theme=pixel] .app .val span,:root[data-theme=pixel] .app .val b,:root[data-theme=pixel] .app .ph,:root[data-theme=pixel] #sensAll .sensn,:root[data-theme=pixel] #sensAll .sensl,:root[data-theme=pixel] #ntfCard .warn,:root[data-theme=pixel] #dlTxt{font-size:calc(var(--fp,1.5px)*8)}
+:root[data-theme=pixel] .don h3,:root[data-theme=pixel] .dlg h3,:root[data-theme=pixel] .dbody h4{font-size:calc(var(--fh,2px)*8);color:var(--accent);line-height:1.4;text-transform:uppercase}
+:root[data-theme=pixel] .don p,:root[data-theme=pixel] .dbody li,:root[data-theme=pixel] .dbody p,:root[data-theme=pixel] .dbody .notes,:root[data-theme=pixel] .dbody .msg2,:root[data-theme=pixel] .rem .rt,:root[data-theme=pixel] .dlg .lnk{font-size:calc(var(--fp,1.5px)*8)}
+:root[data-theme=pixel] .dbody li{line-height:1.6}
+:root[data-theme=pixel] .dbody ul{list-style:square}
+/* Navigazione: menu di gioco, voce attiva gialla */
+:root[data-theme=pixel] nav{width:min(calc(100vw - 32px),420px);gap:var(--t);padding:calc(var(--fp,1.5px)*4);border-radius:0;background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--win)}
+:root[data-theme=pixel] nav button{flex:1 1 0;min-width:0;width:auto;border-radius:0;color:var(--label);font-size:calc(var(--fl,1px)*8);padding:9px 0 8px}
+:root[data-theme=pixel] nav button.on{background:var(--accent);color:var(--onacc);box-shadow:inset 0 calc(var(--t)*-1) 0 0 #c9930a,inset 0 var(--t) 0 0 #fff4a8}
+:root[data-theme=pixel] nav svg{stroke-width:2.6;stroke-linecap:square;stroke-linejoin:miter}
+/* Pulsanti: tasti pieni con bordo scuro a gradini, luce sopra e ombra sotto; si abbassano quando si premono */
+:root[data-theme=pixel] #apply,:root[data-theme=pixel] .btn,:root[data-theme=pixel] .rem .ra,:root[data-theme=pixel] .nbtns button,:root[data-theme=pixel] .don .dbtn{border:0;border-radius:0;font-size:calc(var(--fh,2px)*8);background:var(--accent);color:var(--onacc);box-shadow:var(--bs)}
+:root[data-theme=pixel] .rem .ra{font-size:calc(var(--fp,1.5px)*8)}
+:root[data-theme=pixel] .btn.sec,:root[data-theme=pixel] .nbtns button.alt,:root[data-theme=pixel] #updGet:not([hidden])+#updCheck{background:#3b3680;color:var(--text);box-shadow:var(--bs2)}
+:root[data-theme=pixel] #apply.done,:root[data-theme=pixel] .btn.on{background:var(--ok);color:var(--onacc);box-shadow:var(--bs3)}
+:root[data-theme=pixel] .don .dbtn.line{background:#3b3680;color:var(--obtn,var(--accent));box-shadow:var(--bs2)}
+:root[data-theme=pixel] #apply:active,:root[data-theme=pixel] .btn:active,:root[data-theme=pixel] .rem .ra:active,:root[data-theme=pixel] .nbtns button:active,:root[data-theme=pixel] .don .dbtn:active{opacity:1;transform:translateY(var(--t))}
+:root[data-theme=pixel] .rem{padding-left:14px}
+:root[data-theme=pixel] .rem .rx{border-radius:0}
+:root[data-theme=pixel] .seg{border-radius:0;gap:var(--t);padding:var(--t);background:var(--track);box-shadow:0 0 0 var(--fp,1.5px) var(--line)}
+:root[data-theme=pixel] .seg button{border-radius:0;font-size:calc(var(--fp,1.5px)*8);color:var(--label)}
+:root[data-theme=pixel] .seg button.on{background:var(--accent);color:var(--onacc);box-shadow:inset 0 calc(var(--t)*-1) 0 0 #c9930a,inset 0 var(--t) 0 0 #fff4a8}
+:root[data-theme=pixel] .don .ic{border-radius:0}
+:root[data-theme=pixel] .don .ic::before{border-radius:0}
+/* Cursori: barra a tacche come i punti vita, manopola quadrata */
+:root[data-theme=pixel] #slider,:root[data-theme=pixel] .sl{border-radius:0;height:34px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(var(--fp,1.5px)*8 - var(--fp,1.5px)*2),var(--card) calc(var(--fp,1.5px)*8 - var(--fp,1.5px)*2),var(--card) calc(var(--fp,1.5px)*8)),linear-gradient(to right,var(--ok) calc(12px + (100% - 24px) * var(--f,.6)),var(--track) 0);box-shadow:0 var(--nb) 0 0 var(--edge),0 var(--b) 0 0 var(--edge),var(--nb) 0 0 0 var(--edge),var(--b) 0 0 0 var(--edge)}
+:root[data-theme=pixel] #slider::-webkit-slider-thumb,:root[data-theme=pixel] .sl::-webkit-slider-thumb{width:24px;height:46px;border-radius:0;background:var(--accent);border:var(--t) solid var(--ink);box-shadow:inset 0 calc(var(--t)*-1) 0 0 #c9930a,inset 0 var(--t) 0 0 #fff4a8}
+:root[data-theme=pixel] .app img,:root[data-theme=pixel] .app .ph{border-radius:0;image-rendering:pixelated}
+:root[data-theme=pixel] .app .bar,:root[data-theme=pixel] .app .bar i,:root[data-theme=pixel] .dlt,:root[data-theme=pixel] .dlt i{border-radius:0}
+:root[data-theme=pixel] .app .bar i,:root[data-theme=pixel] .dlt i{background:repeating-linear-gradient(90deg,var(--accent) 0,var(--accent) calc(var(--fp,1.5px)*3),transparent calc(var(--fp,1.5px)*3),transparent calc(var(--fp,1.5px)*4))}
+:root[data-theme=pixel] .legend i{border-radius:0}
+:root[data-theme=pixel] #cSvg text{font-size:11.5px}
+:root[data-theme=pixel] #cSvg *{shape-rendering:crispEdges}
+:root[data-theme=pixel] .gl{stroke-dasharray:3 3;opacity:.45}
+:root[data-theme=pixel] .cf0{fill:var(--cl1);fill-opacity:.12}
+:root[data-theme=pixel] .cf1{fill:var(--cl2);fill-opacity:.2}
+/* Scheda della batteria: batteria in pixel art (canvas #pxbat, disegnata dalla pagina), percentuale grande e stato; la barra liscia non serve */
+#pxbat{display:none}
+:root[data-theme=pixel] #hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(var(--fp,1.5px)*12) 12px calc(var(--fp,1.5px)*10)}
+:root[data-theme=pixel] #pxbat{display:block;image-rendering:pixelated;image-rendering:crisp-edges;margin:0 auto calc(var(--fp,1.5px)*8)}
+:root[data-theme=pixel] #hero #pct{font-size:calc(var(--fp,1.5px)*8*5);line-height:1.1;color:var(--text);text-shadow:var(--t) var(--t) 0 #000}
+:root[data-theme=pixel] #hero #state{margin-top:calc(var(--fp,1.5px)*5);color:var(--accent);text-transform:uppercase;line-height:1.5}
+:root[data-theme=pixel] #hero .track{display:none}
 </style>
 </head>
 <body>
@@ -331,6 +369,7 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
 <section class="on" id="t-stato">
   <div class="card pad" id="hero">
     <canvas id="gauge" aria-hidden="true"></canvas>
+    <canvas id="pxbat" aria-hidden="true"></canvas>
     <div id="pct">--</div>
     <div id="state" data-i18n="reading">Lettura in corso…</div>
     <div class="track"><div id="fill"></div></div>
@@ -391,7 +430,7 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
   <h2 data-i18n="appearance">Aspetto</h2>
   <div class="card pad">
     <div class="seg full" id="themeSeg" style="margin-bottom:12px">
-      <button data-t="auto" data-i18n="auto">Automatico</button><button data-t="light" data-i18n="theme_light">Chiaro</button><button data-t="dark" data-i18n="dark">Scuro</button><button data-t="amoled" data-i18n="amoled">Amoled</button><button data-t="dynamic" data-i18n="dynamic">Dinamico</button><button data-t="dieselpunk" data-i18n="theme_dieselpunk">Dieselpunk</button><button data-t="futuristic" data-i18n="theme_futuristic">Futuristico</button><button data-t="newspaper" data-i18n="theme_newspaper">Giornale (segue il dispositivo)</button>
+      <button data-t="auto" data-i18n="auto">Automatico</button><button data-t="light" data-i18n="theme_light">Chiaro</button><button data-t="dark" data-i18n="dark">Scuro</button><button data-t="amoled" data-i18n="amoled">Amoled</button><button data-t="dynamic" data-i18n="dynamic">Dinamico</button><button data-t="dieselpunk" data-i18n="theme_dieselpunk">Dieselpunk</button><button data-t="pixel" data-i18n="theme_pixel">Pixel</button><button data-t="newspaper" data-i18n="theme_newspaper">Giornale (segue il dispositivo)</button>
     </div>
     <p id="dynNote" hidden data-i18n="requires_android_12_or_higher">Richiede Android 12 o superiore</p>
     <p data-i18n="auto_follows_the_android_theme_amoled">Automatico segue il tema di Android. Amoled usa il nero puro, che sugli schermi OLED spegne i pixel e risparmia batteria. La scelta vale anche per il widget.</p>
@@ -812,12 +851,13 @@ function update(d){
   document.getElementById('state').textContent = stateLine(d.status, d.plugged);
   var fill = document.getElementById('fill');
   fill.style.width = (level || 0) + '%';
-  var heroEl = document.getElementById('hero'); if (heroEl) heroEl.style.setProperty('--lvl', String(level || 0));
   fill.style.background = level !== null && level <= 20 ? 'var(--low)' : 'var(--ok)';
   fill.classList.toggle('lowl', level !== null && level <= 20);
   // Dieselpunk: il manometro prende gli stessi valori (con gli altri temi non c'è e questa riga non fa nulla)
   window.gaugeData = {level: level, text: el('state').textContent, plugged: d.plugged > 0, nd: ND, watt: watt, temp: temp};
   if (window.gauge) window.gauge.set(level, window.gaugeData.text, window.gaugeData.plugged, ND, window.gaugeData);
+  // Pixel: la batteria in pixel art prende gli stessi valori (con gli altri temi non c'è)
+  if (window.pxbat) window.pxbat.set(level, d.plugged > 0);
 
   document.getElementById('tiles').innerHTML = [
     ['temperature', unit(temp,1,'°C')],
@@ -1408,16 +1448,16 @@ var DPM = (function(){
   var A0 = 0.75 * Math.PI, SWEEP = 1.5 * Math.PI;      // 0% in basso a sinistra, 100% in basso a destra: 270 gradi
   var LIGHT = -3 * Math.PI / 4;                        // la luce arriva da in alto a sinistra
   var data = {level: null, text: '', plugged: false, nd: '--', watt: null, temp: null};
-  var VENT_Y = .575, WHEEL_Y = .70;                    // altezza delle bocchette e dei volantini (in larghezze del disegno)
+  var VENT_Y = .645, WHEEL_Y = .735, MID_Y = .78, FOOT_Y = .865, TUBE_X = .13;   // tubi (in larghezze del disegno): bocchetta, volantino, collare di mezzo, collare in basso e distanza dal bordo; stanno sulla placca, fra il quadrante e il bordo
   var W = 0, H = 0, D = 0, OX = 0, OY = 0;             // canvas, quadrante, posizione del quadrante
   var GEMS = [], back = null, base = null, hub = null, gears = [], puff = null, wheelSp = null, mv = null, glass = null, fog = null;
   var cur = 0, target = 0, vel = 0, tre = 0;           // lancetta: posizione, velocità (molla con un po' di inerzia), tremolio
   var raf = 0, prev = 0, lastDraw = 0, clock = 0, inView = true, frozen = false, keep = false;
   var parts = [], queue = [], ventPhase = -1, ventTh = 1, ventSide = 0, contAcc = [0, 0], wheelKick = [0, 0], wheelAng = [0, 0];
   var tS = null, cracks = null, puffCount = 0;                        // temperatura "addolcita" (gradi) che guida vapore, crepe e tremolio; sprite delle crepe
-  var spCur = 4, spTarget = 4;
+  var spCur = 9, spTarget = 9, colAmt = 0, colAcc = [0, 0];     // velocità degli ingranaggi; colonna di vapore in carica (0-1, sale e scende piano) e il suo conteggio per tubo
   var reduce = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : {matches: false};
-  var MAXP = 40, FRAME = 33;
+  var MAXP = 40, MAXC = 130, ncol = 0, FRAME = 33;     // massimo di particelle degli sbuffi e, a parte, della colonna in carica
 
   function on(){ return document.documentElement.dataset.theme === 'dieselpunk'; }
   function css(n, d){ var v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v || d; }
@@ -1830,6 +1870,15 @@ var DPM = (function(){
     brushRect(g, x0, y - h / 2, w, h, rnd, 8, false);
     var r = Math.max(1.4, h * .22); rivet(g, x0 + w * .18, y, r); rivet(g, x0 + w * .5, y, r); rivet(g, x0 + w * .82, y, r);
   }
+  // piastra di base imbullonata sotto il tubo: il tubo poggia e non sta più in aria
+  function foot(g, x, y, w, rnd){
+    var h = .026 * W, x0 = x - w / 2, e = Math.max(1, h * .12);
+    g.save(); shadowOn(g, W * .01, .65);
+    g.fillStyle = lin(g, 0, y, 0, y + h, [0, '#c9ab62', .3, '#8f7230', 1, '#2e2106']); g.fillRect(x0, y, w, h); shadowOff(g); g.restore();
+    g.fillStyle = 'rgba(255,248,215,.25)'; g.fillRect(x0, y, w, e); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(x0, y + h - e, w, e);
+    brushRect(g, x0, y, w, h, rnd, 8, false);
+    var r = Math.max(1.5, h * .2); rivet(g, x0 + w * .13, y + h / 2, r); rivet(g, x0 + w * .87, y + h / 2, r);
+  }
   function nozzle(g, x, y, w){
     var tw = w * .86, h = .02 * W;
     g.save(); shadowOn(g, W * .008, .55);
@@ -1864,28 +1913,26 @@ var DPM = (function(){
     for (i = 0; i < 12; i++){ var rx = sx + sw * rnd(), ry = sy + sh * (.55 + .45 * rnd()), rs = W * (.02 + .04 * rnd()), rg = g.createRadialGradient(rx, ry, 0, rx, ry, rs); rg.addColorStop(0, 'rgba(110,64,28,.16)'); rg.addColorStop(1, 'rgba(110,64,28,0)'); g.fillStyle = rg; g.fillRect(rx - rs, ry - rs, 2 * rs, 2 * rs); }
     g.restore();
     // rivetti lungo i gradini (agli angoli e a metà dei lati)
-    var rr = Math.max(1.6, W * .0075), ins = W * .02, pts = [[.5, 0], [.5, 1], [0, .5], [1, .5], [.2, 0], [.8, 0], [.2, 1], [.8, 1], [0, .2], [0, .8], [1, .2], [1, .8]];
+    var rr = Math.max(1.6, W * .0075), ins = W * .02, pts = [[.5, 0], [.5, 1], [0, .5], [1, .5], [.2, 0], [.8, 0], [.2, 1], [.8, 1], [0, .2], [1, .2]];
     pts.forEach(function(p){ rivet(g, sx + ins + (sw - 2 * ins) * p[0], sy + ins + (sh - 2 * ins) * p[1], rr); });
-    for (i = 0; i < 4; i++){ var cx = i & 1 ? sx + sw - ins - st * 3 : sx + ins + st * 3, cy = i & 2 ? sy + sh - ins - st * 3 : sy + ins + st * 3; rivet(g, cx, cy, rr * 1.15); }
     // base a gradini sotto la struttura, con un piccolo rombo verde acqua al centro
     var by = sy + sh - W * .004, bw = .34 * W;
     for (i = 0; i < 2; i++){ var w2 = bw - i * .08 * W, y2 = by + i * .026 * W;
       g.save(); shadowOn(g, W * .01, .6); g.fillStyle = lin(g, 0, y2, 0, y2 + .028 * W, [0, '#2a3836', 1, '#10191a']); g.fillRect(W / 2 - w2 / 2, y2, w2, .03 * W); shadowOff(g); g.restore();
     }
     g.save(); shadowOn(g, W * .005, .5); diamond(g, W / 2, by + .026 * W, .02 * W, '#3fa391'); g.restore();
-    // gemme turchesi negli angoli bassi della struttura
-    gem(g, sx + .075 * W, sy + sh - .075 * W, .018 * W); gem(g, sx + sw - .075 * W, sy + sh - .075 * W, .018 * W);
-    GEMS = [[sx + .075 * W, sy + sh - .075 * W, .018 * W], [sx + sw - .075 * W, sy + sh - .075 * W, .018 * W]];
-    // tubi corti e spessi ai lati bassi: integrati nella struttura con flange; sopra il tubo una bocchetta di sfiato
-    var pw = .062 * W;
+    // gemme turchesi negli angoli alti della struttura (in basso ci sono i tubi)
+    var gxl = sx + ins + st * 3, gxr = sx + sw - ins - st * 3, gy = sy + ins + st * 3;
+    gem(g, gxl, gy, .018 * W); gem(g, gxr, gy, .018 * W);
+    GEMS = [[gxl, gy, .018 * W], [gxr, gy, .018 * W]];
+    // tubi corti ai lati bassi, SOPRA la placca nello spazio fra il quadrante e il bordo (non più a cavallo del bordo): bocchetta di sfiato in cima, collari, base imbullonata in basso
+    var pw = .048 * W;
     for (s = 0; s < 2; s++){
-      var x = (s ? .955 : .045) * W, edge = s ? sx + sw : sx;
-      var bx0 = Math.min(x, edge), bw2 = Math.abs(edge - x) + (s ? .0 : .0), bh = .034 * W, yb = .8 * W;
-      g.save(); shadowOn(g, W * .01, .6); g.fillStyle = lin(g, 0, yb - bh / 2, 0, yb + bh / 2, [0, '#b98457', .35, '#8a5a2f', .8, '#3d2410', 1, '#26150a']); g.fillRect(bx0, yb - bh / 2, bw2, bh); shadowOff(g); g.restore();
-      brushRect(g, bx0, yb - bh / 2, bw2, bh, rnd, 12, false);
-      pipeShort(g, x, VENT_Y * W + .02 * W, .875 * W, pw, rnd);
-      flange(g, x, VENT_Y * W + .022 * W, pw * 1.35, rnd); flange(g, x, .875 * W, pw * 1.45, rnd);
-      flange(g, x, yb, pw * 1.25, rnd);
+      var x = (s ? 1 - TUBE_X : TUBE_X) * W;
+      pipeShort(g, x, VENT_Y * W + .02 * W, FOOT_Y * W, pw, rnd);
+      flange(g, x, VENT_Y * W + .022 * W, pw * 1.35, rnd); flange(g, x, FOOT_Y * W, pw * 1.45, rnd);
+      flange(g, x, MID_Y * W, pw * 1.25, rnd);
+      foot(g, x, (FOOT_Y + .011) * W, pw * 2.1, rnd);
       nozzle(g, x, VENT_Y * W, pw);
     }
     // profilo di altezze: placca a tre gradini, tubi tondi, flange, base, gemme: la luce da in alto a sinistra fa smussi, ombre e lucido veri al posto dei filetti disegnati
@@ -1896,22 +1943,22 @@ var DPM = (function(){
     stepPath(hg, sx + k2, sy + k2, sw - 2 * k2, sh - 2 * k2, st, 3); hg.fillStyle = hgray(.78); hg.fill();
     for (i = 0; i < 2; i++){ var w3 = bw - i * .08 * W, y3 = by + i * .026 * W; hg.fillStyle = hgray(.4 + .1 * i); hg.fillRect(W / 2 - w3 / 2, y3, w3, .03 * W); }
     for (s = 0; s < 2; s++){
-      var x4 = (s ? .955 : .045) * W, e4 = s ? sx + sw : sx, bx4 = Math.min(x4, e4), bw4 = Math.abs(e4 - x4), bh4 = .034 * W, yb4 = .8 * W;
-      hg.fillStyle = lin(hg, 0, yb4 - bh4 / 2, 0, yb4 + bh4 / 2, [0, hgray(.55), .5, hgray(.98), 1, hgray(.55)]); hg.fillRect(bx4, yb4 - bh4 / 2, bw4, bh4);
-      hg.fillStyle = lin(hg, x4 - pw / 2, 0, x4 + pw / 2, 0, [0, hgray(.6), .5, hgray(1), 1, hgray(.6)]); hg.fillRect(x4 - pw / 2, VENT_Y * W + .02 * W, pw, .875 * W - VENT_Y * W - .02 * W);
-      [VENT_Y * W + .022 * W, .875 * W, yb4].forEach(function(fy, fi){ var fw = pw * (fi === 0 ? 1.35 : fi === 1 ? 1.45 : 1.25); hg.fillStyle = lin(hg, x4 - fw / 2, 0, x4 + fw / 2, 0, [0, hgray(.8), .5, hgray(1), 1, hgray(.8)]); hg.fillRect(x4 - fw / 2, fy - .011 * W, fw, .022 * W); });
+      var x4 = (s ? 1 - TUBE_X : TUBE_X) * W;
+      hg.fillStyle = lin(hg, x4 - pw / 2, 0, x4 + pw / 2, 0, [0, hgray(.6), .5, hgray(1), 1, hgray(.6)]); hg.fillRect(x4 - pw / 2, VENT_Y * W + .02 * W, pw, FOOT_Y * W - VENT_Y * W - .02 * W);
+      [VENT_Y * W + .022 * W, FOOT_Y * W, MID_Y * W].forEach(function(fy, fi){ var fw = pw * (fi === 0 ? 1.35 : fi === 1 ? 1.45 : 1.25); hg.fillStyle = lin(hg, x4 - fw / 2, 0, x4 + fw / 2, 0, [0, hgray(.8), .5, hgray(1), 1, hgray(.8)]); hg.fillRect(x4 - fw / 2, fy - .011 * W, fw, .022 * W); });
+      hg.fillStyle = hgray(.72); hg.fillRect(x4 - pw * 1.05, (FOOT_Y + .011) * W, pw * 2.1, .026 * W);
     }
-    [[sx + .075 * W, sy + sh - .075 * W], [sx + sw - .075 * W, sy + sh - .075 * W]].forEach(function(p){ var gr = hg.createRadialGradient(p[0], p[1], 0, p[0], p[1], .026 * W); gr.addColorStop(0, hgray(1)); gr.addColorStop(.6, hgray(.9)); gr.addColorStop(1, hgray(.7)); hg.beginPath(); hg.arc(p[0], p[1], .026 * W, 0, TAU); hg.fillStyle = gr; hg.fill(); });
+    [[gxl, gy], [gxr, gy]].forEach(function(p){ var gr = hg.createRadialGradient(p[0], p[1], 0, p[0], p[1], .026 * W); gr.addColorStop(0, hgray(1)); gr.addColorStop(.6, hgray(.9)); gr.addColorStop(1, hgray(.7)); hg.beginPath(); hg.arc(p[0], p[1], .026 * W, 0, TAU); hg.fillStyle = gr; hg.fill(); });
     pts.forEach(function(p){ var rx2 = sx + ins + (sw - 2 * ins) * p[0], ry2 = sy + ins + (sh - 2 * ins) * p[1], gr = hg.createRadialGradient(rx2, ry2, 0, rx2, ry2, rr); gr.addColorStop(0, hgray(1)); gr.addColorStop(1, hgray(.86)); hg.beginPath(); hg.arc(rx2, ry2, rr, 0, TAU); hg.fillStyle = gr; hg.fill(); });
     DPM.materialize(c, {height: hc, bevel: Math.max(1, Math.round(.003 * W)), depth: .035 * W, grain: .5, mottle: .5, spec: .38, shin: 18, gs: W / 400});
     // tubi metallici: luce cilindrica (bordi scuri, striscia di riflesso stretta a sinistra, calore di rimbalzo a destra), ossidazione ai raccordi e piccoli graffi
     for (s = 0; s < 2; s++){
-      var tx = (s ? .955 : .045) * W, ty0 = VENT_Y * W + .02 * W, ty1 = .875 * W, tw = pw;
+      var tx = (s ? 1 - TUBE_X : TUBE_X) * W, ty0 = VENT_Y * W + .02 * W, ty1 = FOOT_Y * W, tw = pw;
       g.save(); g.beginPath(); g.rect(tx - tw / 2, ty0, tw, ty1 - ty0); g.clip();
       g.fillStyle = lin(g, tx - tw / 2, 0, tx + tw / 2, 0, [0, 'rgba(0,0,0,.5)', .12, 'rgba(0,0,0,.08)', .28, 'rgba(255,238,205,.34)', .36, 'rgba(255,238,205,.05)', .7, 'rgba(0,0,0,.14)', .88, 'rgba(255,150,80,.12)', 1, 'rgba(0,0,0,.55)']);
       g.fillRect(tx - tw / 2, ty0, tw, ty1 - ty0);
       for (i = 0; i < 30; i++){ var ky = ty0 + rnd() * (ty1 - ty0), kl = tw * (.15 + .5 * rnd()), kx = tx - tw / 2 + rnd() * (tw - kl); g.strokeStyle = rnd() < .5 ? 'rgba(255,240,205,.12)' : 'rgba(0,0,0,.25)'; g.lineWidth = Math.max(.5, W * .0009); g.beginPath(); g.moveTo(kx, ky); g.lineTo(kx + kl, ky + W * .002 * (rnd() - .5)); g.stroke(); }
-      [ty0, ty1, .8 * W].forEach(function(fy){ var vg2 = g.createLinearGradient(0, fy - .03 * W, 0, fy + .03 * W); vg2.addColorStop(0, 'rgba(79,170,140,0)'); vg2.addColorStop(.5, 'rgba(79,170,140,.14)'); vg2.addColorStop(1, 'rgba(79,170,140,0)'); g.fillStyle = vg2; g.fillRect(tx - tw / 2, fy - .03 * W, tw, .06 * W); });
+      [ty0, ty1, MID_Y * W].forEach(function(fy){ var vg2 = g.createLinearGradient(0, fy - .03 * W, 0, fy + .03 * W); vg2.addColorStop(0, 'rgba(79,170,140,0)'); vg2.addColorStop(.5, 'rgba(79,170,140,.14)'); vg2.addColorStop(1, 'rgba(79,170,140,0)'); g.fillStyle = vg2; g.fillRect(tx - tw / 2, fy - .03 * W, tw, .06 * W); });
       g.restore();
       // sotto le flange il tubo getta un'ombra morbida sulla placca
       g.save(); g.globalCompositeOperation = 'multiply'; var sg2 = g.createLinearGradient(0, ty1, 0, ty1 + .02 * W); sg2.addColorStop(0, 'rgba(0,0,0,.35)'); sg2.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sg2; g.fillRect(tx - tw * .7, ty1, tw * 1.4, .02 * W); g.restore();
@@ -1992,7 +2039,7 @@ var DPM = (function(){
     return true;
   }
 
-  // ---- Vapore: a sbuffi, mai continuo. Ogni sbuffo è un gruppetto di particelle morbide che salgono, si allargano e svaniscono.
+  // ---- Vapore: a sbuffi (caricatore scollegato) oppure, in carica, una colonna continua e alta da ciascun tubo (emitCol). Ogni sbuffo è un gruppetto di particelle morbide che salgono, si allargano e svaniscono.
   function load(){
     var w = data.watt === null ? 0 : clamp((Math.abs(data.watt) - 5) / 20, 0, 1), t = data.temp === null ? 0 : clamp((data.temp - 32) / 12, 0, 1);
     return Math.max(w, t);
@@ -2019,14 +2066,22 @@ var DPM = (function(){
     });
   }
   function emit(q){
-    if (parts.length >= MAXP) return;
-    var u = W / 1000, x = (q.side ? .955 : .045) * W + (Math.random() - .5) * 8 * u, y = (VENT_Y - .012) * W;
-    parts.push({x: x, y: y, vx: (q.side ? -1 : 1) * (22 + 26 * Math.random()) * u + (Math.random() - .5) * 14 * u, vy: -(q.big ? 150 : 100) * u * (.75 + .5 * Math.random()),
+    if (parts.length - ncol >= MAXP) return;
+    var u = W / 1000, x = (q.side ? 1 - TUBE_X : TUBE_X) * W + (Math.random() - .5) * 8 * u, y = (VENT_Y - .012) * W;
+    parts.push({x: x, y: y, vx: (q.side ? 1 : -1) * (22 + 26 * Math.random()) * u + (Math.random() - .5) * 14 * u, vy: -(q.big ? 150 : 100) * u * (.75 + .5 * Math.random()),
       age: 0, life: (q.big ? 4.2 : 3.4) * (.8 + .4 * Math.random()), r0: (13 + 4 * Math.random()) * u * q.sz, r1: (42 + 16 * Math.random()) * u * q.sz, a0: q.a0 || (q.big ? .8 : .65), ph: Math.random() * TAU});
+  }
+  // Colonna di vapore in carica: getto continuo e stretto che sale dritto e alto da ciascun tubo (le particelle sono piccole, numerose e poco frenate)
+  function emitCol(sd){
+    if (ncol >= MAXC) return;
+    ncol++;
+    var u = W / 1000, x = (sd ? 1 - TUBE_X : TUBE_X) * W + (Math.random() - .5) * 6 * u;
+    parts.push({x: x, y: (VENT_Y - .012) * W, vx: (sd ? 1 : -1) * (5 + 6 * Math.random()) * u, vy: -(250 + 60 * Math.random()) * u, age: 0, life: 4.3 * (.85 + .3 * Math.random()),
+      r0: (13 + 3 * Math.random()) * u, r1: (32 + 8 * Math.random()) * u, a0: .26 * (.8 + .4 * Math.random()), ph: Math.random() * TAU, col: true});
   }
   function stepSim(dt){
     clock += dt;
-    var tgt = data.plugged ? 16 + 8 * load() : 4;
+    var tgt = data.plugged ? 16 + 8 * load() : 9 + 4 * load();      // scollegato girano più veloci di prima (erano 4), in carica come prima
     spTarget = tgt; spCur += (spTarget - spCur) * (1 - Math.exp(-dt / 1.1));
     var i;
     gears[0].ang += gears[0].dir * spCur * Math.PI / 180 * dt;
@@ -2038,18 +2093,25 @@ var DPM = (function(){
     if (data.temp !== null) tS = tS === null ? data.temp : tS + clamp((data.temp - tS) * (1 - Math.exp(-dt / 4)), -1.2 * dt, 1.2 * dt);
     var T = temp(), cl = contLight(T), ch = contHeavy(T);
     if (ventPhase < 0){ ventPhase = .3 + .4 * Math.random(); ventTh = 1; }
-    ventPhase += puffRate(T) * (1 - cl) * dt;
+    ventPhase += puffRate(T) * (1 - cl) * (1 - colAmt) * dt;      // in carica c'è la colonna: niente sbuffi in più
     if (ventPhase >= ventTh){ vent('puff'); ventPhase = 0; ventTh = .85 + .3 * Math.random(); }
     // vapore continuo e leggero dai due tubi (più fitto, grande e opaco da 40 °C)
     for (var sd = 0; sd < 2; sd++){
       contAcc[sd] += (3 * cl + 6 * ch) * dt;
       while (contAcc[sd] >= 1){ contAcc[sd] -= 1; emit({side: sd, sz: .9 + .8 * ch, big: false, a0: .2 + .3 * ch}); }
     }
+    colAmt += ((data.plugged ? 1 : 0) - colAmt) * (1 - Math.exp(-dt / (data.plugged ? .5 : 1.2)));
+    if (colAmt < .004) colAmt = 0;
+    for (sd = 0; sd < 2; sd++){
+      colAcc[sd] += 16 * colAmt * dt;
+      while (colAcc[sd] >= 1){ colAcc[sd] -= 1; emitCol(sd); }
+    }
     for (i = queue.length - 1; i >= 0; i--) if (queue[i].at <= clock){ emit(queue[i]); queue.splice(i, 1); }
     for (i = parts.length - 1; i >= 0; i--){
       var p = parts[i]; p.age += dt;
-      if (p.age >= p.life){ parts.splice(i, 1); continue; }
-      p.vy *= Math.exp(-2.2 * dt); p.vx *= Math.exp(-1.4 * dt); p.vx += Math.sin(clock * 2.3 + p.ph) * 14 * (W / 1000) * dt;
+      if (p.age >= p.life){ if (p.col) ncol--; parts.splice(i, 1); continue; }
+      if (p.col){ p.vy *= Math.exp(-.55 * dt); p.vx *= Math.exp(-1 * dt); p.vx += Math.sin(clock * 1.7 + p.ph) * 4 * (W / 1000) * dt; }
+      else { p.vy *= Math.exp(-2.2 * dt); p.vx *= Math.exp(-1.4 * dt); p.vx += Math.sin(clock * 2.3 + p.ph) * 14 * (W / 1000) * dt; }
       p.x += p.vx * dt; p.y += p.vy * dt;
     }
     for (i = 0; i < 2; i++){ wheelKick[i] = Math.max(0, wheelKick[i] - dt * 1.1); wheelAng[i] += wheelKick[i] * 5 * dt * (i ? -1 : 1); }
@@ -2084,7 +2146,7 @@ var DPM = (function(){
     });
     ctx.drawImage(back, 0, 0);
     // volantini sui tubi: si muovono un poco a ogni sbuffo
-    for (i = 0; i < 2; i++){ var wh = wheelSp.width / 2; ctx.save(); ctx.translate((i ? .955 : .045) * W, WHEEL_Y * W); ctx.rotate(wheelAng[i]); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = .008 * W; ctx.shadowOffsetX = .004 * W; ctx.shadowOffsetY = .007 * W; ctx.drawImage(wheelSp, -wh, -wh); ctx.restore(); }
+    for (i = 0; i < 2; i++){ var wh = wheelSp.width / 2; ctx.save(); ctx.translate((i ? 1 - TUBE_X : TUBE_X) * W, WHEEL_Y * W); ctx.rotate(wheelAng[i]); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = .008 * W; ctx.shadowOffsetX = .004 * W; ctx.shadowOffsetY = .007 * W; ctx.drawImage(wheelSp, -wh, -wh); ctx.restore(); }
     // quadrante
     ctx.save(); ctx.translate(OX, OY);
     ctx.drawImage(base, 0, 0);
@@ -2215,7 +2277,7 @@ var DPM = (function(){
     rates: function(T){ return {puff: puffRate(T), cont: contLight(T), heavy: contHeavy(T), crack: crackAmt(T)}; },
     freeze: function(f, k){ frozen = !!f; keep = !!k; if (frozen && raf){ cancelAnimationFrame(raf); raf = 0; } tre = 0; if (on()){ go(); } },
     state: function(){
-      return {cur: cur, target: target, size: W, w: W, h: H, dial: D, ox: OX, oy: OY, animating: !!raf, vel: vel, tremor: tre, particles: parts.length, queued: queue.length, load: load(), interval: null,
+      return {cur: cur, target: target, size: W, w: W, h: H, dial: D, ox: OX, oy: OY, animating: !!raf, vel: vel, tremor: tre, particles: parts.length, column: colAmt, colPts: parts.filter(function(q){ return q.col; }).map(function(q){ return [q.x, q.y]; }), colTop: parts.reduce(function(m, q){ return q.col ? Math.min(m, q.y) : m; }, 1e9), queued: queue.length, load: load(), interval: null,
         puffs: puffCount, nextVent: nextVentIn(), nextPress: 0, temp: temp(), cont: contLight(temp()), heavy: contHeavy(temp()), crack: crackAmt(temp()), puffRate: puffRate(temp()), clock: clock, speed: spCur, gears: gears.map(function(g){ return {n: g.n, ang: g.ang, cx: g.cx, cy: g.cy, ro: g.ro, rr: g.rr, rp: g.rp}; }), wheel: wheelAng.slice()};
     }
   };
@@ -2795,6 +2857,73 @@ try {
   var h = (location.hash || '').slice(1);
   var first = tabs.filter(function(x){ return x.dataset.tab === h; })[0];
   if (h && first) openTab(first, 0);
+})();
+
+// ---- Pixel: batteria in pixel art (solo con il tema Pixel). Griglia di 60x19 celle disegnata in un canvas piccolo e ingrandita senza sfumature, con un numero intero
+// di pixel dello schermo per cella. Dieci segmenti come i punti vita: verde, giallo da 50% in giù, rosso da 20% in giù; in carica lampeggia il segmento successivo
+// e compare il fulmine; sotto il 20% e scarica il bordo lampeggia in rosso. Le animazioni girano solo con il tema attivo e la pagina visibile (3 volte al secondo), mai con "riduci animazioni".
+(function(){
+  var cv = document.getElementById('pxbat'), root = document.documentElement;
+  if (!cv) return;
+  var GW = 60, GH = 19, NS = 10, g = cv.getContext('2d'), lvl = null, chg = false, ph = 0, timer = 0, K = 0;
+  var reduce = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : {matches: false};
+  var BOLT = ['....##.', '...##..', '..##...', '.######', '..####.', '...##..', '..##...', '.##....', '##.....'];
+  function on(){ return root.dataset.theme === 'pixel'; }
+  function px(x, y, w, h, c){ g.fillStyle = c; g.fillRect(x, y, w, h); }
+  function tone(l){ return l <= 20 ? ['#ff8a8a', '#ff4d4d', '#b01e2a'] : l <= 50 ? ['#fff08a', '#ffd23f', '#c9930a'] : ['#9dffb0', '#3ddc57', '#1e9e3a']; }
+  function draw(){
+    g.clearRect(0, 0, GW, GH);
+    var n = lvl === null ? 0 : lvl > 0 ? Math.max(1, Math.min(NS, Math.ceil(lvl / 10))) : 0, low = lvl !== null && lvl <= 20 && !chg, blink = !reduce.matches && (ph & 1) === 0;
+    var x0 = 1, y0 = 2, bw = 55, bh = 15, edge = low && !blink && !reduce.matches ? '#ff4d4d' : '#f6f3ff', i, c;
+    // ombra dura sotto e a destra
+    px(x0 + 1, y0 + 1, bw, bh, 'rgba(0,0,0,.45)'); px(x0 + bw + 1, y0 + 5, 3, 7, 'rgba(0,0,0,.45)');
+    // corpo: bordo spesso 2 celle con gli angoli smussati, polo a destra
+    px(x0, y0, bw, bh, edge); px(x0 + bw, y0 + 4, 3, 7, edge);
+    [[x0, y0], [x0 + bw - 1, y0], [x0, y0 + bh - 1], [x0 + bw - 1, y0 + bh - 1]].forEach(function(p){ g.clearRect(p[0], p[1], 1, 1); });
+    px(x0 + 2, y0 + 2, bw - 4, bh - 4, '#0b0a1f'); px(x0 + 2, y0 + 2, bw - 4, 1, '#16143a');
+    if (edge === '#f6f3ff'){ px(x0 + 1, y0 + bh - 1, bw - 2, 1, '#b9b4ee'); px(x0 + bw + 2, y0 + 5, 1, 5, '#b9b4ee'); }   // ombra sul bordo basso e sul polo
+    // segmenti
+    c = lvl === null ? ['#6e69b4', '#4a4499', '#2f2b6e'] : tone(lvl);
+    for (i = 0; i < NS; i++){
+      var sx = 4 + i * 5, sy = 5;
+      if (i < n){ px(sx, sy, 4, 9, c[1]); px(sx, sy, 4, 1, c[0]); px(sx, sy, 1, 9, c[0]); px(sx, sy + 7, 4, 2, c[2]); }
+      else if (chg && i === n && (reduce.matches || blink)){ px(sx, sy, 4, 9, '#5ce1ff'); px(sx, sy, 4, 1, '#c8f6ff'); px(sx, sy + 7, 4, 2, '#1d8fb0'); }
+      else { px(sx, sy, 4, 9, '#26235f'); px(sx, sy, 4, 1, '#34307a'); px(sx, sy + 8, 4, 1, '#1b1946'); }
+    }
+    // fulmine al centro mentre carica: giallo con la punta chiara, ombra dura a destra e sotto (senza contorno, così non taglia i segmenti)
+    if (chg && (reduce.matches || (ph % 4) !== 3)){
+      var bx = 25, by = 5, r, q;
+      for (r = 0; r < BOLT.length; r++) for (q = 0; q < 7; q++) if (BOLT[r].charAt(q) === '#') px(bx + q + 1, by + r + 1, 1, 1, 'rgba(11,10,31,.8)');
+      for (r = 0; r < BOLT.length; r++) for (q = 0; q < 7; q++) if (BOLT[r].charAt(q) === '#') px(bx + q, by + r, 1, 1, r < 4 ? '#fff6a8' : '#ffd23f');
+    }
+  }
+  function size(){
+    if (!on()) return;
+    var par = cv.parentNode, cs = par ? getComputedStyle(par) : null, dpr = window.devicePixelRatio || 1;
+    var avail = par ? par.clientWidth - (cs ? parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) : 0) : 0;
+    var k = Math.max(1, Math.min(Math.floor(avail * dpr / GW), Math.floor(8 * dpr)));
+    if (k === K && cv.width === GW) return;
+    K = k; cv.width = GW; cv.height = GH; cv.style.width = (GW * k / dpr) + 'px'; cv.style.height = (GH * k / dpr) + 'px';
+    draw();
+  }
+  function stop(){ if (timer){ clearInterval(timer); timer = 0; } }
+  function go(){
+    stop();
+    if (!on() || document.hidden || reduce.matches) return;
+    var low = lvl !== null && lvl <= 20 && !chg;
+    if (chg || low) timer = setInterval(function(){ ph++; draw(); }, 330);
+  }
+  window.pxbat = {
+    set: function(l, c){ lvl = typeof l === 'number' && isFinite(l) ? Math.max(0, Math.min(100, l)) : null; chg = !!c; if (on()){ size(); draw(); go(); } },
+    theme: function(){ size(); draw(); go(); },
+    state: function(){ return {level: lvl, charging: chg, ph: ph, k: K, w: cv.width, h: cv.height, css: cv.style.width, running: !!timer}; },
+    step: function(n){ ph += n || 1; draw(); },
+    stop: stop
+  };
+  new MutationObserver(function(){ window.pxbat.theme(); }).observe(root, {attributes: true, attributeFilter: ['data-theme']});
+  window.addEventListener('resize', function(){ K = 0; size(); });
+  document.addEventListener('visibilitychange', go);
+  if (window.gaugeData) window.pxbat.set(window.gaugeData.level, window.gaugeData.plugged);
 })();
 </script>
 </body>

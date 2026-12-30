@@ -23,6 +23,17 @@ final class TileFormat {
         return String.format(locale, "%.1f °C", tenths / 10f);
     }
 
+    /**
+     * Quale icona della batteria mostrare: 0 = con il fulmine (caricatore collegato), 1..5 = livello (fino a 10%, 30%, 55%, 80%, oltre).
+     * Se il livello non si legge (scala mancante) vale il riempimento a metà (4).
+     */
+    static int iconStep(int level, int scale, boolean plugged) {
+        if (plugged) return 0;
+        if (level < 0 || scale <= 0) return 4;
+        int pct = Math.min(100, level * 100 / scale);
+        return pct <= 10 ? 1 : pct <= 30 ? 2 : pct <= 55 ? 3 : pct <= 80 ? 4 : 5;
+    }
+
     /** Sotto il titolo: stato e temperatura, per esempio "In carica · 28,4 °C". */
     static String subtitle(String state, String temp) {
         if (temp == null || temp.isEmpty()) return state;
