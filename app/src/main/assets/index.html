@@ -2946,7 +2946,7 @@ try {
   if (!cv || !hdr) return;
   var g = cv.getContext('2d'), T = 8, FPS = 30, DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
   var reduce = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : {matches: false};
-  var tc = 0, tr = 0, K = 0, wall = [], dots = [], left = 0, timer = 0, f = 0, power = 0, flash = 0, stat = null, rnd = null, hero = null, foes = [], homes = [], key = '';
+  var away = false, tc = 0, tr = 0, K = 0, wall = [], dots = [], left = 0, timer = 0, f = 0, power = 0, flash = 0, stat = null, rnd = null, hero = null, foes = [], homes = [], key = '';
   var HERO = [
     ['...yy...', '...yy...', '..yyyy..', 'yyywwyyy', 'yyywwyyy', '..yyyy..', '...yy...', '...yy...'],
     ['y..yy..y', '.y.yy.y.', '..yyyy..', 'yyywwyyy', 'yyywwyyy', '..yyyy..', '.y.yy.y.', 'y..yy..y']];
@@ -3136,7 +3136,7 @@ try {
   function stop(){ if (timer){ clearInterval(timer); timer = 0; } }
   function go(){
     stop();
-    if (!on() || document.hidden || reduce.matches || !tc) return;
+    if (!on() || document.hidden || reduce.matches || !tc || away) return;
     timer = setInterval(function(){ tick(); draw(); }, Math.round(1000 / FPS));
   }
   // 30 (predefinito) o 60 fotogrammi al secondo; i contatori in fotogrammi si riscalano, così niente cambia di velocità né di durata
@@ -3158,7 +3158,7 @@ try {
   window.pxmaze = {
     theme: function(){ if (!on()){ stop(); return; } setup(false); draw(); go(); },
     state: function(){
-      return {tc: tc, tr: tr, k: K, w: cv.width, h: cv.height, css: [cv.style.width, cv.style.height, cv.style.left, cv.style.top], frame: f, running: !!timer, fps: FPS, dots: left, power: power, flash: flash,
+      return {tc: tc, tr: tr, k: K, w: cv.width, h: cv.height, css: [cv.style.width, cv.style.height, cv.style.left, cv.style.top], frame: f, running: !!timer, away: away, fps: FPS, dots: left, power: power, flash: flash,
         hero: hero && {x: hero.x, y: hero.y, dx: hero.dx, dy: hero.dy, inv: hero.inv}, foes: foes.map(function(e){ return {x: e.x, y: e.y, dx: e.dx, dy: e.dy, pause: e.pause, back: e.back, scared: scared(e)}; })};
     },
     maze: function(){ return wall.map(function(r){ return r.join(''); }); },
@@ -3172,10 +3172,12 @@ try {
   new MutationObserver(function(){ window.pxmaze.theme(); }).observe(root, {attributes: true, attributeFilter: ['data-theme']});
   window.addEventListener('resize', function(){ window.pxmaze.theme(); });
   document.addEventListener('visibilitychange', go);
-  // con la testata ridotta (si scorre) il labirinto si abbassa, così il titolo piccolo si legge bene
+  // scorrendo, la testata si riduce e il labirinto sparisce del tutto (entro il 40% della riduzione) e si ferma; tornando in cima riappare e riparte
   function fade(){
-    var hx = parseFloat(getComputedStyle(root).getPropertyValue('--hx')) || 220, p = Math.min(1, Math.max(0, window.scrollY) / Math.max(1, hx - 60));
-    cv.style.opacity = (1 - 0.6 * p).toFixed(2);
+    var hx = parseFloat(getComputedStyle(root).getPropertyValue('--hx')) || 220, p = Math.min(1, Math.max(0, window.scrollY) / Math.max(1, hx - 60)), op = Math.max(0, 1 - p / 0.4), gone = op <= 0;
+    cv.style.opacity = op.toFixed(2);
+    cv.style.visibility = gone ? 'hidden' : 'visible';
+    if (gone !== away){ away = gone; go(); if (!gone) draw(); }
   }
   window.addEventListener('scroll', fade, {passive: true});
   window.addEventListener('resize', fade);

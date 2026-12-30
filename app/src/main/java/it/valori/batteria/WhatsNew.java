@@ -32,6 +32,11 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(55, "3.4.1",
+                    new String[]{
+                            "Tema Pixel: quando scorri, il labirinto dietro il titolo sparisce del tutto (e si ferma), così il titolo piccolo si legge bene; torna e riparte quando torni in cima."},
+                    new String[]{
+                            "Pixel theme: when you scroll, the maze behind the title now disappears completely (and stops) so the small title reads clearly; it comes back and restarts when you return to the top."}),
             new Entry(54, "3.4.0",
                     new String[]{
                             "Tema Pixel: dietro il titolo c'è ora un labirinto in pixel art. Una scintilla mangia i puntini di energia da sola e scappa da tre scarabei; coi bolt gialli agli angoli può rincorrerli per qualche secondo. In Dettagli, Aspetto, puoi scegliere 30 (di base) o 60 fotogrammi al secondo. Si ferma con l'app in secondo piano e con «Riduci animazioni» di Android."},

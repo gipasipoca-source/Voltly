@@ -1,6 +1,9 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.4.0 (versionCode 54). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.4.1 (versionCode 55). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.4.1
+- Tema Pixel: quando scorri, il labirinto dietro il titolo sparisce del tutto (e si ferma), così il titolo piccolo si legge bene; torna e riparte quando torni in cima.
 
 ## Novità della 3.4.0
 - Tema Pixel: dietro il titolo c'è ora un labirinto in pixel art. Una scintilla mangia i puntini di energia da sola e scappa da tre scarabei; coi bolt gialli agli angoli può rincorrerli per qualche secondo. In Dettagli, Aspetto, puoi scegliere 30 (di base) o 60 fotogrammi al secondo. Si ferma con l'app in secondo piano e con «Riduci animazioni» di Android.
