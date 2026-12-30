@@ -271,6 +271,17 @@ public class MainActivity extends Activity implements Runnable {
                 BatteryWidget.updateAll(MainActivity.this);
             }
 
+            /** Fotogrammi al secondo del labirinto del tema Pixel: 30 (predefinito) o 60. */
+            @JavascriptInterface
+            public int getPixelFps() {
+                return Theme.pixelFps(MainActivity.this);
+            }
+
+            @JavascriptInterface
+            public void setPixelFps(int fps) {
+                Theme.setPixelFps(MainActivity.this, fps);
+            }
+
             /** Vero se ora Android è in modalità scura (o il tema fisso è scuro): il Giornale sceglie da qui carta bianca o nera. */
             @JavascriptInterface
             public boolean isNight() {

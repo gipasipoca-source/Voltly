@@ -18,7 +18,9 @@ final class Theme {
     static final int DIESEL_BG = 0xFF0E1A1A;
     /** Sfondo del Pixel (blu notte): stesso valore della pagina (--bg). */
     static final int PIXEL_BG = 0xFF14122B;
-    private static final String PREFS = "settings", KEY = "theme";
+    private static final String PREFS = "settings", KEY = "theme", KEY_FPS = "pixelFps";
+    /** Fotogrammi al secondo del labirinto del tema Pixel: 30 (predefinito) o 60. */
+    static final int FPS_DEFAULT = 30, FPS_HIGH = 60;
 
     private Theme() {
     }
@@ -64,6 +66,21 @@ final class Theme {
 
     static void set(Context context, String theme) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, theme).apply();
+    }
+
+    /** Fotogrammi al secondo scelti per il labirinto del tema Pixel; un valore salvato che non è 30 o 60 conta come 30. */
+    static int pixelFps(Context context) {
+        int v = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_FPS, FPS_DEFAULT);
+        return validFps(v) ? v : FPS_DEFAULT;
+    }
+
+    static boolean validFps(int fps) {
+        return fps == FPS_DEFAULT || fps == FPS_HIGH;
+    }
+
+    static void setPixelFps(Context context, int fps) {
+        if (!validFps(fps)) return;
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_FPS, fps).apply();
     }
 
     static boolean amoled(Context context) {

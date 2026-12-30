@@ -32,6 +32,11 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(54, "3.4.0",
+                    new String[]{
+                            "Tema Pixel: dietro il titolo c'è ora un labirinto in pixel art. Una scintilla mangia i puntini di energia da sola e scappa da tre scarabei; coi bolt gialli agli angoli può rincorrerli per qualche secondo. In Dettagli, Aspetto, puoi scegliere 30 (di base) o 60 fotogrammi al secondo. Si ferma con l'app in secondo piano e con «Riduci animazioni» di Android."},
+                    new String[]{
+                            "Pixel theme: there is now a pixel-art maze behind the title. A spark eats the energy dots on its own and runs from three bugs; with the yellow bolts in the corners it can chase them for a few seconds. In Details, Appearance, you can pick 30 (default) or 60 frames per second. It stops when the app is in the background and with Android's \"Remove animations\"."}),
             new Entry(53, "3.3.1",
                     new String[]{
                             "Tema Pixel: il bordo bianco in alto della prima finestra di ogni scheda non è più coperto dalla testata; ora la finestra ha il suo profilo completo."},
