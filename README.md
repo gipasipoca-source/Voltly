@@ -19,6 +19,9 @@ Voltly is a free and open source Android app to check your phone's battery.
 - Updates from GitHub: manual check from the Details tab or automatic (on by default, every hour, when you open the app and in the background), with download and install inside the app; the automatic check can be turned off in Details
 - A what's new window after each update, and a reminder at the top of the app if you postpone an update or the news
 
+## What's new in 3.3.1
+- Pixel theme: the white edge at the top of the first window on each tab is no longer hidden under the header; the window now shows its full outline.
+
 ## What's new in 3.3.0
 - New Pixel theme in the style of retro video games: a pixel font, windows with stepped borders, key-style buttons, a pixel-art battery with segments like hit points and a bolt that blinks while charging, and a starry night background. Pick it in Details, among the themes. Other themes and the widget are unchanged.
 - The Futuristic theme has been removed: anyone using it goes back to Automatic.

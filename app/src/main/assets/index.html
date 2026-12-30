@@ -301,6 +301,7 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
 :root[data-theme=pixel] body{font-size:calc(var(--fp,1.5px)*8);line-height:1.5}
 :root[data-theme=pixel] body::before{content:'';position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;pointer-events:none;background:var(--star) 0 0/128px 128px repeat}
 :root[data-theme=pixel] #hdr{background:var(--star) 0 0/128px 128px repeat,var(--bg)}
+:root[data-theme=pixel] body{padding-top:calc(var(--hx) + var(--b) * 2)}   /* il bordo bianco delle finestre sta fuori dalla scheda: la testata non deve coprire quello in alto */
 :root[data-theme=pixel] #title{font-size:min(calc(var(--fh,2px)*16),calc((100vw - 16px)/12));color:var(--accent);text-shadow:var(--t) var(--t) 0 #000}
 :root[data-theme=pixel] #bar{font-size:calc(var(--fh,2px)*8);color:var(--accent);text-shadow:var(--fp,1.5px) var(--fp,1.5px) 0 #000}
 :root[data-theme=pixel] .card,:root[data-theme=pixel] .tile,:root[data-theme=pixel] .rem,:root[data-theme=pixel] .dlg{border-radius:0;background:var(--card);box-shadow:var(--win)}

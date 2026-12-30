@@ -1,6 +1,9 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.3.0 (versionCode 52). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.3.1 (versionCode 53). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.3.1
+- Tema Pixel: il bordo bianco in alto della prima finestra di ogni scheda non è più coperto dalla testata; ora la finestra ha il suo profilo completo.
 
 ## Novità della 3.3.0
 - Nuovo tema Pixel in stile videogioco retrò: font a pixel, finestre con bordi a gradini, pulsanti a tasto, batteria in pixel art con segmenti come i punti vita e il fulmine che lampeggia in carica, sfondo notte con le stelle. Si sceglie in Dettagli, tra i temi. Gli altri temi e il widget non cambiano.

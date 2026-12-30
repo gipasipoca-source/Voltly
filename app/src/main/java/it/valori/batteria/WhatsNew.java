@@ -32,6 +32,11 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(53, "3.3.1",
+                    new String[]{
+                            "Tema Pixel: il bordo bianco in alto della prima finestra di ogni scheda non è più coperto dalla testata; ora la finestra ha il suo profilo completo."},
+                    new String[]{
+                            "Pixel theme: the white edge at the top of the first window on each tab is no longer hidden under the header; the window now shows its full outline."}),
             new Entry(52, "3.3.0",
                     new String[]{
                             "Nuovo tema Pixel in stile videogioco retrò: font a pixel, finestre con bordi a gradini, pulsanti a tasto, batteria in pixel art con segmenti come i punti vita e il fulmine che lampeggia in carica, sfondo notte con le stelle. Si sceglie in Dettagli, tra i temi. Gli altri temi e il widget non cambiano.",
