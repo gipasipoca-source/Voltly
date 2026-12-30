@@ -1,6 +1,9 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.2.7 (versionCode 50). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.2.8 (versionCode 51). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.2.8
+- Dieselpunk: gli ingranaggi ai lati del manometro ora sono interi (prima i denti venivano tagliati dal bordo), si incastrano con un vero gioco tra i denti senza compenetrarsi, e la placca proietta un'ombra su di loro, così si vede che stanno dietro.
 
 ## Novità della 3.2.7
 - Dieselpunk: quadrante invecchiato con ombra interna e macchie d'ossido, gemme turchesi che pulsano durante la ricarica, un riflesso di luce che attraversa ogni tanto il vetro, lancetta con riflesso metallico, vetro con spessore e condensa con goccioline quando fa caldo, e schede con ombra interna per più profondità.

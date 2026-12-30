@@ -32,6 +32,11 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(51, "3.2.8",
+                    new String[]{
+                            "Dieselpunk: gli ingranaggi ai lati del manometro ora sono interi (prima i denti venivano tagliati dal bordo), si incastrano con un vero gioco tra i denti senza compenetrarsi, e la placca proietta un'ombra su di loro, così si vede che stanno dietro."},
+                    new String[]{
+                            "Dieselpunk: the gears at the sides of the gauge are now whole (their teeth used to be cut off by the edge), mesh with a real gap between the teeth without overlapping, and the plate casts a shadow on them so they clearly sit behind it."}),
             new Entry(50, "3.2.7",
                     new String[]{
                             "Dieselpunk: quadrante invecchiato con ombra interna e macchie d'ossido, gemme turchesi che pulsano durante la ricarica, un riflesso di luce che attraversa ogni tanto il vetro, lancetta con riflesso metallico, vetro con spessore e condensa con goccioline quando fa caldo, e schede con ombra interna per più profondità."},
