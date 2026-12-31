@@ -1461,7 +1461,7 @@ var DPM = (function(){
   var data = {level: null, text: '', plugged: false, nd: '--', watt: null, temp: null};
   var VENT_Y = .645, WHEEL_Y = .735, MID_Y = .78, FOOT_Y = .865, TUBE_X = .13;   // tubi (in larghezze del disegno): bocchetta, volantino, collare di mezzo, collare in basso e distanza dal bordo; stanno sulla placca, fra il quadrante e il bordo
   var W = 0, H = 0, D = 0, OX = 0, OY = 0;             // canvas, quadrante, posizione del quadrante
-  var GEMS = [], back = null, base = null, hub = null, gears = [], puff = null, wheelSp = null, mv = null, glass = null, fog = null;
+  var GEMS = [], back = null, base = null, hub = null, gears = [], puff = null, wheelSp = null, mv = null, glass = null, glare = null, spec = null, fog = null;
   var cur = 0, target = 0, vel = 0, tre = 0;           // lancetta: posizione, velocità (molla con un po' di inerzia), tremolio
   var raf = 0, prev = 0, lastDraw = 0, clock = 0, inView = true, frozen = false, keep = false;
   var parts = [], queue = [], ventPhase = -1, ventTh = 1, ventSide = 0, contAcc = [0, 0], wheelKick = [0, 0], wheelAng = [0, 0];
@@ -1640,6 +1640,24 @@ var DPM = (function(){
     var vg = g.createRadialGradient(m - .05 * S, m - .06 * S, R * .2, m, m, R);
     vg.addColorStop(0, 'rgba(190,230,225,.035)'); vg.addColorStop(.75, 'rgba(120,170,165,.02)'); vg.addColorStop(1, 'rgba(0,12,12,.3)');
     g.fillStyle = vg; g.fillRect(0, 0, S, S);
+    // 4) controriflesso in basso a destra: arco sottile e caldo, più debole
+    g.lineWidth = .006 * S; g.strokeStyle = lin(g, m + R, m + R, m, m, [0, 'rgba(255,225,170,.4)', 1, 'rgba(255,225,170,0)']); g.beginPath(); g.arc(m, m, .402 * S, Math.PI * .08, Math.PI * .36); g.stroke();
+    // 6) polvere e micrograffi sul vetro, quasi invisibili
+    var rn = rng(77); g.lineWidth = Math.max(.5, .0012 * S);
+    for (i = 0; i < 14; i++){ var a = rn() * TAU, r = rn() * R * .9, x2 = m + Math.cos(a) * r, y2 = m + Math.sin(a) * r, l = (.01 + .03 * rn()) * S, b = rn() * TAU;
+      g.strokeStyle = 'rgba(255,255,255,' + (.05 + .07 * rn()) + ')'; g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 + Math.cos(b) * l, y2 + Math.sin(b) * l); g.stroke(); }
+    // spessore del vetro: smusso sul bordo, chiaro dalla parte della luce e scuro dall'altra
+    g.lineWidth = .014 * S; g.strokeStyle = lin(g, m - R, m - R, m + R, m + R, [0, 'rgba(255,255,255,.4)', .45, 'rgba(255,255,255,.04)', .55, 'rgba(0,0,0,.04)', 1, 'rgba(0,0,0,.45)']);
+    g.beginPath(); g.arc(m, m, R - .007 * S, 0, TAU); g.stroke();
+    g.lineWidth = Math.max(.6, .002 * S); g.strokeStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.arc(m, m, R - .016 * S, Math.PI * .95, Math.PI * 1.55); g.stroke();
+    g.restore();
+    return c;
+  }
+  // Il grande riflesso curvo e la fascia: layer a parte, spostato in draw() in base all'inclinazione del telefono
+  function buildGlare(){
+    var S = D, c = layer(S), g = c.getContext('2d'), m = S / 2, R = .424 * S, i;
+    g.save(); g.beginPath(); g.arc(m, m, R, 0, TAU); g.clip();
+    // (si sposta con l'inclinazione del telefono: vedi draw)
     // 2) grande riflesso curvo: un segmento del disco in alto a sinistra, bordo interno morbido e leggermente curvo, chiaro vicino al bordo e trasparente verso il centro
     var a0 = Math.PI * 1.02, a1 = Math.PI * 1.6, rr0 = R * .96;
     g.beginPath(); g.arc(m, m, rr0, a0, a1);
@@ -1650,25 +1668,23 @@ var DPM = (function(){
     g.save(); g.translate(m - .02 * S, m - .02 * S); g.rotate(-.78);
     var dg = g.createLinearGradient(0, -.2 * S, 0, .2 * S); dg.addColorStop(0, 'rgba(255,255,255,0)'); dg.addColorStop(.4, 'rgba(255,255,255,.07)'); dg.addColorStop(.5, 'rgba(255,255,255,.1)'); dg.addColorStop(.6, 'rgba(255,255,255,.03)'); dg.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = dg; g.fillRect(-.5 * S, -.2 * S, S, .4 * S); g.restore();
+    g.restore();
+    return c;
+  }
+  // Mezzaluna lucida e punto luce della lampada: layer a parte, si sposta un po' di più del riflesso grande
+  function buildSpec(){
+    var S = D, c = layer(S), g = c.getContext('2d'), m = S / 2, R = .424 * S, i;
+    g.save(); g.beginPath(); g.arc(m, m, R, 0, TAU); g.clip();
+    // (mezzaluna e punto luce: si spostano di più, come un riflesso più vicino all'occhio)
     // 3) mezzaluna lucida sul bordo in alto a sinistra: sottile, molto chiara, con una coda che sfuma
     g.lineCap = 'round';
     [[.405, .012, .62, 1.06, 1.5, .7], [.385, .005, .36, 1.12, 1.42, .3]].forEach(function(a){
       g.lineWidth = a[1] * S; g.strokeStyle = lin(g, m - R, m - R, m, m - R * .2, [0, 'rgba(255,255,255,0)', .3, 'rgba(255,255,255,' + a[5] + ')', .7, 'rgba(255,255,255,' + a[5] + ')', 1, 'rgba(255,255,255,0)']);
       g.beginPath(); g.arc(m, m, a[0] * S, Math.PI * a[3], Math.PI * a[4]); g.stroke();
     });
-    // 4) controriflesso in basso a destra: arco sottile e caldo, più debole
-    g.lineWidth = .006 * S; g.strokeStyle = lin(g, m + R, m + R, m, m, [0, 'rgba(255,225,170,.4)', 1, 'rgba(255,225,170,0)']); g.beginPath(); g.arc(m, m, .402 * S, Math.PI * .08, Math.PI * .36); g.stroke();
     // 5) punto luce vivo (la lampada) e piccola scia
     var hx = m - .235 * S, hy = m - .275 * S, hs = g.createRadialGradient(hx, hy, 0, hx, hy, .045 * S); hs.addColorStop(0, 'rgba(255,255,255,.9)'); hs.addColorStop(.25, 'rgba(255,255,255,.4)'); hs.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = hs; g.fillRect(hx - .05 * S, hy - .05 * S, .1 * S, .1 * S);
-    // 6) polvere e micrograffi sul vetro, quasi invisibili
-    var rn = rng(77); g.lineWidth = Math.max(.5, .0012 * S);
-    for (i = 0; i < 14; i++){ var a = rn() * TAU, r = rn() * R * .9, x2 = m + Math.cos(a) * r, y2 = m + Math.sin(a) * r, l = (.01 + .03 * rn()) * S, b = rn() * TAU;
-      g.strokeStyle = 'rgba(255,255,255,' + (.05 + .07 * rn()) + ')'; g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 + Math.cos(b) * l, y2 + Math.sin(b) * l); g.stroke(); }
-    // spessore del vetro: smusso sul bordo, chiaro dalla parte della luce e scuro dall'altra
-    g.lineWidth = .014 * S; g.strokeStyle = lin(g, m - R, m - R, m + R, m + R, [0, 'rgba(255,255,255,.4)', .45, 'rgba(255,255,255,.04)', .55, 'rgba(0,0,0,.04)', 1, 'rgba(0,0,0,.45)']);
-    g.beginPath(); g.arc(m, m, R - .007 * S, 0, TAU); g.stroke();
-    g.lineWidth = Math.max(.6, .002 * S); g.strokeStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.arc(m, m, R - .016 * S, Math.PI * .95, Math.PI * 1.55); g.stroke();
     g.restore();
     return c;
   }
@@ -2038,7 +2054,7 @@ var DPM = (function(){
     return c;
   }
   function rebuild(){
-    cracks = buildCracks(); back = buildBack(); base = buildBase(); hub = buildHub(); glass = buildGlass(); fog = buildFog(); gears = buildGears(); mv = buildMove(); wheelSp = buildWheel(); if (!puff) puff = buildPuff();
+    cracks = buildCracks(); back = buildBack(); base = buildBase(); hub = buildHub(); glass = buildGlass(); glare = buildGlare(); spec = buildSpec(); fog = buildFog(); gears = buildGears(); mv = buildMove(); wheelSp = buildWheel(); if (!puff) puff = buildPuff();
   }
   function size(){
     var w = Math.round(cv.clientWidth * Math.min(window.devicePixelRatio || 1, 3));
@@ -2090,8 +2106,29 @@ var DPM = (function(){
     parts.push({x: x, y: (VENT_Y - .012) * W, vx: (sd ? 1 : -1) * (5 + 6 * Math.random()) * u, vy: -(250 + 60 * Math.random()) * u, age: 0, life: 4.3 * (.85 + .3 * Math.random()),
       r0: (13 + 3 * Math.random()) * u, r1: (32 + 8 * Math.random()) * u, a0: .26 * (.8 + .4 * Math.random()), ph: Math.random() * TAU, col: true});
   }
+  // ---- Inclinazione del telefono: Java manda (x, y) = gravità lungo lo schermo (x positivo con il lato destro alzato, y con il lato alto alzato),
+  // già nell'orientamento dello schermo. La posizione «neutra» è quella in cui si tiene il telefono (media molto lenta), non quella piatta.
+  var tgx = 0, tgy = 0, tiX = 0, tiY = 0, tbx = null, tby = null, tiltT = -99, tiltOn = false, TILT_GAIN = 2.2, TILT_TAU = 6;
+  function nowS(){ return Date.now() / 1000; }
+  function tiltLive(){ return nowS() - tiltT < 1.5; }
+  function tiltIn(x, y, t){
+    x = +x; y = +y; if (!isFinite(x) || !isFinite(y)) return;
+    var now = t === undefined ? nowS() : +t;
+    if (tbx === null || now - tiltT > 3){ tbx = x; tby = y; }
+    else { var k = 1 - Math.exp(-Math.max(0, now - tiltT) / TILT_TAU); tbx += (x - tbx) * k; tby += (y - tby) * k; }
+    tiltT = now;
+    tgx = clamp((x - tbx) * TILT_GAIN, -1, 1); tgy = clamp((y - tby) * TILT_GAIN, -1, 1);
+  }
+  // Il sensore serve solo mentre il manometro gira (tema Dieselpunk, pagina visibile, scheda sullo schermo, movimento non ridotto)
+  function wantTilt(v){
+    if (v === tiltOn) return;
+    tiltOn = v;
+    try { if (window.app && window.app.setTilt) window.app.setTilt(v); } catch (e) {}
+  }
   function stepSim(dt){
     clock += dt;
+    var live = tiltLive();                                           // inclinazione: segue il sensore piano piano, torna al centro se il sensore tace
+    tiX += ((live ? tgx : 0) - tiX) * (1 - Math.exp(-dt / (live ? .12 : .5))); tiY += ((live ? tgy : 0) - tiY) * (1 - Math.exp(-dt / (live ? .12 : .5)));
     var tgt = data.plugged ? 16 + 8 * load() : 9 + 4 * load();      // scollegato girano più veloci di prima (erano 4), in carica come prima
     spTarget = tgt; spCur += (spTarget - spCur) * (1 - Math.exp(-dt / 1.1));
     var i;
@@ -2229,7 +2266,8 @@ var DPM = (function(){
       ctx.restore();
     }
     // riflesso che attraversa il vetro: ogni ~11 s una fascia chiara scorre in diagonale in circa 1,4 s
-    var gph = (clock % 11) / 1.4;
+    // (con il sensore attivo il riflesso segue l'inclinazione del telefono e la fascia automatica non serve)
+    var gph = tiltLive() ? 2 : (clock % 11) / 1.4;
     if (gph < 1 && !window.__noGlass){
       ctx.save(); ctx.beginPath(); ctx.arc(m, m, .424 * S, 0, TAU); ctx.clip(); ctx.translate(m, m); ctx.rotate(-.7);
       var gx = (-.6 + 1.2 * gph) * S, ga = Math.sin(Math.PI * gph) * .22, bg = ctx.createLinearGradient(gx - .09 * S, 0, gx + .09 * S, 0);
@@ -2238,7 +2276,13 @@ var DPM = (function(){
     }
     var fa = clamp((temp() - 28) / 14, 0, 1) * .9;                   // condensa dai 28 °C, piena verso i 42 °C
     if (fa > .02 && !window.__noGlass){ ctx.globalAlpha = fa; ctx.drawImage(fog, 0, 0); ctx.globalAlpha = 1; }
-    if (!window.__noGlass) ctx.drawImage(glass, 0, 0);          // (i test di colore la escludono)
+    if (!window.__noGlass){                                      // (i test di colore la escludono)
+      ctx.drawImage(glass, 0, 0);
+      // il riflesso va verso il lato alzato: grande piano piano, mezzaluna e punto luce un po' di più (parallasse); restano dentro il vetro
+      ctx.save(); ctx.beginPath(); ctx.arc(m, m, .424 * S, 0, TAU); ctx.clip();
+      ctx.drawImage(glare, tiX * .06 * S, -tiY * .06 * S); ctx.drawImage(spec, tiX * .09 * S, -tiY * .09 * S);
+      ctx.restore();
+    }
     ctx.restore();
     // vetro crepato sopra il quadrante (si vede solo da 40 °C, sale piano; dati sempre leggibili: vedi buildCracks)
     var kc = crackAmt(temp());
@@ -2256,15 +2300,17 @@ var DPM = (function(){
   function active(){ return !frozen && on() && !document.hidden && inView && !reduce.matches && cv.clientWidth > 0; }
   function frame(ts){
     raf = 0;
-    if (!active()) return;
+    if (!active()){ wantTilt(false); return; }
+    wantTilt(true);
     if (ts - lastDraw < FRAME - 2){ raf = requestAnimationFrame(frame); return; }
     var dt = prev ? Math.min((ts - prev) / 1000, .1) : .016; prev = ts; lastDraw = ts;
     stepSim(dt); draw();
     raf = requestAnimationFrame(frame);
   }
   function go(){
-    if (!on()) return;
+    if (!on()){ wantTilt(false); return; }
     if (!active()){
+      wantTilt(false);
       if (raf){ cancelAnimationFrame(raf); raf = 0; }
       if (!(frozen && keep)){ cur = target; vel = 0; }
       tre = 0; draw(); return;
@@ -2281,7 +2327,8 @@ var DPM = (function(){
       if (data.temp !== null && tS === null) tS = data.temp;
       go();
     },
-    theme: function(){ base = null; if (on()) { draw(); go(); } },
+    theme: function(){ base = null; if (on()) { draw(); go(); } else wantTilt(false); },
+    tilt: tiltIn,
     // per le prove: fa avanzare la simulazione senza aspettare i frame, scatta uno sbuffo, ridisegna
     step: function(dt){ stepSim(dt); draw(); },
     vent: function(kind){ vent(kind || 'puff'); },
@@ -2289,9 +2336,10 @@ var DPM = (function(){
     freeze: function(f, k){ frozen = !!f; keep = !!k; if (frozen && raf){ cancelAnimationFrame(raf); raf = 0; } tre = 0; if (on()){ go(); } },
     state: function(){
       return {cur: cur, target: target, size: W, w: W, h: H, dial: D, ox: OX, oy: OY, animating: !!raf, vel: vel, tremor: tre, particles: parts.length, column: colAmt, colPts: parts.filter(function(q){ return q.col; }).map(function(q){ return [q.x, q.y]; }), colTop: parts.reduce(function(m, q){ return q.col ? Math.min(m, q.y) : m; }, 1e9), queued: queue.length, load: load(), interval: null,
-        puffs: puffCount, nextVent: nextVentIn(), nextPress: 0, temp: temp(), cont: contLight(temp()), heavy: contHeavy(temp()), crack: crackAmt(temp()), puffRate: puffRate(temp()), clock: clock, speed: spCur, gears: gears.map(function(g){ return {n: g.n, ang: g.ang, cx: g.cx, cy: g.cy, ro: g.ro, rr: g.rr, rp: g.rp}; }), wheel: wheelAng.slice()};
+        puffs: puffCount, nextVent: nextVentIn(), nextPress: 0, temp: temp(), cont: contLight(temp()), heavy: contHeavy(temp()), crack: crackAmt(temp()), puffRate: puffRate(temp()), clock: clock, tilt: [tiX, tiY], tiltLive: tiltLive(), wantsTilt: tiltOn, speed: spCur, gears: gears.map(function(g){ return {n: g.n, ang: g.ang, cx: g.cx, cy: g.cy, ro: g.ro, rr: g.rr, rp: g.rp}; }), wheel: wheelAng.slice()};
     }
   };
+  window.tilt = tiltIn;
   window.addEventListener('resize', function(){ if (on()) draw(); });
   if (window.ResizeObserver) new ResizeObserver(function(){ if (on()){ draw(); go(); } }).observe(cv);
   if (window.IntersectionObserver) new IntersectionObserver(function(e){ inView = e[e.length - 1].isIntersecting; if (inView) go(); else if (raf){ cancelAnimationFrame(raf); raf = 0; } }).observe(cv);

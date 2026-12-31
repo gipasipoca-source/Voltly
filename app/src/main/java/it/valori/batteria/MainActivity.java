@@ -13,6 +13,10 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -57,6 +61,29 @@ public class MainActivity extends Activity implements Runnable {
     private double design;
     // I consumi per app sono lenti da leggere: hanno un thread tutto loro.
     private final ExecutorService slow = Executors.newSingleThreadExecutor();
+    // Inclinazione del telefono per il riflesso del vetro (tema Dieselpunk): il sensore resta acceso solo se la pagina lo chiede e l'app è aperta.
+    private volatile boolean tiltWanted;
+    private boolean tiltOn;
+    private long tiltSent;
+    private final SensorEventListener tiltListener = new SensorEventListener() {
+        @Override
+        public void onSensorChanged(SensorEvent e) {
+            long now = SystemClock.uptimeMillis();
+            if (!Tilt.due(tiltSent, now) || web == null || e.values.length < 2) return;
+            tiltSent = now;
+            int rot = 0;
+            try {
+                rot = getWindowManager().getDefaultDisplay().getRotation();
+            } catch (Exception ignored) {
+            }
+            float[] t = Tilt.screen(e.values[0], e.values[1], rot);
+            web.evaluateJavascript(String.format(java.util.Locale.US, "window.tilt && tilt(%.3f,%.3f)", t[0], t[1]), null);
+        }
+
+        @Override
+        public void onAccuracyChanged(Sensor sensor, int accuracy) {
+        }
+    };
     private volatile boolean loadingUsage;
     private final Map<String, String> icons = new HashMap<>();
     private final ExecutorService device = Executors.newSingleThreadExecutor();
@@ -269,6 +296,13 @@ public class MainActivity extends Activity implements Runnable {
                 Theme.set(MainActivity.this, theme);
                 runOnUiThread(MainActivity.this::applyChrome);
                 BatteryWidget.updateAll(MainActivity.this);
+            }
+
+            /** La pagina chiede di leggere l'inclinazione del telefono (solo mentre il manometro Dieselpunk gira) o di smettere. */
+            @JavascriptInterface
+            public void setTilt(boolean on) {
+                tiltWanted = on;
+                runOnUiThread(() -> syncTilt());
             }
 
             /** Fotogrammi al secondo del labirinto del tema Pixel: 30 (predefinito) o 60. */
@@ -624,10 +658,29 @@ public class MainActivity extends Activity implements Runnable {
         if (web != null) web.evaluateJavascript("window.noticeTap && noticeTap()", null);
     }
 
+    /** Accende o spegne il sensore secondo la richiesta della pagina; con l'app non in primo piano è sempre spento. */
+    private void syncTilt() {
+        boolean want = tiltWanted && resumed;
+        if (want == tiltOn) return;
+        SensorManager sm = (SensorManager) getSystemService(SENSOR_SERVICE);
+        if (sm == null) return;
+        if (want) {
+            // Gravità se c'è (già pulita dal sistema), altrimenti accelerometro.
+            Sensor s = sm.getDefaultSensor(Sensor.TYPE_GRAVITY);
+            if (s == null) s = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+            if (s == null) return;
+            tiltOn = sm.registerListener(tiltListener, s, SensorManager.SENSOR_DELAY_GAME);
+        } else {
+            sm.unregisterListener(tiltListener);
+            tiltOn = false;
+        }
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
         resumed = true;
+        syncTilt();
         UpdateNotifier.visible = true;
         // L'app è aperta: la notifica dell'aggiornamento (se c'è) non serve più, c'è la finestra.
         UpdateNotifier.cancel(this);
@@ -859,6 +912,7 @@ public class MainActivity extends Activity implements Runnable {
     @Override
     protected void onPause() {
         resumed = false;
+        syncTilt();
         UpdateNotifier.visible = false;
         web.removeCallbacks(this);
         BatteryWidget.updateAll(this);
