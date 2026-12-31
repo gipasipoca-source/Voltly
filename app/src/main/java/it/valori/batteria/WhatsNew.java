@@ -32,6 +32,11 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(56, "3.4.2",
+                    new String[]{
+                            "Tema Pixel: in carica lampeggia solo la tacca successiva della batteria; il fulmine resta sempre acceso. In Dettagli il testo sui dispositivi collegati non cita più l'orologio."},
+                    new String[]{
+                            "Pixel theme: while charging, only the next battery segment blinks; the bolt now stays lit. In Details, the note on connected devices no longer mentions watches."}),
             new Entry(55, "3.4.1",
                     new String[]{
                             "Tema Pixel: quando scorri, il labirinto dietro il titolo sparisce del tutto (e si ferma), così il titolo piccolo si legge bene; torna e riparte quando torni in cima."},

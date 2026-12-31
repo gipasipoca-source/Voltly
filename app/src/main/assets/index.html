@@ -460,7 +460,7 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
     <div class="seg full" id="devSeg" style="margin-top:10px">
       <button data-v="1" data-i18n="show">Mostra</button><button data-v="0" data-i18n="hide">Nascondi</button>
     </div>
-    <p data-i18n="watches_headphones_and_other_bluetooth_devices">Orologio, cuffie e altri dispositivi Bluetooth compaiono nella scheda Stato, tra le misure e «Ricarica», e in alto a destra nel widget 4×2 e in quello grande. Se un dispositivo non comunica la batteria non c'è modo di mostrarla.</p>
+    <p data-i18n="watches_headphones_and_other_bluetooth_devices">Cuffie e altri dispositivi Bluetooth compaiono nella scheda Stato, tra le misure e «Ricarica», e in alto a destra nel widget 4×2 e in quello grande. Se un dispositivo non comunica la batteria non c'è modo di mostrarla.</p>
     <p id="devInfo" style="margin-top:6px"></p>
   </div>
   <h2 data-i18n="notifications">Notifiche</h2>
@@ -2871,8 +2871,8 @@ try {
 })();
 
 // ---- Pixel: batteria in pixel art (solo con il tema Pixel). Griglia di 60x19 celle disegnata in un canvas piccolo e ingrandita senza sfumature, con un numero intero
-// di pixel dello schermo per cella. Dieci segmenti come i punti vita: verde, giallo da 50% in giù, rosso da 20% in giù; in carica lampeggia il segmento successivo
-// e compare il fulmine; sotto il 20% e scarica il bordo lampeggia in rosso. Le animazioni girano solo con il tema attivo e la pagina visibile (3 volte al secondo), mai con "riduci animazioni".
+// di pixel dello schermo per cella. Dieci segmenti come i punti vita: verde, giallo da 50% in giù, rosso da 20% in giù; in carica lampeggia solo il segmento successivo
+// e il fulmine resta fisso; sotto il 20% e scarica il bordo lampeggia in rosso. Le animazioni girano solo con il tema attivo e la pagina visibile (3 volte al secondo), mai con "riduci animazioni".
 (function(){
   var cv = document.getElementById('pxbat'), root = document.documentElement;
   if (!cv) return;
@@ -2902,7 +2902,7 @@ try {
       else { px(sx, sy, 4, 9, '#26235f'); px(sx, sy, 4, 1, '#34307a'); px(sx, sy + 8, 4, 1, '#1b1946'); }
     }
     // fulmine al centro mentre carica: giallo con la punta chiara, ombra dura a destra e sotto (senza contorno, così non taglia i segmenti)
-    if (chg && (reduce.matches || (ph % 4) !== 3)){
+    if (chg){
       var bx = 25, by = 5, r, q;
       for (r = 0; r < BOLT.length; r++) for (q = 0; q < 7; q++) if (BOLT[r].charAt(q) === '#') px(bx + q + 1, by + r + 1, 1, 1, 'rgba(11,10,31,.8)');
       for (r = 0; r < BOLT.length; r++) for (q = 0; q < 7; q++) if (BOLT[r].charAt(q) === '#') px(bx + q, by + r, 1, 1, r < 4 ? '#fff6a8' : '#ffd23f');

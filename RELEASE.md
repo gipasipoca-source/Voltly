@@ -1,6 +1,10 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.4.1 (versionCode 55). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.4.2 (versionCode 56). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.4.2
+- Tema Pixel: in carica lampeggia solo la tacca successiva della batteria; il fulmine resta sempre acceso.
+- Dettagli: il testo sui dispositivi collegati non cita più l'orologio.
 
 ## Novità della 3.4.1
 - Tema Pixel: quando scorri, il labirinto dietro il titolo sparisce del tutto (e si ferma), così il titolo piccolo si legge bene; torna e riparte quando torni in cima.
