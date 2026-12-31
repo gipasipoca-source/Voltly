@@ -1,6 +1,9 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.4.2 (versionCode 56). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.4.3 (versionCode 57). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.4.3
+- Widget: alzando l'opacità dello sfondo i testi non spariscono più (bianco su bianco): scelgono sempre chiaro o scuro insieme allo sfondo.
 
 ## Novità della 3.4.2
 - Tema Pixel: in carica lampeggia solo la tacca successiva della batteria; il fulmine resta sempre acceso.

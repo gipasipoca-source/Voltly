@@ -198,6 +198,12 @@ public class BatteryWidget extends AppWidgetProvider {
         int t = WidgetInk.text(i.white, i.manual, i.night), m = WidgetInk.muted(i.white, i.manual, i.night);
         if (t != 0) for (int id : text) v.setTextColor(id, t);
         if (m != 0) for (int id : muted) v.setTextColor(id, m);
+        if (!i.white && !i.manual && Build.VERSION.SDK_INT >= 31) {
+            // Automatico: i testi scelgono chiaro/scuro con lo stesso meccanismo dello sfondo (coppia giorno/notte risolta da chi
+            // mostra il widget), così non restano mai bianchi su un velo bianco o scuri su un velo nero.
+            for (int id : text) v.setColorInt(id, "setTextColor", WidgetInk.text(false, true, false), WidgetInk.text(false, true, true));
+            for (int id : muted) v.setColorInt(id, "setTextColor", WidgetInk.muted(false, true, false), WidgetInk.muted(false, true, true));
+        }
         if (i.manual && bar && Build.VERSION.SDK_INT >= 31) {
             v.setColorStateList(R.id.w_bar, "setProgressTintList",
                     android.content.res.ColorStateList.valueOf(i.night ? 0xFF3DDC84 : 0xFF179A58));

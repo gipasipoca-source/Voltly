@@ -32,6 +32,11 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(57, "3.4.3",
+                    new String[]{
+                            "Widget: alzando l'opacità dello sfondo i testi non spariscono più (bianco su bianco): scelgono sempre chiaro o scuro insieme allo sfondo."},
+                    new String[]{
+                            "Widget: with the background opacity raised, text no longer vanishes (white on white); it always follows the same light or dark choice as the background."}),
             new Entry(56, "3.4.2",
                     new String[]{
                             "Tema Pixel: in carica lampeggia solo la tacca successiva della batteria; il fulmine resta sempre acceso. In Dettagli il testo sui dispositivi collegati non cita più l'orologio."},
