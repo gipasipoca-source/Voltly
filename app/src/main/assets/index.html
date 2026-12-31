@@ -1461,7 +1461,7 @@ var DPM = (function(){
   var data = {level: null, text: '', plugged: false, nd: '--', watt: null, temp: null};
   var VENT_Y = .645, WHEEL_Y = .735, MID_Y = .78, FOOT_Y = .865, TUBE_X = .13;   // tubi (in larghezze del disegno): bocchetta, volantino, collare di mezzo, collare in basso e distanza dal bordo; stanno sulla placca, fra il quadrante e il bordo
   var W = 0, H = 0, D = 0, OX = 0, OY = 0;             // canvas, quadrante, posizione del quadrante
-  var GEMS = [], back = null, base = null, hub = null, gears = [], puff = null, wheelSp = null, mv = null, glass = null, glare = null, spec = null, fog = null;
+  var GEMS = [], back = null, base = null, hub = null, gears = [], puff = null, wheelSp = null, mv = null, glass = null, glare = null, spec = null, lamp = null, fog = null;
   var cur = 0, target = 0, vel = 0, tre = 0;           // lancetta: posizione, velocità (molla con un po' di inerzia), tremolio
   var raf = 0, prev = 0, lastDraw = 0, clock = 0, inView = true, frozen = false, keep = false;
   var parts = [], queue = [], ventPhase = -1, ventTh = 1, ventSide = 0, contAcc = [0, 0], wheelKick = [0, 0], wheelAng = [0, 0];
@@ -1671,17 +1671,23 @@ var DPM = (function(){
     g.restore();
     return c;
   }
-  // Mezzaluna lucida e punto luce della lampada: layer a parte, si sposta un po' di più del riflesso grande
+  // Mezzaluna lucida sul bordo: layer a parte, scorre lungo il bordo del vetro con l'inclinazione
   function buildSpec(){
     var S = D, c = layer(S), g = c.getContext('2d'), m = S / 2, R = .424 * S, i;
     g.save(); g.beginPath(); g.arc(m, m, R, 0, TAU); g.clip();
-    // (mezzaluna e punto luce: si spostano di più, come un riflesso più vicino all'occhio)
     // 3) mezzaluna lucida sul bordo in alto a sinistra: sottile, molto chiara, con una coda che sfuma
     g.lineCap = 'round';
     [[.405, .012, .62, 1.06, 1.5, .7], [.385, .005, .36, 1.12, 1.42, .3]].forEach(function(a){
       g.lineWidth = a[1] * S; g.strokeStyle = lin(g, m - R, m - R, m, m - R * .2, [0, 'rgba(255,255,255,0)', .3, 'rgba(255,255,255,' + a[5] + ')', .7, 'rgba(255,255,255,' + a[5] + ')', 1, 'rgba(255,255,255,0)']);
       g.beginPath(); g.arc(m, m, a[0] * S, Math.PI * a[3], Math.PI * a[4]); g.stroke();
     });
+    g.restore();
+    return c;
+  }
+  // Punto luce della lampada: layer a parte, si sposta dentro il vetro verso il lato alzato
+  function buildLamp(){
+    var S = D, c = layer(S), g = c.getContext('2d'), m = S / 2, R = .424 * S, i;
+    g.save(); g.beginPath(); g.arc(m, m, R, 0, TAU); g.clip();
     // 5) punto luce vivo (la lampada) e piccola scia
     var hx = m - .235 * S, hy = m - .275 * S, hs = g.createRadialGradient(hx, hy, 0, hx, hy, .045 * S); hs.addColorStop(0, 'rgba(255,255,255,.9)'); hs.addColorStop(.25, 'rgba(255,255,255,.4)'); hs.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = hs; g.fillRect(hx - .05 * S, hy - .05 * S, .1 * S, .1 * S);
@@ -2054,7 +2060,7 @@ var DPM = (function(){
     return c;
   }
   function rebuild(){
-    cracks = buildCracks(); back = buildBack(); base = buildBase(); hub = buildHub(); glass = buildGlass(); glare = buildGlare(); spec = buildSpec(); fog = buildFog(); gears = buildGears(); mv = buildMove(); wheelSp = buildWheel(); if (!puff) puff = buildPuff();
+    cracks = buildCracks(); back = buildBack(); base = buildBase(); hub = buildHub(); glass = buildGlass(); glare = buildGlare(); spec = buildSpec(); lamp = buildLamp(); fog = buildFog(); gears = buildGears(); mv = buildMove(); wheelSp = buildWheel(); if (!puff) puff = buildPuff();
   }
   function size(){
     var w = Math.round(cv.clientWidth * Math.min(window.devicePixelRatio || 1, 3));
@@ -2278,9 +2284,13 @@ var DPM = (function(){
     if (fa > .02 && !window.__noGlass){ ctx.globalAlpha = fa; ctx.drawImage(fog, 0, 0); ctx.globalAlpha = 1; }
     if (!window.__noGlass){                                      // (i test di colore la escludono)
       ctx.drawImage(glass, 0, 0);
-      // il riflesso va verso il lato alzato: grande piano piano, mezzaluna e punto luce un po' di più (parallasse); restano dentro il vetro
+      // il riflesso va verso il lato alzato. Il vetro è una cupola: il riflesso grande e la mezzaluna scorrono lungo il bordo (ruotano attorno al centro,
+      // restano attaccati al bordo, la mezzaluna di più), il punto luce della lampada si sposta dentro il vetro. Tutto resta dentro il cerchio del vetro.
+      var rot = clamp((tiX + tiY) * .5, -.85, .85);
       ctx.save(); ctx.beginPath(); ctx.arc(m, m, .424 * S, 0, TAU); ctx.clip();
-      ctx.drawImage(glare, tiX * .06 * S, -tiY * .06 * S); ctx.drawImage(spec, tiX * .09 * S, -tiY * .09 * S);
+      ctx.save(); ctx.translate(m, m); ctx.rotate(rot * .55); ctx.translate(-m, -m); ctx.drawImage(glare, 0, 0); ctx.restore();
+      ctx.save(); ctx.translate(m, m); ctx.rotate(rot); ctx.translate(-m, -m); ctx.drawImage(spec, 0, 0); ctx.restore();
+      ctx.drawImage(lamp, tiX * .09 * S, -tiY * .09 * S);
       ctx.restore();
     }
     ctx.restore();

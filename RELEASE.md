@@ -1,6 +1,9 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.5.0 (versionCode 58). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.5.1 (versionCode 59). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.5.1
+- Tema Dieselpunk: il riflesso del vetro con l'inclinazione ora scorre lungo il bordo del vetro, come su una cupola (non si stacca più e non galleggia sul quadrante); il punto luce della lampada si muove ancora dentro il vetro.
 
 ## Novità della 3.5.0
 - Tema Dieselpunk: il riflesso sul vetro del manometro si muove quando inclini il telefono (il riflesso grande piano, il punto luce un po' di più). Il sensore di movimento si legge solo mentre il manometro è sullo schermo e l'app è aperta; non serve nessun permesso. Con «Riduci animazioni» attivo, o senza sensore, il riflesso resta fermo e resta solo il passaggio di luce ogni tanto.

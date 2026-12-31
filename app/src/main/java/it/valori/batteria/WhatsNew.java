@@ -32,6 +32,11 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(59, "3.5.1",
+                    new String[]{
+                            "Tema Dieselpunk: il riflesso del vetro con l'inclinazione ora scorre lungo il bordo, come su una cupola, e non galleggia più sul quadrante."},
+                    new String[]{
+                            "Dieselpunk theme: the glass reflection now slides along the rim as you tilt the phone, like on a dome, instead of floating over the dial."}),
             new Entry(58, "3.5.0",
                     new String[]{
                             "Tema Dieselpunk: il riflesso sul vetro del manometro si muove quando inclini il telefono."},
