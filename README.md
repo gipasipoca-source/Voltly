@@ -20,7 +20,7 @@ Voltly is a free and open source Android app to check your phone's battery.
 - A what's new window after each update, and a reminder at the top of the app if you postpone an update or the news
 
 ## What's new in 3.6.2
-- Dieselpunk Wood background: darker, worn walnut wood (knots, scratches, stains), and no more green. The gauge plate, the gems, the bottom bar and the "applied" message now use black iron and amber.
+- Dieselpunk Wood background: very dark, worn wood (knots, cracks, scratches) and no more green. Cards and the bottom bar are rough wrought iron with big black rivets; the gauge plate, the gems and the "applied" message use iron and amber.
 
 ## What's new in 3.6.1
 - Dieselpunk theme: new Wood background option (Details > Appearance). Light oak planks for the background and header, with black iron cards with rivets. The gauge and the bottom bar stay the same.

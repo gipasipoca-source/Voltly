@@ -34,9 +34,9 @@ final class WhatsNew {
     static final Entry[] ENTRIES = {
             new Entry(65, "3.6.2",
                     new String[]{
-                            "Sfondo Legno del Dieselpunk: noce più scuro e niente verde (ferro nero e ambra)."},
+                            "Sfondo Legno del Dieselpunk: legno molto scuro e consumato, ferro battuto, niente verde."},
                     new String[]{
-                            "Dieselpunk Wood background: darker walnut and no green (black iron and amber)."}),
+                            "Dieselpunk Wood background: very dark worn wood, wrought iron, no green."}),
             new Entry(64, "3.6.1",
                     new String[]{
                             "Tema Dieselpunk: nuovo sfondo in legno (Dettagli > Aspetto), con schede in ferro nero e rivetti."},

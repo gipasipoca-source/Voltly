@@ -245,15 +245,15 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
 /* Variante Legno (Dettagli > Aspetto): assi di rovere chiaro verniciato disegnate da codice (--dpWood) dietro la pagina e la testata, schede in ferro nero con rivetti (--dpIron); manometro, barra in basso e pulsanti restano quelli del Dieselpunk */
 /* Variante Legno (Dettagli > Aspetto): assi di noce scuro verniciato disegnate da codice (--dpWood) dietro la pagina e la testata, schede in ferro nero con rivetti (--dpIron); niente verde: le tinte "ok" e la barra in basso passano a ferro e ambra, e il manometro ricolora le sue parti verdi (vedi wc() nello script del manometro) */
 :root[data-theme=dieselpunk][data-wood]{--ok:#e0a848;--chg:#c8903a;--okSoft:rgba(224,168,72,.18);--cl2:#c8833a;--track:#0c0d0e;--muted:#d9cba7;--label:#eadfc0;--accent:#c9a04a}
-:root[data-theme=dieselpunk][data-wood] body::before{background:radial-gradient(120% 60% at 50% 0,rgba(255,220,160,.1),transparent 65%),radial-gradient(100% 50% at 50% 100%,rgba(20,8,0,.6),transparent 70%),radial-gradient(140% 100% at 50% 50%,transparent 55%,rgba(10,4,0,.45)),var(--dpWood,none),#4e3219}
-:root[data-theme=dieselpunk][data-wood] #hdr{background-image:linear-gradient(180deg,rgba(20,8,0,.3),rgba(20,8,0,.05)),var(--dpWood,none);background-color:#4e3219}
-:root[data-theme=dieselpunk][data-wood] #title,:root[data-theme=dieselpunk][data-wood] #bar{color:#f3e4bc;text-shadow:0 2px 3px rgba(20,8,0,.75)}
-:root[data-theme=dieselpunk][data-wood] h2{color:#ecd9a0;text-shadow:0 1px 2px rgba(20,8,0,.8)}
-:root[data-theme=dieselpunk][data-wood] .card,:root[data-theme=dieselpunk][data-wood] .tile{background:var(--dpTex,none),linear-gradient(165deg,#2e3031,#1b1d1e 50%,#111314)}
+:root[data-theme=dieselpunk][data-wood] body::before{background:radial-gradient(120% 60% at 50% 0,rgba(255,220,160,.04),transparent 65%),linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.22)),radial-gradient(100% 50% at 50% 100%,rgba(20,8,0,.6),transparent 70%),radial-gradient(140% 100% at 50% 50%,transparent 55%,rgba(10,4,0,.45)),var(--dpWood,none),#2a1a0d}
+:root[data-theme=dieselpunk][data-wood] #hdr{background-image:linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.22)),linear-gradient(180deg,rgba(20,8,0,.3),rgba(20,8,0,.05)),var(--dpWood,none);background-color:#2a1a0d}
+:root[data-theme=dieselpunk][data-wood] #title,:root[data-theme=dieselpunk][data-wood] #bar{color:#f3e4bc;text-shadow:0 0 8px rgba(8,3,0,.95),0 2px 3px rgba(8,3,0,.9)}
+:root[data-theme=dieselpunk][data-wood] h2{color:#ecd9a0;text-shadow:0 0 6px rgba(8,3,0,.95),0 1px 2px rgba(8,3,0,.9)}
+:root[data-theme=dieselpunk][data-wood] .card,:root[data-theme=dieselpunk][data-wood] .tile{background:var(--dpTex,none),var(--dpIronTex,none),#26272a;box-shadow:inset 0 0 26px rgba(0,0,0,.65),inset 0 1px 0 rgba(200,200,200,.08),0 6px 14px rgba(0,0,0,.4)}
 :root[data-theme=dieselpunk][data-wood] .card::after,:root[data-theme=dieselpunk][data-wood] .tile::after{border-image:var(--dpIron,none) 28/14px round}
-:root[data-theme=dieselpunk][data-wood] nav{background:var(--dpTex,none),linear-gradient(180deg,#2c2d2e,#161718)}
+:root[data-theme=dieselpunk][data-wood] nav{background:var(--dpTex,none),var(--dpIronTex,none),#26272a}
 :root[data-theme=dieselpunk][data-wood] nav button.on{background:radial-gradient(90% 70% at 50% 105%,rgba(214,150,64,.42),rgba(214,150,64,0) 70%),linear-gradient(180deg,#3a3835,#1f1e1d);box-shadow:inset 0 0 0 1px rgba(184,146,63,.85),inset 0 0 0 3px #0c0c0c,inset 0 0 0 4px rgba(154,98,52,.6),0 0 14px rgba(214,150,64,.25)}
-:root[data-theme=dieselpunk][data-wood] .rem,:root[data-theme=dieselpunk][data-wood] .dlg{background:var(--dpTex,none),linear-gradient(165deg,#2e3031,#1b1d1e 50%,#111314)}
+:root[data-theme=dieselpunk][data-wood] .rem,:root[data-theme=dieselpunk][data-wood] .dlg{background:var(--dpTex,none),var(--dpIronTex,none),#26272a}
 :root[data-theme=dieselpunk][data-wood] #slider,:root[data-theme=dieselpunk][data-wood] .sl{background:linear-gradient(to right,#9a6234 calc(20px + (100% - 40px) * var(--f,.6)),#0c0d0e 0)}
 :root[data-theme=dieselpunk][data-wood] .seg{background:#0c0d0e}
 #woodBox{display:none}
@@ -2542,7 +2542,7 @@ var DPM = (function(){
     g.save(); g.shadowColor = 'rgba(0,0,0,.65)'; g.shadowBlur = 3; g.shadowOffsetX = 1; g.shadowOffsetY = 2; line(g, 2.2, 4, c1); g.restore();
     line(g, 2.2, 4, c1); line(g, 7.2, 2.4, c2); line(g, 10.6, 1.6, '#060a0a');
     line(hg, 2.2, 4, '#e8e8e8'); line(hg, 7.2, 2.4, '#8c8c8c'); line(hg, 10.6, 1.6, '#000');
-    if (rivets){ [[22.5, 22.5], [N - 22.5, 22.5], [22.5, N - 22.5], [N - 22.5, N - 22.5]].forEach(function(p){ bolt(g, hg, p[0], p[1], 3.4, iron ? '#767b82' : undefined); }); }
+    if (rivets){ [[22.5, 22.5], [N - 22.5, 22.5], [22.5, N - 22.5], [N - 22.5, N - 22.5]].forEach(function(p){ iron ? bolt(g, hg, p[0] + (p[0] < N / 2 ? 1.5 : -1.5), p[1] + (p[1] < N / 2 ? 1.5 : -1.5), 6, '#26272a') : bolt(g, hg, p[0], p[1], 3.4); }); }
     DPM.materialize(c, {height: hc, bevel: 1, depth: 4.5, grain: .5, mottle: .35, spec: .45, shin: 20, gs: .7});
     return c.toDataURL('image/png');
   }
@@ -2561,49 +2561,87 @@ var DPM = (function(){
   }
   // legno: assi verticali di rovere chiaro (tessera di 256 px, quattro assi da 64), venatura lunga, anelli, pori e giunto scuro tra le assi; la metà inferiore è lo specchio della superiore, così la tessera si ripete senza giunzioni in verticale
   function wood(){
-    var N = 256, P = 64, c = layer(N), g = c.getContext('2d'), im = g.createImageData(N, N), d = im.data, x, y, i;
-    var tone = [1, .92, 1.05, .97];
+    var N = 384, P = 64, HH = N / 2, c = layer(N), g = c.getContext('2d'), im = g.createImageData(N, N), d = im.data, x, y, i;
+    var tone = [1, .8, 1.1, .9, .75, 1.05];
+    function ss(a, b, v){ var u = Math.max(0, Math.min(1, (v - a) / (b - a))); return u * u * (3 - 2 * u); }
     DPM.noise();
     for (y = 0; y < N; y++){
       var yy = y < N / 2 ? y : N - 1 - y;
       for (x = 0; x < N; x++){
         var pl = Math.floor(x / P), px = x - pl * P;
-        var u = DPM.at(x * .55 + pl * 37, yy * .035 + pl * 11);
-        var ring = Math.sin(px * .33 + u * 6.5 + pl * 2.1) * .5 + .5;
-        var fine = DPM.at(x * 2.2, yy * .12 + 90) - .5;
-        var pore = DPM.hash(x, yy) > .94 ? -.16 : 0;
-        var stain = DPM.at(x * .014 + 5, yy * .011 + 9), worn = DPM.at(x * .05 + 40, yy * .03 + 70);
-        var v = (.74 + ring * .22 + (u - .5) * .3 + fine * .18 + pore) * tone[pl] * (.58 + stain * .62) * (worn > .72 ? 1.18 : 1) * (px < 1 ? .3 : px < 3 ? .62 : px > P - 3 ? .78 : 1);
+        // venatura ondulata: le linee seguono una deformazione lenta; zone chiare color ambra tra zone quasi nere, come legno bruciato e spazzolato
+        var warp = DPM.at(x * .018 + pl * 13, yy * .012 + pl * 5) * 16 + DPM.at(x * .05 + 20, yy * .03) * 4;
+        var line = Math.sin((px + warp) * .62 + pl * 1.7) * .5 + .5;
+        var broad = ss(.38, .78, DPM.at(x * .022 + pl * 9 + 3, yy * .007 + 40));
+        var streak = DPM.at(x * 1.7 + 11, yy * .045 + pl * 7);
+        var fib = DPM.at(x * 3.1, yy * .2 + 60) - .5;
+        var a = broad * (.25 + .75 * ss(.3, .85, streak * .7 + line * .5)) + fib * .12;
+        var pore = DPM.hash(x, yy) > .955 ? .5 : 1;
+        var seam = px < 2 ? .08 : px < 4 ? .35 : px > P - 3 ? .5 : 1;
+        var v = Math.max(0, a) * tone[pl] * pore * seam;
         i = (y * N + x) * 4;
-        d[i] = Math.min(255, 104 * v); d[i + 1] = Math.min(255, 69 * v); d[i + 2] = Math.min(255, 40 * v); d[i + 3] = 255;
+        d[i] = Math.min(255, 17 + 88 * v); d[i + 1] = Math.min(255, 10 + 52 * v); d[i + 2] = Math.min(255, 5 + 24 * v); d[i + 3] = 255;
       }
     }
     g.putImageData(im, 0, 0);
-    // legno consumato: nodi, graffi chiari e scuri, piccole scheggiature; tutto nella metà alta e poi specchiato, così la tessera si ripete senza giunzioni
-    var sd = 1234567, rn = function(){ sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; }, k;
+    // nodi, crepe, graffi e buchi di chiodi: tutto nella metà alta e poi specchiato, così la tessera si ripete senza giunzioni in verticale
+    var sd = 1234567, rn = function(){ sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; }, k, rg;
     var half = layer(N), hg2 = half.getContext('2d');
-    for (k = 0; k < 3; k++){
-      var kx = 20 + rn() * 216, ky = 20 + rn() * 88, kr = 4 + rn() * 5, rg;
-      for (rg = 3; rg >= 1; rg--){ hg2.beginPath(); hg2.ellipse(kx, ky, kr * rg * .55, kr * rg * 1.5, 0, 0, TAU); hg2.strokeStyle = 'rgba(25,12,3,' + (.16 + .08 * rg) + ')'; hg2.lineWidth = 1.2; hg2.stroke(); }
-      hg2.beginPath(); hg2.ellipse(kx, ky, kr * .5, kr * 1.1, 0, 0, TAU); hg2.fillStyle = 'rgba(20,9,2,.7)'; hg2.fill();
+    for (k = 0; k < 4; k++){
+      var kx = 20 + rn() * (N - 40), ky = 20 + rn() * (HH - 40), kr = 5 + rn() * 7;
+      hg2.beginPath(); hg2.ellipse(kx, ky, kr * 1.5, kr * 2.7, 0, 0, TAU); hg2.fillStyle = 'rgba(8,3,0,.38)'; hg2.fill();
+      for (rg = 3; rg >= 1; rg--){
+        hg2.beginPath(); hg2.ellipse(kx, ky, kr * rg * .32, kr * rg * .6, 0, 0, TAU);
+        hg2.strokeStyle = rg % 2 ? 'rgba(10,4,0,.6)' : 'rgba(190,125,60,.38)'; hg2.lineWidth = 1 + rn() * .8; hg2.stroke();
+      }
+      hg2.beginPath(); hg2.ellipse(kx, ky, kr * .3, kr * .55, 0, 0, TAU); hg2.fillStyle = 'rgba(6,2,0,.92)'; hg2.fill();
     }
-    for (k = 0; k < 150; k++){
-      var sx = rn() * N, sy = rn() * 120, ln = 8 + rn() * (rn() < .15 ? 70 : 26), an = Math.PI / 2 + (rn() - .5) * (rn() < .2 ? 1.4 : .18);
-      hg2.beginPath(); hg2.moveTo(sx, sy); hg2.lineTo(sx + Math.cos(an) * ln, Math.min(127, sy + Math.sin(an) * ln));
-      hg2.strokeStyle = rn() < .6 ? 'rgba(14,6,1,' + (.25 + rn() * .3) + ')' : 'rgba(214,170,120,' + (.12 + rn() * .2) + ')';
+    for (k = 0; k < 380; k++){   // graffi e fibre sollevate
+      var sx = rn() * N, sy = rn() * (HH - 8), ln = 8 + rn() * (rn() < .15 ? 70 : 26), an = Math.PI / 2 + (rn() - .5) * (rn() < .2 ? 1.4 : .16);
+      hg2.beginPath(); hg2.moveTo(sx, sy); hg2.lineTo(sx + Math.cos(an) * ln, Math.min(HH - 1, sy + Math.sin(an) * ln));
+      hg2.strokeStyle = rn() < .55 ? 'rgba(6,2,0,' + (.3 + rn() * .4) + ')' : 'rgba(205,140,70,' + (.14 + rn() * .22) + ')';
       hg2.lineWidth = .5 + rn() * .9; hg2.stroke();
     }
-    for (k = 0; k < 14; k++){
-      var cx = rn() * N, cy = rn() * 124;
-      hg2.beginPath(); hg2.ellipse(cx, cy, 1 + rn() * 3, .6 + rn() * 1.6, rn() * 3, 0, TAU); hg2.fillStyle = 'rgba(205,160,105,.28)'; hg2.fill();
+    for (k = 0; k < 12; k++){   // crepe lungo la venatura, con qualche scarto
+      var fx = 6 + rn() * (N - 12), fy = rn() * 60, fl = 30 + rn() * 80, cxx = fx;
+      hg2.beginPath(); hg2.moveTo(fx, fy);
+      for (var fyy = fy; fyy < Math.min(HH - 1, fy + fl); fyy += 3 + rn() * 5){ cxx += (rn() - .5) * 2.4; hg2.lineTo(cxx, fyy); }
+      hg2.strokeStyle = 'rgba(4,1,0,.85)'; hg2.lineWidth = .8 + rn() * .9; hg2.stroke();
+      hg2.strokeStyle = 'rgba(200,135,65,.22)'; hg2.lineWidth = .6; hg2.translate(1.3, 0); hg2.stroke(); hg2.translate(-1.3, 0);
     }
-    g.drawImage(half, 0, 0, N, N / 2, 0, 0, N, N / 2);
-    g.save(); g.translate(0, N); g.scale(1, -1); g.drawImage(half, 0, 0, N, N / 2, 0, 0, N, N / 2); g.restore();
-    return c.toDataURL('image/jpeg', .84);
+    for (k = 0; k < 10; k++){   // buchi di chiodi
+      var nx = 8 + rn() * (N - 16), ny = 8 + rn() * (HH - 16);
+      hg2.beginPath(); hg2.arc(nx, ny, 1.2 + rn() * 1.2, 0, TAU); hg2.fillStyle = 'rgba(4,1,0,.9)'; hg2.fill();
+      hg2.beginPath(); hg2.arc(nx, ny, 3 + rn() * 3, 0, TAU); hg2.fillStyle = 'rgba(8,3,0,.28)'; hg2.fill();
+    }
+    g.drawImage(half, 0, 0, N, HH, 0, 0, N, HH);
+    g.save(); g.translate(0, N); g.scale(1, -1); g.drawImage(half, 0, 0, N, HH, 0, 0, N, HH); g.restore();
+    return c.toDataURL('image/jpeg', .8);
+  }
+  // ferro battuto (tessera di 256 px): grigio scuro antracite con chiazze più chiare di usura, piccoli crateri e graffi, opaco; i picchi chiari restano scuri abbastanza per il testo color crema
+  function ironTex(){
+    var N = 256, c = layer(N), g = c.getContext('2d'), im = g.createImageData(N, N), d = im.data, x, y, i;
+    DPM.noise();
+    for (y = 0; y < N; y++) for (x = 0; x < N; x++){
+      var big = DPM.at(x * .02 + 7, y * .02 + 3), mid = DPM.at(x * .09 + 30, y * .09 + 50), fine = DPM.hash(x, y);
+      var patch = Math.max(0, big - .5) * 2.2 + Math.max(0, mid - .62) * 1.6;
+      var v = 40 + patch * 34 + (fine - .5) * 12 + (DPM.at(x * 1.3, y * 1.3) - .5) * 14;
+      if (fine > .985) v += 24; else if (fine < .012) v -= 20;
+      i = (y * N + x) * 4;
+      d[i] = Math.max(0, Math.min(255, v + 1)); d[i + 1] = Math.max(0, Math.min(255, v)); d[i + 2] = Math.max(0, Math.min(255, v + 3)); d[i + 3] = 255;
+    }
+    g.putImageData(im, 0, 0);
+    var r = rng(9), k;
+    for (k = 0; k < 70; k++){
+      var sx = r() * N, sy = r() * N, ln = 6 + r() * 30, an = r() * Math.PI;
+      g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + Math.cos(an) * ln, sy + Math.sin(an) * ln);
+      g.strokeStyle = r() < .5 ? 'rgba(10,10,12,.5)' : 'rgba(150,148,142,.2)'; g.lineWidth = .5 + r() * .7; g.stroke();
+    }
+    return c.toDataURL('image/jpeg', .8);
   }
   function css(name, url){ root.style.setProperty(name, 'url("' + url + '")'); }
   var woodMade = false;
-  function makeWood(){ if (woodMade) return; woodMade = true; css('--dpWood', wood()); css('--dpIron', frame(true, true)); }
+  function makeWood(){ if (woodMade) return; woodMade = true; css('--dpWood', wood()); css('--dpIron', frame(true, true)); css('--dpIronTex', ironTex()); }
   // le gemme sono turchesi; con lo sfondo di legno diventano ambra (niente verde)
   function gemCol(){ return root.hasAttribute('data-wood') ? '#d8923a' : '#48a592'; }
   var gemWood = false;
