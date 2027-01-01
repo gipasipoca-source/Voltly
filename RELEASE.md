@@ -1,6 +1,9 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.6.5 (versionCode 68). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.6.6 (versionCode 69). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.6.6
+- Dieselpunk: la scheda del manometro non appare più vuota all'apertura; finché il manometro non è disegnato si vede un segnaposto leggero (piastra scura con anello d'ottone).
 
 ## Novità della 3.6.5
 - Niente più lampo chiaro all'apertura con i temi Dieselpunk, Pixel e AMOLED: la schermata di avvio ha lo stesso colore scuro del tema (Android 13 o successivi, dall'apertura successiva alla scelta del tema).

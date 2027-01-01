@@ -32,6 +32,11 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(69, "3.6.6",
+                    new String[]{
+                            "Dieselpunk: la scheda del manometro non è più vuota all'apertura."},
+                    new String[]{
+                            "Dieselpunk: the gauge card is no longer empty when the app opens."}),
             new Entry(68, "3.6.5",
                     new String[]{
                             "Niente più lampo chiaro all'apertura con Dieselpunk, Pixel e AMOLED."},
