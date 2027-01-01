@@ -32,6 +32,11 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(66, "3.6.3",
+                    new String[]{
+                            "Sfondo Legno del Dieselpunk: le barre di sistema in alto e in basso sono marrone scuro, non più verdi."},
+                    new String[]{
+                            "Dieselpunk Wood background: the system bars at the top and bottom are dark brown, no longer green."}),
             new Entry(65, "3.6.2",
                     new String[]{
                             "Sfondo Legno del Dieselpunk: legno molto scuro e consumato, ferro battuto, niente verde."},

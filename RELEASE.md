@@ -1,6 +1,9 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.6.2 (versionCode 65). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.6.3 (versionCode 66). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.6.3
+- Sfondo Legno del Dieselpunk: la barra di stato in alto e la barra di navigazione in basso diventano marrone scuro invece che verde scuro.
 
 ## Novità della 3.6.2
 - Sfondo Legno del Dieselpunk: legno molto scuro e consumato (nodi, crepe, graffi) e niente più verde. Schede e barra in basso in ferro battuto con grossi rivetti neri; placca del manometro, gemme e messaggio «applicato» in ferro e ambra.

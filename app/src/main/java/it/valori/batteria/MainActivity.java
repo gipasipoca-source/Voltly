@@ -325,6 +325,7 @@ public class MainActivity extends Activity implements Runnable {
             @JavascriptInterface
             public void setDieselWood(boolean wood) {
                 Theme.setDieselWood(MainActivity.this, wood);
+                runOnUiThread(MainActivity.this::applyChrome);
             }
 
             /** Vero se ora Android è in modalità scura (o il tema fisso è scuro): il Giornale sceglie da qui carta bianca o nera. */
@@ -866,7 +867,7 @@ public class MainActivity extends Activity implements Runnable {
         // Dieselpunk: verde petrolio scuro, sempre, e icone chiare nelle barre di sistema (solo l'app: Theme.night() resta quello di Android per il widget).
         if (Theme.dieselpunk(this)) {
             night = true;
-            bg = Theme.DIESEL_BG;
+            bg = Theme.dieselWood(this) ? Theme.DIESEL_WOOD_BG : Theme.DIESEL_BG;
         }
         // Pixel: blu notte, sempre, con icone chiare nelle barre di sistema (come il Dieselpunk, solo nell'app).
         if (Theme.pixel(this)) {

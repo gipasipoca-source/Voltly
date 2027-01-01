@@ -16,6 +16,8 @@ final class Theme {
     static final int PAPER_LIGHT = 0xFFF4ECD8, PAPER_DARK = 0xFF0D0B08;
     /** Sfondo del Dieselpunk (verde petrolio scuro): stesso valore della pagina (--bg). */
     static final int DIESEL_BG = 0xFF0E1A1A;
+    /** Barre di sistema e sfondo del Dieselpunk con lo sfondo di legno: marrone quasi nero, senza verde. */
+    static final int DIESEL_WOOD_BG = 0xFF1B1008;
     /** Sfondo del Pixel (blu notte): stesso valore della pagina (--bg). */
     static final int PIXEL_BG = 0xFF14122B;
     private static final String PREFS = "settings", KEY = "theme", KEY_FPS = "pixelFps", KEY_WOOD = "dieselWood";
