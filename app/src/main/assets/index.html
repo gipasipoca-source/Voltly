@@ -1580,6 +1580,7 @@ var DPM = (function(){
   var VENT_Y = .645, WHEEL_Y = .735, MID_Y = .78, FOOT_Y = .865, TUBE_X = .13;   // tubi (in larghezze del disegno): bocchetta, volantino, collare di mezzo, collare in basso e distanza dal bordo; stanno sulla placca, fra il quadrante e il bordo
   var W = 0, H = 0, D = 0, OX = 0, OY = 0;             // canvas, quadrante, posizione del quadrante
   var GEMS = [], back = null, base = null, hub = null, gears = [], puff = null, wheelSp = null, mv = null, glass = null, glare = null, spec = null, lamp = null, fog = null;
+  var boot = false;                                    // il manometro si costruisce dopo la prima schermata (è la parte più lenta dell'avvio)
   var cur = 0, target = 0, vel = 0, tre = 0;           // lancetta: posizione, velocità (molla con un po' di inerzia), tremolio
   var raf = 0, prev = 0, lastDraw = 0, clock = 0, inView = true, frozen = false, keep = false;
   var parts = [], queue = [], ventPhase = -1, ventTh = 1, ventSide = 0, contAcc = [0, 0], wheelKick = [0, 0], wheelAng = [0, 0];
@@ -2181,7 +2182,7 @@ var DPM = (function(){
     cracks = buildCracks(); back = buildBack(); base = buildBase(); hub = buildHub(); glass = buildGlass(); glare = buildGlare(); spec = buildSpec(); lamp = buildLamp(); fog = buildFog(); gears = buildGears(); mv = buildMove(); wheelSp = buildWheel(); if (!puff) puff = buildPuff();
   }
   function size(){
-    var w = Math.round(cv.clientWidth * Math.min(window.devicePixelRatio || 1, 3));
+    var w = Math.round(cv.clientWidth * Math.min(window.devicePixelRatio || 1, 2.25));
     if (!w) return false;
     if (w !== W || !base){
       W = w; H = Math.round(W * .98); D = Math.round(W * .74); OX = Math.round((W - D) / 2); OY = Math.round(.48 * W - D / 2);
@@ -2296,7 +2297,7 @@ var DPM = (function(){
   }
 
   function draw(){
-    if (!on() || !size()) return;
+    if (!on() || !boot || !size()) return;
     var m = D / 2, i, S = D;
     var text = css('--text', '#f2e8cc'), label = css('--label', '#e4d8b6'), ok = css('--ok', '#4fb8a3'), low = css('--low', '#ec7f5f'), copper = css('--copper', '#b87333');
     var isLow = data.level !== null && data.level <= 20, tone = isLow ? low : ok;
@@ -2425,7 +2426,7 @@ var DPM = (function(){
   }
 
   // ---- Ciclo: gira solo se serve (tema, pagina visibile, scheda sullo schermo, movimento non ridotto); altrimenti si ferma del tutto.
-  function active(){ return !frozen && on() && !document.hidden && inView && !reduce.matches && cv.clientWidth > 0; }
+  function active(){ return boot && !frozen && on() && !document.hidden && inView && !reduce.matches && cv.clientWidth > 0; }
   function frame(ts){
     raf = 0;
     if (!active()){ wantTilt(false); return; }
@@ -2445,9 +2446,10 @@ var DPM = (function(){
     }
     if (!raf){ prev = 0; raf = requestAnimationFrame(frame); }
   }
+  (window.requestAnimationFrame || setTimeout)(function(){ setTimeout(function(){ boot = true; if (on()){ draw(); go(); } }, 0); });
   window.gauge = {
     // Cambio di sfondo Metallo/Legno: si ridisegnano le parti ferme con i nuovi colori.
-    recolor: function(){ W = 0; base = null; if (cv.clientWidth && size()){ draw(); if (on()) go(); } },
+    recolor: function(){ W = 0; base = null; if (boot && cv.clientWidth && size()){ draw(); if (on()) go(); } },
     // La pagina dà livello (0-100 o null), testo dello stato, se c'è un caricatore, il segno «non disponibile» e (a parte) potenza in W e temperatura in °C.
     set: function(level, text, plugged, nd, extra){
       var was = data.plugged;
@@ -2652,22 +2654,38 @@ var DPM = (function(){
     return c.toDataURL('image/jpeg', .82);
   }
   function css(name, url){ root.style.setProperty(name, 'url("' + url + '")'); }
+  // Le texture sono sempre le stesse (semi fissi): si conservano nella memoria della pagina, così dalla seconda apertura non si rigenerano (erano circa 2-3 secondi di schermo vuoto all'avvio). Se il cambio di codice le cambia, si aumenta DPC.
+  var DPC = 'dpc4:';
+  function cached(key, fn){
+    var v = null;
+    try { v = localStorage.getItem(DPC + key); } catch (e) {}
+    if (v) return v;
+    v = fn();
+    try { localStorage.setItem(DPC + key, v); } catch (e) {}
+    return v;
+  }
+  function hasCache(keys){
+    try { for (var i = 0; i < keys.length; i++) if (!localStorage.getItem(DPC + keys[i])) return false; return true; } catch (e) { return false; }
+  }
   var woodMade = false;
-  function makeWood(){ if (woodMade) return; woodMade = true; css('--dpWood', wood()); css('--dpIron', frame(true, true)); css('--dpIronTex', ironTex()); }
+  function makeWood(){ if (woodMade) return; woodMade = true; css('--dpWood', cached('wood', wood)); css('--dpIron', cached('iron', function(){ return frame(true, true); })); css('--dpIronTex', cached('irontex', ironTex)); }
   // le gemme sono turchesi; con lo sfondo di legno diventano ambra (niente verde)
   function gemCol(){ return root.hasAttribute('data-wood') ? '#d8923a' : '#48a592'; }
   var gemWood = false;
   function make(){
     var w = root.hasAttribute('data-wood');
     if (made && w === gemWood) return; made = true; gemWood = w;
-    css('--dpTex', texture()); css('--dpFrame', frame(true)); css('--dpFrameN', frame(false)); css('--dpOrnL', ornament(false)); css('--dpOrnR', ornament(true));
+    var q = w ? 'w' : 'm';
+    css('--dpTex', cached('tex', texture)); css('--dpFrame', cached('fr' + q, function(){ return frame(true); })); css('--dpFrameN', cached('frn' + q, function(){ return frame(false); }));
+    css('--dpOrnL', cached('ol' + q, function(){ return ornament(false); })); css('--dpOrnR', cached('or' + q, function(){ return ornament(true); }));
   }
+  var dpLate = 0;
   // Cornice dell'intero schermo: fasce d'ottone e di rame in rilievo con angoli a gradini, rombi déco e bulloni. Si dà il rilievo solo alle quattro fasce lungo i bordi, non a tutto lo schermo.
   function drawFrame(){
     // la cornice dell'intero schermo esiste solo col tema Dieselpunk (con gli altri temi la pagina non ha nessun elemento in più)
     if (!on()){ if (frameCv && frameCv.parentNode) frameCv.parentNode.removeChild(frameCv); frameCv = null; return; }
     if (!frameCv){ frameCv = document.createElement('canvas'); frameCv.id = 'dpFrame'; frameCv.setAttribute('aria-hidden', 'true'); document.body.insertBefore(frameCv, document.body.firstChild); }
-    var dpr = Math.min(window.devicePixelRatio || 1, 3), w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
     if (!w || !h) return;
     frameCv.width = w; frameCv.height = h;
     var out = frameCv.getContext('2d'), k = dpr, m = 5 * k, st = 7 * k, i;
@@ -2696,7 +2714,19 @@ var DPM = (function(){
   function shortTitle(){ var t = document.getElementById('title'); if (t) t.classList.toggle('dpshort', (t.textContent || '').trim().length <= 10); }
   (function(){ var t = document.getElementById('title'); if (t) new MutationObserver(shortTitle).observe(t, {childList: true, characterData: true, subtree: true}); shortTitle(); })();
   // Con un altro tema drawFrame() toglie la cornice a tutto schermo (prima si usciva subito e restava il bordo dorato).
-  function apply(){ if (on()) make(); if (on() && root.hasAttribute('data-wood')) makeWood(); drawFrame(); }
+  // Se le texture non sono in memoria si disegnano dopo la prima schermata (la pagina compare subito con i colori di riserva); se ci sono, si usano subito.
+  function apply(){
+    if (on()){
+      var w = root.hasAttribute('data-wood'), q = w ? 'w' : 'm';
+      var ready = hasCache(['tex', 'fr' + q, 'frn' + q, 'ol' + q, 'or' + q].concat(w ? ['wood', 'iron', 'irontex'] : []));
+      if (ready || dpLate === -1){ make(); if (w) makeWood(); }
+      else if (!dpLate){
+        dpLate = 1;
+        (window.requestAnimationFrame || setTimeout)(function(){ setTimeout(function(){ dpLate = -1; try { apply(); } finally { dpLate = 0; } }, 0); });
+      }
+    }
+    drawFrame();
+  }
   window.dpRefresh = apply;
   new MutationObserver(apply).observe(root, {attributes: true, attributeFilter: ['data-theme', 'data-wood']});
   window.addEventListener('resize', function(){ if (on()) drawFrame(); });

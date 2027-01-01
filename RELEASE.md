@@ -1,6 +1,9 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.6.3 (versionCode 66). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.6.4 (versionCode 67). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.6.4
+- Avvio più veloce con il tema Dieselpunk: le texture si salvano dopo la prima volta e il manometro si disegna subito dopo la prima schermata, senza bloccarla.
 
 ## Novità della 3.6.3
 - Sfondo Legno del Dieselpunk: la barra di stato in alto e la barra di navigazione in basso diventano marrone scuro invece che verde scuro.
