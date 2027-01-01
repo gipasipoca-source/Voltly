@@ -2452,37 +2452,40 @@ var DPM = (function(){
   // ---- Istantanea della parte ferma (piastra, cornice, quadrante): salvata una volta e mostrata subito al prossimo avvio, finché il manometro vero non è pronto.
   //      Chiave per larghezza in pixel e sfondo; se il WebView non sa fare WebP con trasparenza, non si salva niente.
   var root = document.documentElement;
-  function snapKey(w){ return 'dpg1:' + w + (root.hasAttribute('data-wood') ? 'w' : 'm'); }
+  function snapKey(){ return 'dpg1:' + (root.hasAttribute('data-wood') ? 'w' : 'm'); }   // una per sfondo; la pagina la scala (proporzioni fisse)
   function snapShow(){
     try {
-      if (!on() || !cv.clientWidth) return;
-      var v = localStorage.getItem(snapKey(Math.round(cv.clientWidth * Math.min(window.devicePixelRatio || 1, 2.25))));
-      if (v) cv.style.background = 'url(' + v + ') center/100% 100% no-repeat';
+      if (cv.classList.contains('rdy')) return true;
+      if (!on()) return false;
+      var v = localStorage.getItem(snapKey());
+      if (v){ cv.style.background = 'url(' + v + ') center/100% 100% no-repeat'; return true; }
     } catch (e) {}
+    return true;
   }
+  var snapTry = 0;
+  (function snapRetry(){ if (snapShow() || ++snapTry > 60) return; (window.requestAnimationFrame || setTimeout)(snapRetry); })();   // il tema può arrivare dopo: si riprova per qualche fotogramma
   var snapDone = false;
   function snapLater(){
     if (snapDone) return; snapDone = true;
     setTimeout(function(){
+      snapDone = false;
       try {
         if (!on() || !base || !W) return;
-        var key = snapKey(W);
-        if (localStorage.getItem(key)) return;
+        var key = snapKey(), old = localStorage.getItem(key + 'w');           // larghezza con cui è stata salvata
+        if (localStorage.getItem(key) && old && Math.abs(+old - W) < W * .1) return;
         var c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
         g.drawImage(back, 0, 0); g.save(); g.translate(OX, OY); g.drawImage(base, 0, 0);
         g.beginPath(); g.arc(D / 2, D / 2, MV_R * D, 0, TAU); g.clip(); g.drawImage(mv.back, 0, 0); g.restore(); g.drawImage(mv.front, OX, OY);
         var u = c.toDataURL('image/webp', .82);
         if (u.indexOf('data:image/webp') !== 0) return;
-        for (var i = localStorage.length - 1; i >= 0; i--){ var k = localStorage.key(i); if (k && k.indexOf('dpg1:') === 0) localStorage.removeItem(k); }
-        localStorage.setItem(key, u);
+        localStorage.setItem(key, u); localStorage.setItem(key + 'w', String(W));
       } catch (e) {}
     }, 2500);
   }
-  snapShow();
   (window.requestAnimationFrame || setTimeout)(function(){ setTimeout(function(){ boot = true; if (on()){ draw(); go(); } }, 0); });
   window.gauge = {
     // Cambio di sfondo Metallo/Legno: si ridisegnano le parti ferme con i nuovi colori.
-    recolor: function(){ W = 0; base = null; if (boot && cv.clientWidth && size()){ draw(); if (on()) go(); } },
+    recolor: function(){ W = 0; base = null; if (boot && cv.clientWidth && size()){ draw(); if (on()) go(); snapLater(); } },
     // La pagina dà livello (0-100 o null), testo dello stato, se c'è un caricatore, il segno «non disponibile» e (a parte) potenza in W e temperatura in °C.
     set: function(level, text, plugged, nd, extra){
       var was = data.plugged;

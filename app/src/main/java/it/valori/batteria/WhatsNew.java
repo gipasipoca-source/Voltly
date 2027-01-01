@@ -32,6 +32,11 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(71, "3.6.8",
+                    new String[]{
+                            "Dieselpunk: il quadrante all'apertura compare con più regolarità."},
+                    new String[]{
+                            "Dieselpunk: the dial shows up more reliably when the app opens."}),
             new Entry(70, "3.6.7",
                     new String[]{
                             "Dieselpunk: il quadrante compare subito all'apertura."},
