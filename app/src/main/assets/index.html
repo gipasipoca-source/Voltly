@@ -2304,7 +2304,7 @@ var DPM = (function(){
     var text = css('--text', '#f2e8cc'), label = css('--label', '#e4d8b6'), ok = css('--ok', '#4fb8a3'), low = css('--low', '#ec7f5f'), copper = css('--copper', '#b87333');
     var isLow = data.level !== null && data.level <= 20, tone = isLow ? low : ok;
     ctx.clearRect(0, 0, W, H);
-    if (!cv.classList.contains('rdy')) cv.classList.add('rdy');
+    if (!cv.classList.contains('rdy')){ cv.classList.add('rdy'); cv.style.background = ''; snapLater(); }
     // ingranaggi: ombra, spessore (due copie sfalsate in basso a destra), disco che gira, luce ferma
     var k = Math.max(1, W / 340);
     function drawGear(gr, kk){
@@ -2449,6 +2449,36 @@ var DPM = (function(){
     }
     if (!raf){ prev = 0; raf = requestAnimationFrame(frame); }
   }
+  // ---- Istantanea della parte ferma (piastra, cornice, quadrante): salvata una volta e mostrata subito al prossimo avvio, finché il manometro vero non è pronto.
+  //      Chiave per larghezza in pixel e sfondo; se il WebView non sa fare WebP con trasparenza, non si salva niente.
+  var root = document.documentElement;
+  function snapKey(w){ return 'dpg1:' + w + (root.hasAttribute('data-wood') ? 'w' : 'm'); }
+  function snapShow(){
+    try {
+      if (!on() || !cv.clientWidth) return;
+      var v = localStorage.getItem(snapKey(Math.round(cv.clientWidth * Math.min(window.devicePixelRatio || 1, 2.25))));
+      if (v) cv.style.background = 'url(' + v + ') center/100% 100% no-repeat';
+    } catch (e) {}
+  }
+  var snapDone = false;
+  function snapLater(){
+    if (snapDone) return; snapDone = true;
+    setTimeout(function(){
+      try {
+        if (!on() || !base || !W) return;
+        var key = snapKey(W);
+        if (localStorage.getItem(key)) return;
+        var c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
+        g.drawImage(back, 0, 0); g.save(); g.translate(OX, OY); g.drawImage(base, 0, 0);
+        g.beginPath(); g.arc(D / 2, D / 2, MV_R * D, 0, TAU); g.clip(); g.drawImage(mv.back, 0, 0); g.restore(); g.drawImage(mv.front, OX, OY);
+        var u = c.toDataURL('image/webp', .82);
+        if (u.indexOf('data:image/webp') !== 0) return;
+        for (var i = localStorage.length - 1; i >= 0; i--){ var k = localStorage.key(i); if (k && k.indexOf('dpg1:') === 0) localStorage.removeItem(k); }
+        localStorage.setItem(key, u);
+      } catch (e) {}
+    }, 2500);
+  }
+  snapShow();
   (window.requestAnimationFrame || setTimeout)(function(){ setTimeout(function(){ boot = true; if (on()){ draw(); go(); } }, 0); });
   window.gauge = {
     // Cambio di sfondo Metallo/Legno: si ridisegnano le parti ferme con i nuovi colori.

@@ -1,6 +1,9 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.6.6 (versionCode 69). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.6.7 (versionCode 70). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.6.7
+- Dieselpunk: dal secondo avvio piastra e quadrante del manometro compaiono subito (un'istantanea delle parti ferme, disegnata dall'app e tenuta sul telefono), poi subentra il manometro vero.
 
 ## Novità della 3.6.6
 - Dieselpunk: la scheda del manometro non appare più vuota all'apertura; finché il manometro non è disegnato si vede un segnaposto leggero (piastra scura con anello d'ottone).
