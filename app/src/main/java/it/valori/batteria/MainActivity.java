@@ -893,7 +893,7 @@ public class MainActivity extends Activity implements Runnable {
             if (Theme.dieselpunk(this)) splash = Theme.dieselWood(this) ? R.style.SplashWood : R.style.SplashDiesel;
             else if (Theme.pixel(this)) splash = R.style.SplashPixel;
             else if ("amoled".equals(Theme.get(this))) splash = R.style.SplashAmoled;
-            try { setSplashScreenTheme(splash); } catch (RuntimeException ignored) { }
+            try { getSplashScreen().setSplashScreenTheme(splash); } catch (RuntimeException ignored) { }
         }
         // Icone delle barre scure su sfondo chiaro e viceversa.
         if (Build.VERSION.SDK_INT >= 30) {
