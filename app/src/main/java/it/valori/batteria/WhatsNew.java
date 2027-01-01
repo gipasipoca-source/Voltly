@@ -32,6 +32,11 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(72, "3.6.9",
+                    new String[]{
+                            "Dieselpunk: anche la cornice a tutto schermo resta in cache, avvio più rapido."},
+                    new String[]{
+                            "Dieselpunk: the full-screen frame is cached too, for a faster start."}),
             new Entry(71, "3.6.8",
                     new String[]{
                             "Dieselpunk: il quadrante all'apertura compare con più regolarità."},

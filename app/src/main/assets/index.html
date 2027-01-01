@@ -2724,6 +2724,16 @@ var DPM = (function(){
     var dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
     if (!w || !h) return;
     frameCv.width = w; frameCv.height = h;
+    // Cornice già disegnata in un avvio precedente (stessa misura e stesso sfondo): si rimette l'immagine salvata invece di rifare tutto.
+    var fkey = 'dpf1:' + w + 'x' + h + (root.hasAttribute('data-wood') ? 'w' : 'm'), fsaved = null;
+    try { fsaved = localStorage.getItem(fkey); } catch (e) {}
+    if (fsaved){
+      var fim = new Image(), fcv = frameCv;
+      fim.onload = function(){ if (frameCv === fcv && fcv.width === w && fcv.height === h){ var fx = fcv.getContext('2d'); fx.clearRect(0, 0, w, h); fx.drawImage(fim, 0, 0); } };
+      fim.onerror = function(){ try { localStorage.removeItem(fkey); } catch (e) {} };
+      fim.src = fsaved;
+      return;
+    }
     var out = frameCv.getContext('2d'), k = dpr, m = 5 * k, st = 7 * k, i;
     out.clearRect(0, 0, w, h);
     var A = layer(w, h), g = A.getContext('2d'), Hc = layer(w, h), hg = Hc.getContext('2d');
@@ -2745,6 +2755,13 @@ var DPM = (function(){
     // velo scuro ai bordi (come una vecchia placca), sopra il metallo
     var vg = out.createLinearGradient(0, 0, 0, h); vg.addColorStop(0, 'rgba(0,0,0,.18)'); vg.addColorStop(.12, 'rgba(0,0,0,0)'); vg.addColorStop(.88, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.25)');
     out.save(); out.globalCompositeOperation = 'destination-over'; out.fillStyle = vg; out.fillRect(0, 0, w, h); out.restore();
+    try {                                                   // si salva per il prossimo avvio (una sola misura alla volta; se il WebView non dà WebP con trasparenza non si salva)
+      var fu = frameCv.toDataURL('image/webp', .9);
+      if (fu.indexOf('data:image/webp') === 0){
+        for (var q = localStorage.length - 1; q >= 0; q--){ var qk = localStorage.key(q); if (qk && qk.indexOf('dpf1:') === 0 && qk.slice(-1) === fkey.slice(-1)) localStorage.removeItem(qk); }
+        localStorage.setItem(fkey, fu);
+      }
+    } catch (e) {}
   }
   // Gli ornamenti ai lati stanno bene solo col nome breve (Voltly); con titoli lunghi passerebbero sotto le lettere.
   function shortTitle(){ var t = document.getElementById('title'); if (t) t.classList.toggle('dpshort', (t.textContent || '').trim().length <= 10); }

@@ -1,6 +1,9 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.6.8 (versionCode 71). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.6.9 (versionCode 72). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.6.9
+- Dieselpunk: anche la cornice a tutto schermo viene salvata sul telefono e riusata all'avvio successivo, senza ridisegnarla ogni volta (sfondo di legno e texture erano già in cache).
 
 ## Novità della 3.6.8
 - Dieselpunk: l'istantanea salvata del quadrante compare con più regolarità all'apertura (una per sfondo, si riprova se il tema arriva in ritardo, si aggiorna dopo il cambio Metallo/Legno).
