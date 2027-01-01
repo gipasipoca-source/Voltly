@@ -887,6 +887,14 @@ public class MainActivity extends Activity implements Runnable {
         w.setStatusBarColor(bg);
         w.setNavigationBarColor(bg);
         if (web != null) web.setBackgroundColor(bg);
+        // Schermata di avvio con lo stesso colore del tema (Android 13 e successivi, vale dall'apertura successiva); con gli altri temi torna a quella di sistema.
+        if (Build.VERSION.SDK_INT >= 33) {
+            int splash = 0;
+            if (Theme.dieselpunk(this)) splash = Theme.dieselWood(this) ? R.style.SplashWood : R.style.SplashDiesel;
+            else if (Theme.pixel(this)) splash = R.style.SplashPixel;
+            else if ("amoled".equals(Theme.get(this))) splash = R.style.SplashAmoled;
+            try { setSplashScreenTheme(splash); } catch (RuntimeException ignored) { }
+        }
         // Icone delle barre scure su sfondo chiaro e viceversa.
         if (Build.VERSION.SDK_INT >= 30) {
             WindowInsetsController c = w.getInsetsController();

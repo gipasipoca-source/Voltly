@@ -32,6 +32,11 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(68, "3.6.5",
+                    new String[]{
+                            "Niente più lampo chiaro all'apertura con Dieselpunk, Pixel e AMOLED."},
+                    new String[]{
+                            "No more light flash when opening the app with Dieselpunk, Pixel and AMOLED."}),
             new Entry(67, "3.6.4",
                     new String[]{
                             "Avvio più veloce con il tema Dieselpunk."},

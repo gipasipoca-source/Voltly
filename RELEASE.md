@@ -1,6 +1,9 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.6.4 (versionCode 67). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.6.5 (versionCode 68). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.6.5
+- Niente più lampo chiaro all'apertura con i temi Dieselpunk, Pixel e AMOLED: la schermata di avvio ha lo stesso colore scuro del tema (Android 13 o successivi, dall'apertura successiva alla scelta del tema).
 
 ## Novità della 3.6.4
 - Avvio più veloce con il tema Dieselpunk: le texture si salvano dopo la prima volta e il manometro si disegna subito dopo la prima schermata, senza bloccarla.
