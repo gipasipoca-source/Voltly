@@ -1,6 +1,9 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.6.10 (versionCode 73). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.6.11 (versionCode 74). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.6.11
+- Dieselpunk: all'apertura la pagina compare tutta insieme (niente più caricamento a pezzi); il manometro si scopre per ultimo, con le texture giuste.
 
 ## Novità della 3.6.10
 - Avvio a freddo più rapido: il motore web si prepara appena parte il processo dell'app, mentre Android prepara la finestra.

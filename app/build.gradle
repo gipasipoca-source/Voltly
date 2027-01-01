@@ -21,8 +21,8 @@ android {
         applicationId 'it.valori.batteria'
         minSdk 29
         targetSdk 36
-        versionCode 73
-        versionName '3.6.10'
+        versionCode 74
+        versionName '3.6.11'
     }
 
     buildFeatures {

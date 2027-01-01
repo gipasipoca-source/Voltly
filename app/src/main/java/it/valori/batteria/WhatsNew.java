@@ -32,6 +32,11 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(74, "3.6.11",
+                    new String[]{
+                            "Dieselpunk: all'apertura la pagina compare tutta insieme, il manometro per ultimo."},
+                    new String[]{
+                            "Dieselpunk: the whole page now appears at once on launch, the gauge last."}),
             new Entry(73, "3.6.10",
                     new String[]{
                             "Avvio a freddo più rapido."},

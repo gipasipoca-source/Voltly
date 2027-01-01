@@ -311,8 +311,11 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
 #dpFrame{display:block;position:fixed;top:0;left:0;width:100%;height:100%;z-index:5;pointer-events:none}
 :root[data-theme=dieselpunk] #hero{position:relative;padding:16px 12px}
 :root[data-theme=dieselpunk] #gauge{display:block;width:100%;max-width:400px;aspect-ratio:1/.98;margin:0 auto}
-/* Segnaposto leggero finché il manometro non è disegnato (si costruisce dopo la prima schermata): piastra scura con anello d'ottone */
-:root[data-theme=dieselpunk] #gauge:not(.rdy){background:radial-gradient(circle at 50% 50%,#1d1f20 0 31%,#0b0c0c 31.5% 33%,#c9a04a 33.5% 36%,#6b5020 36.5% 37.5%,transparent 38%),#2b2c2e;border-radius:4px}
+/* Tenda all'avvio (solo Dieselpunk): la pagina compare tutta insieme, non a pezzi; si alza appena la cornice è pronta (al massimo dopo 0,9 s). Il manometro si scopre per ultimo, con le texture giuste. */
+:root[data-theme=dieselpunk] body{transition:opacity .16s ease}
+:root.dpwait body{opacity:0}
+:root[data-theme=dieselpunk] #gauge{transition:opacity .22s ease}
+:root[data-theme=dieselpunk] #gauge:not(.rdy){opacity:0}
 :root[data-theme=dieselpunk] #hero #pct,:root[data-theme=dieselpunk] #hero #state,:root[data-theme=dieselpunk] #hero .track{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* Pixel: videogioco retrò anni '80-'90. Blu notte, finestre con bordo a gradini (angoli mancanti come negli RPG), barra a segmenti, font a pixel disegnato da codice (incorporato, nessun file),
@@ -2304,7 +2307,7 @@ var DPM = (function(){
     var text = css('--text', '#f2e8cc'), label = css('--label', '#e4d8b6'), ok = css('--ok', '#4fb8a3'), low = css('--low', '#ec7f5f'), copper = css('--copper', '#b87333');
     var isLow = data.level !== null && data.level <= 20, tone = isLow ? low : ok;
     ctx.clearRect(0, 0, W, H);
-    if (!cv.classList.contains('rdy')){ cv.classList.add('rdy'); cv.style.background = ''; snapLater(); }
+    if (!cv.classList.contains('rdy')){ cv.classList.add('rdy'); cv.style.background = ''; cv.style.opacity = ''; snapLater(); }
     // ingranaggi: ombra, spessore (due copie sfalsate in basso a destra), disco che gira, luce ferma
     var k = Math.max(1, W / 340);
     function drawGear(gr, kk){
@@ -2458,7 +2461,7 @@ var DPM = (function(){
       if (cv.classList.contains('rdy')) return true;
       if (!on()) return false;
       var v = localStorage.getItem(snapKey());
-      if (v){ cv.style.background = 'url(' + v + ') center/100% 100% no-repeat'; return true; }
+      if (v){ cv.style.background = 'url(' + v + ') center/100% 100% no-repeat'; cv.style.opacity = '1'; return true; }
     } catch (e) {}
     return true;
   }
@@ -2722,15 +2725,15 @@ var DPM = (function(){
     if (!on()){ if (frameCv && frameCv.parentNode) frameCv.parentNode.removeChild(frameCv); frameCv = null; return; }
     if (!frameCv){ frameCv = document.createElement('canvas'); frameCv.id = 'dpFrame'; frameCv.setAttribute('aria-hidden', 'true'); document.body.insertBefore(frameCv, document.body.firstChild); }
     var dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
-    if (!w || !h) return;
+    if (!w || !h){ window.dpF = true; return; }
     frameCv.width = w; frameCv.height = h;
     // Cornice già disegnata in un avvio precedente (stessa misura e stesso sfondo): si rimette l'immagine salvata invece di rifare tutto.
     var fkey = 'dpf1:' + w + 'x' + h + (root.hasAttribute('data-wood') ? 'w' : 'm'), fsaved = null;
     try { fsaved = localStorage.getItem(fkey); } catch (e) {}
     if (fsaved){
       var fim = new Image(), fcv = frameCv;
-      fim.onload = function(){ if (frameCv === fcv && fcv.width === w && fcv.height === h){ var fx = fcv.getContext('2d'); fx.clearRect(0, 0, w, h); fx.drawImage(fim, 0, 0); } };
-      fim.onerror = function(){ try { localStorage.removeItem(fkey); } catch (e) {} };
+      fim.onload = function(){ if (frameCv === fcv && fcv.width === w && fcv.height === h){ var fx = fcv.getContext('2d'); fx.clearRect(0, 0, w, h); fx.drawImage(fim, 0, 0); } window.dpF = true; };
+      fim.onerror = function(){ try { localStorage.removeItem(fkey); } catch (e) {} window.dpF = true; };
       fim.src = fsaved;
       return;
     }
@@ -2762,6 +2765,7 @@ var DPM = (function(){
         localStorage.setItem(fkey, fu);
       }
     } catch (e) {}
+    window.dpF = true;
   }
   // Gli ornamenti ai lati stanno bene solo col nome breve (Voltly); con titoli lunghi passerebbero sotto le lettere.
   function shortTitle(){ var t = document.getElementById('title'); if (t) t.classList.toggle('dpshort', (t.textContent || '').trim().length <= 10); }
@@ -2781,6 +2785,14 @@ var DPM = (function(){
     drawFrame();
   }
   window.dpRefresh = apply;
+  // Tenda all'avvio: si alza appena la cornice è pronta (o dopo 0,9 s al massimo), così la pagina compare tutta insieme.
+  if (on()){
+    root.classList.add('dpwait');
+    var dpT0 = Date.now();
+    var dpUp = function(){ root.classList.remove('dpwait'); };
+    setTimeout(dpUp, 1200);
+    (function chk(){ if (!root.classList.contains('dpwait')) return; if (window.dpF || Date.now() - dpT0 > 900) dpUp(); else (window.requestAnimationFrame || setTimeout)(chk); })();
+  }
   new MutationObserver(apply).observe(root, {attributes: true, attributeFilter: ['data-theme', 'data-wood']});
   window.addEventListener('resize', function(){ if (on()) drawFrame(); });
   apply();
