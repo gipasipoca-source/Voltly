@@ -32,6 +32,11 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(73, "3.6.10",
+                    new String[]{
+                            "Avvio a freddo più rapido."},
+                    new String[]{
+                            "Faster cold start."}),
             new Entry(72, "3.6.9",
                     new String[]{
                             "Dieselpunk: anche la cornice a tutto schermo resta in cache, avvio più rapido."},

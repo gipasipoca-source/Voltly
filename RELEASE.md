@@ -1,6 +1,9 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.6.9 (versionCode 72). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.6.10 (versionCode 73). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.6.10
+- Avvio a freddo più rapido: il motore web si prepara appena parte il processo dell'app, mentre Android prepara la finestra.
 
 ## Novità della 3.6.9
 - Dieselpunk: anche la cornice a tutto schermo viene salvata sul telefono e riusata all'avvio successivo, senza ridisegnarla ogni volta (sfondo di legno e texture erano già in cache).
