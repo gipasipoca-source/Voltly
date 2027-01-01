@@ -32,6 +32,11 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(60, "3.5.2",
+                    new String[]{
+                            "Consumi: se il telefono non segnala lo scollegamento del caricatore, il grafico non mostra più una ricarica lunga ore."},
+                    new String[]{
+                            "Usage: if the phone does not report that the charger was unplugged, the chart no longer shows a charge lasting hours."}),
             new Entry(59, "3.5.1",
                     new String[]{
                             "Tema Dieselpunk: il riflesso del vetro con l'inclinazione ora scorre lungo il bordo, come su una cupola, e non galleggia più sul quadrante."},

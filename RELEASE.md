@@ -1,6 +1,9 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.5.1 (versionCode 59). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.5.2 (versionCode 60). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.5.2
+- Scheda Consumi: se il telefono non registra lo scollegamento del caricatore (visto su alcuni Xiaomi/Poco), il grafico e l'elenco delle ricariche non mostrano più una ricarica lunga ore: la ricarica finisce quando il livello smette di salire.
 
 ## Novità della 3.5.1
 - Tema Dieselpunk: il riflesso del vetro con l'inclinazione ora scorre lungo il bordo del vetro, come su una cupola (non si stacca più e non galleggia sul quadrante); il punto luce della lampada si muove ancora dentro il vetro.

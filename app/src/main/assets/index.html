@@ -994,6 +994,12 @@ function chartPoints(hrs){
   if (cur) all.push({t: now, l: cur.l, on: cur.on});
   else if (lastD && lastD.scale > 0 && lastD.level >= 0 && (!all.length || all[all.length - 1].t < now))
     all.push({t: now, l: Math.round(lastD.level * 100 / lastD.scale), on: lastD.plugged > 0 ? 1 : 0});
+  // Se Android non registra lo scollegamento (succede su alcuni telefoni), un punto «in carica»
+  // seguito da ore di silenzio e poi da uno «non in carica» senza salita di livello non prolunga la ricarica.
+  for (var k = all.length - 2; k >= 0; k--){
+    var a = all[k], b = all[k + 1];
+    if (a.on && !b.on && b.t - a.t > 900000 && b.l <= a.l) all.splice(k + 1, 0, {t: a.t + 300000, l: a.l, on: 0});
+  }
   var from = -1;
   all.forEach(function(p, i){ if (p.t <= t0) from = i; });
   var pts = all.slice(Math.max(from, 0));
