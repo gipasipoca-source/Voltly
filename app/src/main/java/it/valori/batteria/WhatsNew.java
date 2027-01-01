@@ -32,6 +32,13 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(63, "3.6.0",
+                    new String[]{
+                            "Nuove lingue: tedesco, spagnolo e francese (Dettagli > Lingua).",
+                            "Widget: corrente e potenza si aggiornano ogni secondo a schermo acceso."},
+                    new String[]{
+                            "New languages: German, Spanish and French (Details > Language).",
+                            "Widget: current and power update every second while the screen is on."}),
             new Entry(62, "3.5.4",
                     new String[]{
                             "Corretto il testo delle novità dell'aggiornamento: ora mostra quelle giuste."},

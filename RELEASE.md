@@ -1,6 +1,10 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.5.4 (versionCode 62). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.6.0 (versionCode 63). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.6.0
+- Nuove lingue: tedesco, spagnolo e francese, oltre a italiano e inglese. Si scelgono in Dettagli > Lingua, oppure con Automatico si segue il telefono (con qualsiasi altra lingua del telefono si usa l'inglese). Sono tradotti app, widget, notifiche e informazioni sul telefono; le note degli aggiornamenti restano in italiano e in inglese.
+- Widget: corrente e potenza si aggiornano ogni secondo a schermo acceso, con l'aggiornamento in tempo reale attivo.
 
 ## Novità della 3.5.4
 - Correzione: la finestra dell'aggiornamento e la pagina della Release ora mostrano le novità giuste. Dalla 3.1.1 ripetevano un vecchio testo sul vapore del Dieselpunk.

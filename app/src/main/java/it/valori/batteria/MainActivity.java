@@ -261,13 +261,13 @@ public class MainActivity extends Activity implements Runnable {
                 LiveService.setEnabled(MainActivity.this, on);
             }
 
-            /** Lingua in uso ("it" o "en"): la pagina la chiede all'avvio. */
+            /** Lingua in uso (it, en, de, es o fr): la pagina la chiede all'avvio. */
             @JavascriptInterface
             public String getLang() {
                 return Lang.get(MainActivity.this);
             }
 
-            /** Scelta salvata: "auto" (segue il telefono), "it" o "en". Serve al selettore in Dettagli. */
+            /** Scelta salvata: "auto" (segue il telefono) o una lingua. Serve al selettore in Dettagli. */
             @JavascriptInterface
             public String getLangPref() {
                 return Lang.pref(MainActivity.this);
@@ -276,7 +276,7 @@ public class MainActivity extends Activity implements Runnable {
             /** Cambia lingua: aggiorna widget e notifica e ricarica la pagina, riaprendo Dettagli. */
             @JavascriptInterface
             public void setLang(String lang) {
-                if (!"auto".equals(lang) && !"en".equals(lang) && !"it".equals(lang)) return;
+                if (!"auto".equals(lang) && !Lang.supported(lang)) return;
                 Lang.set(MainActivity.this, lang);
                 Devices.invalidate();
                 BatteryWidget.updateAll(MainActivity.this);

@@ -19,6 +19,10 @@ Voltly is a free and open source Android app to check your phone's battery.
 - Updates from GitHub: manual check from the Details tab or automatic (on by default, every hour, when you open the app and in the background), with download and install inside the app; the automatic check can be turned off in Details
 - A what's new window after each update, and a reminder at the top of the app if you postpone an update or the news
 
+## What's new in 3.6.0
+- New languages: German, Spanish and French, besides Italian and English. Choose one in Details > Language, or leave Auto to follow the phone (any other phone language uses English). The app, the widget, the notifications and the phone information are translated; the update notes stay in Italian and English.
+- Widget: current and power now update every second while the screen is on and the real-time update is on.
+
 ## What's new in 3.5.4
 - Fix: the update window and the Release page now show the right news. Since 3.1.1 they repeated an old text about the Dieselpunk steam.
 - Widget: choose what the third and fourth items show in Details > Widget (cycles, health, voltage, current, power or capacity), with a menu that follows the selected theme.

@@ -160,6 +160,14 @@ public class BatteryWidget extends AppWidgetProvider {
         return i;
     }
 
+    /** Vero se il widget mostra corrente o potenza: cambiano di continuo e non fanno partire nessun avviso di Android. */
+    static boolean showsLiveValues(Context context) {
+        SharedPreferences p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        String a = WidgetSlots.normalize(p.getString("slot3", null), WidgetSlots.DEFAULT_3);
+        String b = WidgetSlots.normalize(p.getString("slot4", null), WidgetSlots.DEFAULT_4);
+        return "current".equals(a) || "power".equals(a) || "current".equals(b) || "power".equals(b);
+    }
+
     private static String slotLabel(Context context, String key) {
         int res;
         switch (key) {

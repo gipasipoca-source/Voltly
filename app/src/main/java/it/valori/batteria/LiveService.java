@@ -38,6 +38,17 @@ public class LiveService extends Service {
         Devices.invalidate();
         refresh(false);
     };
+    /** Ogni secondo, a schermo acceso, se il widget mostra corrente o potenza (Android non avvisa quando cambiano). */
+    private static final long LIVE_TICK_MS = 1_000;
+    private final Runnable liveTick = new Runnable() {
+        @Override
+        public void run() {
+            if (enabled(LiveService.this) && interactive() && BatteryWidget.showsLiveValues(LiveService.this)) {
+                BatteryWidget.updateAll(LiveService.this);
+            }
+            handler.postDelayed(this, LIVE_TICK_MS);
+        }
+    };
     private final AtomicBoolean endingBypass = new AtomicBoolean();
     private long lastUpdate;
     private int lastLevel = -1, lastStatus = -1, lastPlug = -1, lastTemp = Integer.MIN_VALUE;
@@ -167,6 +178,7 @@ public class LiveService extends Service {
         f.addAction(android.bluetooth.BluetoothDevice.ACTION_ACL_DISCONNECTED);
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(receiver, f, Context.RECEIVER_NOT_EXPORTED);
         else registerReceiver(receiver, f);
+        handler.postDelayed(liveTick, LIVE_TICK_MS);
     }
 
     @Override
@@ -211,6 +223,7 @@ public class LiveService extends Service {
     @Override
     public void onDestroy() {
         handler.removeCallbacks(recheck);
+        handler.removeCallbacks(liveTick);
         try {
             unregisterReceiver(receiver);
         } catch (RuntimeException ignored) {

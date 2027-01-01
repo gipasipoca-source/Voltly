@@ -107,6 +107,8 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
 .seg{display:flex;gap:2px;padding:3px;border-radius:20px;background:var(--track);width:max-content;margin-bottom:14px}
 .seg button{border:0;border-radius:17px;padding:7px 16px;background:none;color:var(--muted);font:600 13px system-ui,sans-serif}
 .seg.full{width:100%}
+#langSeg{flex-wrap:wrap}
+#langSeg button{flex:1 1 30%}
 .wsel{display:flex;align-items:center;gap:8px;min-width:120px;justify-content:space-between;border:0;border-radius:14px;padding:9px 12px;background:var(--track);color:var(--text);font:600 13px system-ui,sans-serif}
 .wsel::after{content:"";width:7px;height:7px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px)}
 #wMenu{position:fixed;z-index:60;min-width:170px;padding:5px;border-radius:16px;background:var(--card);color:var(--text);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.4)}
@@ -437,7 +439,7 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
   <h2 translate="no">Language · Lingua</h2>
   <div class="card pad" translate="no">
     <div class="seg full" id="langSeg" style="margin-bottom:0">
-      <button data-l="auto" data-i18n="auto">Automatico</button><button data-l="it">Italiano</button><button data-l="en">English</button>
+      <button data-l="auto" data-i18n="auto">Automatico</button><button data-l="it">Italiano</button><button data-l="en">English</button><button data-l="de">Deutsch</button><button data-l="es">Español</button><button data-l="fr">Français</button>
     </div>
   </div>
   <h2 data-i18n="appearance">Aspetto</h2>
@@ -2973,7 +2975,7 @@ try {
   if (first) window.updateChanged(first, true);
 })();
 
-// ---- Lingua: Automatico (segue il telefono), Italiano o English; cambiandola la pagina si ricarica su Dettagli
+// ---- Lingua: Automatico (segue il telefono), Italiano, English, Deutsch, Español o Français; cambiandola la pagina si ricarica su Dettagli
 (function(){
   var seg = el('langSeg'), pref = 'auto';
   try { if (window.app && window.app.getLangPref) pref = window.app.getLangPref() || 'auto'; } catch (x) {}
