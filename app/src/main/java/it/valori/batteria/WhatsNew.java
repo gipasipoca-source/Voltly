@@ -32,6 +32,11 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(64, "3.6.1",
+                    new String[]{
+                            "Tema Dieselpunk: nuovo sfondo in legno (Dettagli > Aspetto), con schede in ferro nero e rivetti."},
+                    new String[]{
+                            "Dieselpunk theme: new Wood background (Details > Appearance), with black iron cards with rivets."}),
             new Entry(63, "3.6.0",
                     new String[]{
                             "Nuove lingue: tedesco, spagnolo e francese (Dettagli > Lingua).",

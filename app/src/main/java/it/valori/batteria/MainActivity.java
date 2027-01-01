@@ -316,6 +316,17 @@ public class MainActivity extends Activity implements Runnable {
                 Theme.setPixelFps(MainActivity.this, fps);
             }
 
+            /** Sfondo del Dieselpunk: legno (vero) o metallo (falso, predefinito). */
+            @JavascriptInterface
+            public boolean getDieselWood() {
+                return Theme.dieselWood(MainActivity.this);
+            }
+
+            @JavascriptInterface
+            public void setDieselWood(boolean wood) {
+                Theme.setDieselWood(MainActivity.this, wood);
+            }
+
             /** Vero se ora Android è in modalità scura (o il tema fisso è scuro): il Giornale sceglie da qui carta bianca o nera. */
             @JavascriptInterface
             public boolean isNight() {

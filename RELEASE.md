@@ -1,6 +1,9 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.6.0 (versionCode 63). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.6.1 (versionCode 64). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.6.1
+- Tema Dieselpunk: nuova opzione Legno per lo sfondo (Dettagli > Aspetto). Assi di rovere chiaro per sfondo e testata, schede in ferro nero con rivetti. Il manometro e la barra in basso restano uguali.
 
 ## Novità della 3.6.0
 - Nuove lingue: tedesco, spagnolo e francese, oltre a italiano e inglese. Si scelgono in Dettagli > Lingua, oppure con Automatico si segue il telefono (con qualsiasi altra lingua del telefono si usa l'inglese). Sono tradotti app, widget, notifiche e informazioni sul telefono; le note degli aggiornamenti restano in italiano e in inglese.
