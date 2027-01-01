@@ -32,6 +32,11 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(62, "3.5.4",
+                    new String[]{
+                            "Corretto il testo delle novità dell'aggiornamento: ora mostra quelle giuste."},
+                    new String[]{
+                            "Fixed the update news text: it now shows the right news."}),
             new Entry(61, "3.5.3",
                     new String[]{
                             "Widget: in Dettagli > Widget scegli cosa mostrano la terza e la quarta voce (prima Cicli e Salute): cicli, salute, tensione, corrente, potenza o capacità."},
