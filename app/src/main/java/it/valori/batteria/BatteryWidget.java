@@ -106,6 +106,8 @@ public class BatteryWidget extends AppWidgetProvider {
         float tempC = Float.NaN;
         String state = "", line = "";
         String temp = "–", limit = "–", cycles = "–", health = "–";
+        /** Terza e quarta voce scelte dall'utente: scritta e valore. */
+        String k3 = "", v3 = "–", k4 = "", v4 = "–";
     }
 
     private static Info info(Context context) {
@@ -142,6 +144,10 @@ public class BatteryWidget extends AppWidgetProvider {
         i.limit = limit <= 0 ? "–" : limit == 100 ? Lang.s(context, R.string.off) : limit + "%";
         i.cycles = cycles > 0 ? String.valueOf(cycles) : "–";
         i.health = health > 0 ? health + "%" : "–";
+        i.k3 = slotLabel(context, WidgetSlots.normalize(prefs.getString("slot3", null), WidgetSlots.DEFAULT_3));
+        i.v3 = slotValue(context, WidgetSlots.normalize(prefs.getString("slot3", null), WidgetSlots.DEFAULT_3), i, b);
+        i.k4 = slotLabel(context, WidgetSlots.normalize(prefs.getString("slot4", null), WidgetSlots.DEFAULT_4));
+        i.v4 = slotValue(context, WidgetSlots.normalize(prefs.getString("slot4", null), WidgetSlots.DEFAULT_4), i, b);
 
         // Opacità 0–100 → alfa 1–254 (One UI sfoca solo in questo intervallo); a 0% lo sfondo sparisce del tutto.
         int opacity = prefs.getInt("opacity", DEFAULT_OPACITY);
@@ -152,6 +158,54 @@ public class BatteryWidget extends AppWidgetProvider {
         i.night = Theme.night(context);
         i.amoled = Theme.amoled(context);
         return i;
+    }
+
+    private static String slotLabel(Context context, String key) {
+        int res;
+        switch (key) {
+            case "health": res = R.string.health; break;
+            case "voltage": res = R.string.w_voltage; break;
+            case "current": res = R.string.w_current; break;
+            case "power": res = R.string.w_power; break;
+            case "capacity": res = R.string.w_capacity; break;
+            default: res = R.string.cycles; break;
+        }
+        return Lang.s(context, res);
+    }
+
+    /** Il valore di una voce scelta. Corrente e capacità vengono da Android, senza Shizuku; "–" se il telefono non le dà. */
+    private static String slotValue(Context context, String key, Info i, Intent b) {
+        java.util.Locale loc = Lang.locale(context);
+        BatteryManager bm = context.getSystemService(BatteryManager.class);
+        switch (key) {
+            case "health": return i.health;
+            case "voltage": {
+                int mv = b == null ? 0 : b.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0);
+                return mv > 0 ? String.format(loc, "%.2f V", mv / 1000f) : "–";
+            }
+            case "current": {
+                long ma = milliamps(bm);
+                return ma < 0 ? "–" : ma + " mA";
+            }
+            case "power": {
+                long ma = milliamps(bm);
+                int mv = b == null ? 0 : b.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0);
+                return ma < 0 || mv <= 0 ? "–" : String.format(loc, "%.1f W", ma * mv / 1000000f);
+            }
+            case "capacity": {
+                long uah = bm == null ? 0 : bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER);
+                return uah > 0 ? (uah / 1000) + " mAh" : "–";
+            }
+            default: return i.cycles;
+        }
+    }
+
+    /** Corrente in mA senza segno (il verso cambia da telefono a telefono); -1 se non disponibile. */
+    private static long milliamps(BatteryManager bm) {
+        if (bm == null) return -1;
+        long v = Math.abs(bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW));
+        if (v == 0 || v == Long.MIN_VALUE) return -1;
+        return v >= 20000 ? v / 1000 : v; // microampere su quasi tutti i telefoni, milliampere su qualcuno
     }
 
     private static RemoteViews views(Context context) {
@@ -214,11 +268,11 @@ public class BatteryWidget extends AppWidgetProvider {
     private static final int[] LABELS = {R.id.w_k_temp, R.id.w_k_limit, R.id.w_k_cycles, R.id.w_k_health};
 
     /** Le scritte sotto i valori, nella lingua scelta. */
-    private static void labels(Context context, RemoteViews v) {
+    private static void labels(Context context, RemoteViews v, Info i) {
         v.setTextViewText(R.id.w_k_temp, Lang.s(context, R.string.temp));
         v.setTextViewText(R.id.w_k_limit, Lang.s(context, R.string.limit));
-        v.setTextViewText(R.id.w_k_cycles, Lang.s(context, R.string.cycles));
-        v.setTextViewText(R.id.w_k_health, Lang.s(context, R.string.health));
+        v.setTextViewText(R.id.w_k_cycles, i.k3);
+        v.setTextViewText(R.id.w_k_health, i.k4);
     }
 
     private static RemoteViews mini(Context context, Info i, boolean dual) {
@@ -247,9 +301,9 @@ public class BatteryWidget extends AppWidgetProvider {
         v.setProgressBar(R.id.w_bar, 100, i.level, false);
         v.setTextViewText(R.id.w_temp, i.temp);
         v.setTextViewText(R.id.w_limit, i.limit);
-        v.setTextViewText(R.id.w_cycles, i.cycles);
-        v.setTextViewText(R.id.w_health, i.health);
-        labels(context, v);
+        v.setTextViewText(R.id.w_cycles, i.v3);
+        v.setTextViewText(R.id.w_health, i.v4);
+        labels(context, v, i);
         if (tall) v.setViewVisibility(R.id.w_row2, android.view.View.VISIBLE);
         ink(v, i, concat(new int[]{R.id.w_level}, STATS), concat(new int[]{R.id.w_state}, LABELS), true);
         return v;
@@ -262,9 +316,9 @@ public class BatteryWidget extends AppWidgetProvider {
         v.setProgressBar(R.id.w_bar, 100, i.level, false);
         v.setTextViewText(R.id.w_temp, i.temp);
         v.setTextViewText(R.id.w_limit, i.limit);
-        v.setTextViewText(R.id.w_cycles, i.cycles);
-        v.setTextViewText(R.id.w_health, i.health);
-        labels(context, v);
+        v.setTextViewText(R.id.w_cycles, i.v3);
+        v.setTextViewText(R.id.w_health, i.v4);
+        labels(context, v, i);
         devices(context, v, i, big);
         ink(v, i, concat(new int[]{R.id.w_level, R.id.w_d1_t, R.id.w_d2_t, R.id.w_d3_t}, STATS),
                 concat(new int[]{R.id.w_state}, LABELS), true);

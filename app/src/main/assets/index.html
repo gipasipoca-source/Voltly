@@ -107,6 +107,7 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
 .seg{display:flex;gap:2px;padding:3px;border-radius:20px;background:var(--track);width:max-content;margin-bottom:14px}
 .seg button{border:0;border-radius:17px;padding:7px 16px;background:none;color:var(--muted);font:600 13px system-ui,sans-serif}
 .seg.full{width:100%}
+.wsel{max-width:55%;border:0;border-radius:14px;padding:7px 10px;background:var(--track);color:var(--text);font:600 13px system-ui,sans-serif}
 .seg.full button{flex:1;padding:9px 4px}
 .seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.14)}
 /* Cinque voci non stanno in una riga su uno schermo stretto: tre sopra e due sotto. */
@@ -451,6 +452,12 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
     <div class="row" style="padding:0;border:0"><span data-i18n="background_opacity">Opacità dello sfondo</span><b id="wOpaVal">–</b></div>
     <input type="range" class="sl" id="wOpa" min="0" max="100" step="5" value="55" aria-label="Opacità dello sfondo del widget" data-i18n-aria-label="widget_background_opacity">
     <p data-i18n="the_lower_it_is_the_more">Più è bassa, più si vede lo sfondo del telefono. A 0% il widget è del tutto trasparente.</p>
+    <div class="row" style="padding:0;border:0;margin-top:18px"><span data-i18n="widget_values">Voci del widget</span></div>
+    <div class="row" style="padding:8px 0 0;border:0"><span data-i18n="third_value">Terza voce</span>
+      <select class="wsel" id="wSlot3" aria-label="Terza voce del widget" data-i18n-aria-label="third_value"></select></div>
+    <div class="row" style="padding:8px 0 0;border:0"><span data-i18n="fourth_value">Quarta voce</span>
+      <select class="wsel" id="wSlot4" aria-label="Quarta voce del widget" data-i18n-aria-label="fourth_value"></select></div>
+    <p data-i18n="widget_values_note">Temperatura e limite restano fisse. La terza e la quarta voce si possono cambiare; corrente, potenza e capacità le dà Android, e se il telefono non le fornisce il widget mostra «–».</p>
     <div class="row" style="padding:0;border:0;margin-top:18px"><span data-i18n="real_time_updates">Aggiornamento in tempo reale</span></div>
     <div class="seg full" id="liveSeg" style="margin-top:10px">
       <button data-v="1" data-i18n="on">Attivo</button><button data-v="0" data-i18n="off">Spento</button>
@@ -1327,6 +1334,20 @@ window.showDevice = function(o){
   show();
   sl.oninput = show;
   sl.onchange = function(){ if (window.app && window.app.setOpacity) window.app.setOpacity(Number(sl.value)); };
+})();
+
+// ---- Voci del widget (terza e quarta)
+(function(){
+  var KEYS = ['cycles', 'health', 'voltage', 'current', 'power', 'capacity'];
+  var NAMES = {cycles: 'wv_cycles', health: 'wv_health', voltage: 'voltage', current: 'current', power: 'power', capacity: 'wv_capacity'};
+  var cur = ['cycles', 'health'];
+  try { if (window.app && window.app.getWidgetSlots){ var g = String(window.app.getWidgetSlots()).split(','); if (KEYS.indexOf(g[0]) >= 0 && KEYS.indexOf(g[1]) >= 0) cur = g; } } catch (x) {}
+  [3, 4].forEach(function(n){
+    var s = el('wSlot' + n);
+    s.innerHTML = KEYS.map(function(k){ return '<option value="' + k + '">' + esc(t(NAMES[k])) + '</option>'; }).join('');
+    s.value = cur[n - 3];
+    s.onchange = function(){ if (window.app && window.app.setWidgetSlot) window.app.setWidgetSlot(n, s.value); };
+  });
 })();
 
 // ---- Aggiornamento del widget in tempo reale

@@ -15,6 +15,10 @@
     <string name="limit">Limite</string>
     <string name="cycles">Cicli</string>
     <string name="health">Salute</string>
+    <string name="w_voltage">Tensione</string>
+    <string name="w_current">Corrente</string>
+    <string name="w_power">Potenza</string>
+    <string name="w_capacity">Capacità</string>
     <string name="battery_2">"Batteria "</string>
     <string name="temperature">", temperatura "</string>
     <string name="degrees">" gradi"</string>

@@ -523,6 +523,21 @@ public class MainActivity extends Activity implements Runnable {
                 BatteryWidget.updateAll(MainActivity.this);
             }
 
+            /** Le voci scelte per la terza e la quarta posizione del widget, come "cycles,health". */
+            @JavascriptInterface
+            public String getWidgetSlots() {
+                SharedPreferences p = getSharedPreferences(BatteryWidget.PREFS, MODE_PRIVATE);
+                return WidgetSlots.normalize(p.getString("slot3", null), WidgetSlots.DEFAULT_3) + ","
+                        + WidgetSlots.normalize(p.getString("slot4", null), WidgetSlots.DEFAULT_4);
+            }
+
+            @JavascriptInterface
+            public void setWidgetSlot(int slot, String key) {
+                if ((slot != 3 && slot != 4) || !WidgetSlots.valid(key)) return;
+                getSharedPreferences(BatteryWidget.PREFS, MODE_PRIVATE).edit().putString("slot" + slot, key).apply();
+                BatteryWidget.updateAll(MainActivity.this);
+            }
+
             /** Ultimi valori letti con Shizuku, da mostrare nel widget. -1 = non disponibile. */
             @JavascriptInterface
             public void cache(int cycles, int health, int limit) {

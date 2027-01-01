@@ -1,6 +1,9 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.5.2 (versionCode 60). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.5.3 (versionCode 61). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.5.3
+- Widget: in Dettagli > Widget si sceglie cosa mostrano la terza e la quarta voce (prima erano Cicli e Salute): cicli, salute, tensione, corrente, potenza o capacità. Corrente, potenza e capacità le dà Android; se il telefono non le fornisce il widget mostra un trattino.
 
 ## Novità della 3.5.2
 - Scheda Consumi: se il telefono non registra lo scollegamento del caricatore (visto su alcuni Xiaomi/Poco), il grafico e l'elenco delle ricariche non mostrano più una ricarica lunga ore: la ricarica finisce quando il livello smette di salire.

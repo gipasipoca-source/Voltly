@@ -32,6 +32,11 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(61, "3.5.3",
+                    new String[]{
+                            "Widget: in Dettagli > Widget scegli cosa mostrano la terza e la quarta voce (prima Cicli e Salute): cicli, salute, tensione, corrente, potenza o capacità."},
+                    new String[]{
+                            "Widget: in Details > Widget you choose what the third and fourth items show (previously Cycles and Health): cycles, health, voltage, current, power or capacity."}),
             new Entry(60, "3.5.2",
                     new String[]{
                             "Consumi: se il telefono non segnala lo scollegamento del caricatore, il grafico non mostra più una ricarica lunga ore."},
