@@ -4,7 +4,7 @@ Versione del progetto: 3.5.4 (versionCode 62). In questo progetto non c'è nessu
 
 ## Novità della 3.5.4
 - Correzione: la finestra dell'aggiornamento e la pagina della Release ora mostrano le novità giuste. Dalla 3.1.1 ripetevano un vecchio testo sul vapore del Dieselpunk.
-- Widget: in Dettagli > Widget scegli cosa mostrano la terza e la quarta voce (cicli, salute, tensione, corrente, potenza o capacità).
+- Widget: in Dettagli > Widget scegli cosa mostrano la terza e la quarta voce (cicli, salute, tensione, corrente, potenza o capacità), con un menu nei colori del tema scelto.
 
 ## Novità della 3.5.3
 - Widget: in Dettagli > Widget si sceglie cosa mostrano la terza e la quarta voce (prima erano Cicli e Salute): cicli, salute, tensione, corrente, potenza o capacità. Corrente, potenza e capacità le dà Android; se il telefono non le fornisce il widget mostra un trattino.

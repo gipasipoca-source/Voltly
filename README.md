@@ -21,7 +21,7 @@ Voltly is a free and open source Android app to check your phone's battery.
 
 ## What's new in 3.5.4
 - Fix: the update window and the Release page now show the right news. Since 3.1.1 they repeated an old text about the Dieselpunk steam.
-- Widget: choose what the third and fourth items show in Details > Widget (cycles, health, voltage, current, power or capacity).
+- Widget: choose what the third and fourth items show in Details > Widget (cycles, health, voltage, current, power or capacity), with a menu that follows the selected theme.
 
 ## What's new in 3.5.3
 - Widget: in Details > Widget you can now choose what the third and fourth items show (they were Cycles and Health): cycles, health, voltage, current, power or capacity. Current, power and capacity are read from Android; if the phone does not provide them the widget shows a dash.
