@@ -1531,6 +1531,7 @@ var DPM = (function(){
   var A0 = 0.75 * Math.PI, SWEEP = 1.5 * Math.PI;      // 0% in basso a sinistra, 100% in basso a destra: 270 gradi
   var LIGHT = -3 * Math.PI / 4;                        // la luce arriva da in alto a sinistra
   var data = {level: null, text: '', plugged: false, nd: '--', watt: null, temp: null};
+  var LITE = !window.__full;   // versione leggera (predefinita): vedi stepSim
   var VENT_Y = .645, WHEEL_Y = .735, MID_Y = .78, FOOT_Y = .865, TUBE_X = .13;   // tubi (in larghezze del disegno): bocchetta, volantino, collare di mezzo, collare in basso e distanza dal bordo; stanno sulla placca, fra il quadrante e il bordo
   var W = 0, H = 0, D = 0, OX = 0, OY = 0;             // canvas, quadrante, posizione del quadrante
   var GEMS = [], back = null, base = null, hub = null, gears = [], puff = null, wheelSp = null, mv = null, glass = null, glare = null, spec = null, lamp = null, fog = null;
@@ -2033,7 +2034,7 @@ var DPM = (function(){
     GEMS = [[gxl, gy, .018 * W], [gxr, gy, .018 * W]];
     // tubi corti ai lati bassi, SOPRA la placca nello spazio fra il quadrante e il bordo (non più a cavallo del bordo): bocchetta di sfiato in cima, collari, base imbullonata in basso
     var pw = .048 * W;
-    for (s = 0; s < 2; s++){
+    for (s = 0; s < (LITE ? 0 : 2); s++){
       var x = (s ? 1 - TUBE_X : TUBE_X) * W;
       pipeShort(g, x, VENT_Y * W + .02 * W, FOOT_Y * W, pw, rnd);
       flange(g, x, VENT_Y * W + .022 * W, pw * 1.35, rnd); flange(g, x, FOOT_Y * W, pw * 1.45, rnd);
@@ -2048,7 +2049,7 @@ var DPM = (function(){
     stepPath(hg, sx + k1, sy + k1, sw - 2 * k1, sh - 2 * k1, st, 3); hg.fillStyle = hgray(.58); hg.fill();
     stepPath(hg, sx + k2, sy + k2, sw - 2 * k2, sh - 2 * k2, st, 3); hg.fillStyle = hgray(.78); hg.fill();
     for (i = 0; i < 2; i++){ var w3 = bw - i * .08 * W, y3 = by + i * .026 * W; hg.fillStyle = hgray(.4 + .1 * i); hg.fillRect(W / 2 - w3 / 2, y3, w3, .03 * W); }
-    for (s = 0; s < 2; s++){
+    for (s = 0; s < (LITE ? 0 : 2); s++){
       var x4 = (s ? 1 - TUBE_X : TUBE_X) * W;
       hg.fillStyle = lin(hg, x4 - pw / 2, 0, x4 + pw / 2, 0, [0, hgray(.6), .5, hgray(1), 1, hgray(.6)]); hg.fillRect(x4 - pw / 2, VENT_Y * W + .02 * W, pw, FOOT_Y * W - VENT_Y * W - .02 * W);
       [VENT_Y * W + .022 * W, FOOT_Y * W, MID_Y * W].forEach(function(fy, fi){ var fw = pw * (fi === 0 ? 1.35 : fi === 1 ? 1.45 : 1.25); hg.fillStyle = lin(hg, x4 - fw / 2, 0, x4 + fw / 2, 0, [0, hgray(.8), .5, hgray(1), 1, hgray(.8)]); hg.fillRect(x4 - fw / 2, fy - .011 * W, fw, .022 * W); });
@@ -2058,7 +2059,7 @@ var DPM = (function(){
     pts.forEach(function(p){ var rx2 = sx + ins + (sw - 2 * ins) * p[0], ry2 = sy + ins + (sh - 2 * ins) * p[1], gr = hg.createRadialGradient(rx2, ry2, 0, rx2, ry2, rr); gr.addColorStop(0, hgray(1)); gr.addColorStop(1, hgray(.86)); hg.beginPath(); hg.arc(rx2, ry2, rr, 0, TAU); hg.fillStyle = gr; hg.fill(); });
     DPM.materialize(c, {height: hc, bevel: Math.max(1, Math.round(.003 * W)), depth: .035 * W, grain: .5, mottle: .5, spec: .38, shin: 18, gs: W / 400});
     // tubi metallici: luce cilindrica (bordi scuri, striscia di riflesso stretta a sinistra, calore di rimbalzo a destra), ossidazione ai raccordi e piccoli graffi
-    for (s = 0; s < 2; s++){
+    for (s = 0; s < (LITE ? 0 : 2); s++){
       var tx = (s ? 1 - TUBE_X : TUBE_X) * W, ty0 = VENT_Y * W + .02 * W, ty1 = FOOT_Y * W, tw = pw;
       g.save(); g.beginPath(); g.rect(tx - tw / 2, ty0, tw, ty1 - ty0); g.clip();
       g.fillStyle = lin(g, tx - tw / 2, 0, tx + tw / 2, 0, [0, 'rgba(0,0,0,.5)', .12, 'rgba(0,0,0,.08)', .28, 'rgba(255,238,205,.34)', .36, 'rgba(255,238,205,.05)', .7, 'rgba(0,0,0,.14)', .88, 'rgba(255,150,80,.12)', 1, 'rgba(0,0,0,.55)']);
@@ -2136,7 +2137,7 @@ var DPM = (function(){
     cracks = buildCracks(); back = buildBack(); base = buildBase(); hub = buildHub(); glass = buildGlass(); glare = buildGlare(); spec = buildSpec(); lamp = buildLamp(); fog = buildFog(); gears = buildGears(); mv = buildMove(); wheelSp = buildWheel(); if (!puff) puff = buildPuff();
   }
   function size(){
-    var w = Math.round(cv.clientWidth * Math.min(window.devicePixelRatio || 1, 1.5));
+    var w = Math.round(cv.clientWidth * Math.min(window.devicePixelRatio || 1, 2.25));
     if (!w) return false;
     if (w !== W || !base){
       W = w; H = Math.round(W * .98); D = Math.round(W * .74); OX = Math.round((W - D) / 2); OY = Math.round(.48 * W - D / 2);
@@ -2172,6 +2173,7 @@ var DPM = (function(){
     });
   }
   function emit(q){
+    if (LITE) return;
     if (parts.length - ncol >= MAXP) return;
     var u = W / 1000, x = (q.side ? 1 - TUBE_X : TUBE_X) * W + (Math.random() - .5) * 8 * u, y = (VENT_Y - .012) * W;
     parts.push({x: x, y: y, vx: (q.side ? 1 : -1) * (22 + 26 * Math.random()) * u + (Math.random() - .5) * 14 * u, vy: -(q.big ? 150 : 100) * u * (.75 + .5 * Math.random()),
@@ -2179,7 +2181,7 @@ var DPM = (function(){
   }
   // Colonna di vapore in carica: getto continuo e stretto che sale dritto e alto da ciascun tubo (le particelle sono piccole, numerose e poco frenate)
   function emitCol(sd){
-    if (ncol >= MAXC) return;
+    if (LITE || ncol >= MAXC) return;
     ncol++;
     var u = W / 1000, x = (sd ? 1 - TUBE_X : TUBE_X) * W + (Math.random() - .5) * 6 * u;
     parts.push({x: x, y: (VENT_Y - .012) * W, vx: (sd ? 1 : -1) * (5 + 6 * Math.random()) * u, vy: -(250 + 60 * Math.random()) * u, age: 0, life: 4.3 * (.85 + .3 * Math.random()),
@@ -2200,10 +2202,12 @@ var DPM = (function(){
   }
   // Il sensore serve solo mentre il manometro gira (tema Dieselpunk, pagina visibile, scheda sullo schermo, movimento non ridotto)
   function wantTilt(v){
+    if (LITE) v = false;
     if (v === tiltOn) return;
     tiltOn = v;
     try { if (window.app && window.app.setTilt) window.app.setTilt(v); } catch (e) {}
   }
+  // Versione leggera (predefinita): niente vapore, condensa, crepe, riflessi mobili, bagliori né sensore; restano quadrante, lancetta, ingranaggi e vetro fermo.
   function stepSim(dt){
     clock += dt;
     var live = tiltLive();                                           // inclinazione: segue il sensore piano piano, torna al centro se il sensore tace
@@ -2274,7 +2278,7 @@ var DPM = (function(){
     });
     ctx.drawImage(back, 0, 0);
     // volantini sui tubi: si muovono un poco a ogni sbuffo
-    for (i = 0; i < 2; i++){ var wh = wheelSp.width / 2; ctx.save(); ctx.translate((i ? 1 - TUBE_X : TUBE_X) * W, WHEEL_Y * W); ctx.rotate(wheelAng[i]); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = .008 * W; ctx.shadowOffsetX = .004 * W; ctx.shadowOffsetY = .007 * W; ctx.drawImage(wheelSp, -wh, -wh); ctx.restore(); }
+    for (i = 0; i < (LITE ? 0 : 2); i++){ var wh = wheelSp.width / 2; ctx.save(); ctx.translate((i ? 1 - TUBE_X : TUBE_X) * W, WHEEL_Y * W); ctx.rotate(wheelAng[i]); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = .008 * W; ctx.shadowOffsetX = .004 * W; ctx.shadowOffsetY = .007 * W; ctx.drawImage(wheelSp, -wh, -wh); ctx.restore(); }
     // quadrante
     ctx.save(); ctx.translate(OX, OY);
     ctx.drawImage(base, 0, 0);
@@ -2340,7 +2344,7 @@ var DPM = (function(){
     ctx.textBaseline = 'middle'; ctx.fillStyle = label; ctx.fillText(l1, lx + .04 * S, ty + .002 * S);
     if (l2) ctx.fillText(l2, m - w2b / 2, ty2 + .002 * S);
     // gemme: respirano con un bagliore turchese quando è collegato un caricatore (lento, ~4 s)
-    if (data.plugged && !window.__noGlass){
+    if (data.plugged && !LITE && !window.__noGlass){
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       GEMS.forEach(function(q0, n){ var q = [q0[0] - OX, q0[1] - OY, q0[2]], pu = .5 + .5 * Math.sin(clock * 1.6 + n * 1.3), rr = q[2] * (2.2 + 1.2 * pu), gg = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], rr); gg.addColorStop(0, 'rgba(90,255,220,' + (.22 + .22 * pu) + ')'); gg.addColorStop(1, 'rgba(90,255,220,0)'); ctx.fillStyle = gg; ctx.fillRect(q[0] - rr, q[1] - rr, 2 * rr, 2 * rr); });
       ctx.restore();
@@ -2348,15 +2352,16 @@ var DPM = (function(){
     // riflesso che attraversa il vetro: ogni ~11 s una fascia chiara scorre in diagonale in circa 1,4 s
     // (con il sensore attivo il riflesso segue l'inclinazione del telefono e la fascia automatica non serve)
     var gph = tiltLive() ? 2 : (clock % 11) / 1.4;
-    if (gph < 1 && !window.__noGlass){
+    if (gph < 1 && !LITE && !window.__noGlass){
       ctx.save(); ctx.beginPath(); ctx.arc(m, m, .424 * S, 0, TAU); ctx.clip(); ctx.translate(m, m); ctx.rotate(-.7);
       var gx = (-.6 + 1.2 * gph) * S, ga = Math.sin(Math.PI * gph) * .22, bg = ctx.createLinearGradient(gx - .09 * S, 0, gx + .09 * S, 0);
       bg.addColorStop(0, 'rgba(255,255,255,0)'); bg.addColorStop(.5, 'rgba(255,255,255,' + ga + ')'); bg.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = bg; ctx.fillRect(gx - .1 * S, -S, .2 * S, 2 * S); ctx.restore();
     }
     var fa = clamp((temp() - 28) / 14, 0, 1) * .9;                   // condensa dai 28 °C, piena verso i 42 °C
-    if (fa > .02 && !window.__noGlass){ ctx.globalAlpha = fa; ctx.drawImage(fog, 0, 0); ctx.globalAlpha = 1; }
-    if (!window.__noGlass){                                      // (i test di colore la escludono)
+    if (fa > .02 && !LITE && !window.__noGlass){ ctx.globalAlpha = fa; ctx.drawImage(fog, 0, 0); ctx.globalAlpha = 1; }
+    if (LITE && !window.__noGlass){ ctx.drawImage(glass, 0, 0); }     // versione leggera: solo il vetro fermo
+    if (!LITE && !window.__noGlass){                                      // (i test di colore la escludono)
       ctx.drawImage(glass, 0, 0);
       // il riflesso va verso il lato alzato. Il vetro è una cupola: il riflesso grande e la mezzaluna scorrono lungo il bordo (ruotano attorno al centro,
       // restano attaccati al bordo, la mezzaluna di più), il punto luce della lampada si sposta dentro il vetro. Tutto resta dentro il cerchio del vetro.
@@ -2370,7 +2375,7 @@ var DPM = (function(){
     ctx.restore();
     // vetro crepato sopra il quadrante (si vede solo da 40 °C, sale piano; dati sempre leggibili: vedi buildCracks)
     var kc = crackAmt(temp());
-    if (kc > .01){ ctx.globalAlpha = kc; ctx.drawImage(cracks, OX, OY); ctx.globalAlpha = 1; }
+    if (!LITE && kc > .01){ ctx.globalAlpha = kc; ctx.drawImage(cracks, OX, OY); ctx.globalAlpha = 1; }
     // vapore sopra tutto
     for (i = 0; i < parts.length; i++){
       var p = parts[i], f = p.age / p.life, al = p.a0 * (1 - sstep(.5, 1, f)) * Math.min(1, p.age / .12), r = p.r0 + (p.r1 - p.r0) * Math.sqrt(f);
@@ -2404,7 +2409,7 @@ var DPM = (function(){
   // ---- Istantanea della parte ferma (piastra, cornice, quadrante): salvata una volta e mostrata subito al prossimo avvio, finché il manometro vero non è pronto.
   //      Chiave per larghezza in pixel e sfondo; se il WebView non sa fare WebP con trasparenza, non si salva niente.
   var root = document.documentElement;
-  function snapKey(){ return 'dpg1:m'; }   // la pagina la scala (proporzioni fisse)
+  function snapKey(){ return 'dpg2:m'; }   // la pagina la scala (proporzioni fisse)
   function snapShow(){
     try {
       if (cv.classList.contains('rdy')) return true;
@@ -2543,7 +2548,7 @@ var DPM = (function(){
     css('--dpOrnL', cached('olm', function(){ return ornament(false); })); css('--dpOrnR', cached('orm', function(){ return ornament(true); }));
   }
   // Pulizia una tantum delle immagini salvate dalla variante Legno (tolta): non servono più e occupano spazio.
-  try { for (var ci = localStorage.length - 1; ci >= 0; ci--){ var ck = localStorage.key(ci); if (ck && (/^dpc4:(tex|frm|frnm|wood|iron|irontex|frw|frnw|olw|orw)$/.test(ck) || /^dpf1:/.test(ck) || /^dpg1:ww?$/.test(ck))) localStorage.removeItem(ck); } } catch (e) {}
+  try { for (var ci = localStorage.length - 1; ci >= 0; ci--){ var ck = localStorage.key(ci); if (ck && (/^dpc4:(tex|frm|frnm|wood|iron|irontex|frw|frnw|olw|orw)$/.test(ck) || /^dpf1:/.test(ck) || /^dpg1:(m|ww?)$/.test(ck))) localStorage.removeItem(ck); } } catch (e) {}
   var dpLate = 0;
   // La cornice a tutto schermo ora è solo CSS (body::after): se era rimasto il vecchio canvas lo si toglie.
   function drawFrame(){

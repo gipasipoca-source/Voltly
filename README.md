@@ -19,6 +19,10 @@ Voltly is a free and open source Android app to check your phone's battery.
 - Updates from GitHub: manual check from the Details tab or automatic (on by default, every hour, when you open the app and in the background), with download and install inside the app; the automatic check can be turned off in Details
 - A what's new window after each update, and a reminder at the top of the app if you postpone an update or the news
 
+## What's new in 3.8.3
+
+- Dieselpunk gauge simplified: no pipes, steam, condensation, cracks, moving reflections or motion sensor; dial, needle, gears and still glass stay, at a higher resolution.
+
 ## What's new in 3.8.2
 
 - Dieselpunk is lighter: frames are now plain CSS borders (no images), the full-screen frame canvas is gone, the gauge runs at a lower resolution and frame rate, and it starts a moment after the screen appears.
