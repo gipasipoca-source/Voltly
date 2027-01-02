@@ -284,7 +284,7 @@ public class MainActivity extends Activity implements Runnable {
                 runOnUiThread(() -> web.loadUrl(page() + "#dettagli"));
             }
 
-            /** Tema scelto: "auto", "light", "dark", "amoled", "dynamic", "newspaper" (Giornale), "dieselpunk" o "pixel". */
+            /** Tema scelto: "auto", "light", "dark", "amoled", "dynamic", "newspaper" (Giornale), "dieselpunk", "pixel" o "sunset" (Tramonto). */
             @JavascriptInterface
             public String getTheme() {
                 return Theme.get(MainActivity.this);
@@ -862,6 +862,11 @@ public class MainActivity extends Activity implements Runnable {
             night = true;
             bg = Theme.PIXEL_BG;
         }
+        // Tramonto: viola profondo (cima della sfumatura), sempre scuro nell'app.
+        if (Theme.sunset(this)) {
+            night = true;
+            bg = Theme.SUNSET_BG;
+        }
         if (Theme.dynamic(this)) {
             // Dinamico: stesso sfondo della pagina; senza colori di sistema resta chiaro o scuro di Android (già impostato sopra).
             DynamicColors.Result r = dynamicColors();
@@ -880,6 +885,7 @@ public class MainActivity extends Activity implements Runnable {
             int splash = 0;
             if (Theme.dieselpunk(this)) splash = R.style.SplashDiesel;
             else if (Theme.pixel(this)) splash = R.style.SplashPixel;
+            else if (Theme.sunset(this)) splash = R.style.SplashSunset;
             else if ("amoled".equals(Theme.get(this))) splash = R.style.SplashAmoled;
             try { getSplashScreen().setSplashScreenTheme(splash); } catch (RuntimeException ignored) { }
         }

@@ -32,6 +32,11 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(76, "3.8.0",
+                    new String[]{
+                            "Nuovo tema Tramonto: sfumatura viola-arancio e schede di vetro scuro, leggero."},
+                    new String[]{
+                            "New Sunset theme: violet-to-orange gradient and dark glass cards, lightweight."}),
             new Entry(75, "3.7.0",
                     new String[]{
                             "Dieselpunk: tolta la variante Legno, era troppo pesante."},
