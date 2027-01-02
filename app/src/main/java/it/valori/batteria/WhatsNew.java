@@ -32,6 +32,7 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(82, "3.8.6", new String[]{"Dieselpunk: la cornice dorata ha gli angoli arrotondati e non viene più tagliata."}, new String[]{"Dieselpunk: the golden frame has rounded corners and is no longer cut off."}),
             new Entry(81, "3.8.5", new String[]{"Dieselpunk: tolto il manometro (troppo lento). Ora barra d'ottone con scala da 0 a 100 e indice."}, new String[]{"Dieselpunk: gauge removed (too slow). Now a brass bar with a 0-100 scale and a pointer."}),
             new Entry(80, "3.8.4", new String[]{"Manometro Dieselpunk ridotto a quadrante e lancetta: niente ingranaggi, rilievi, gemme né percentuale al centro."}, new String[]{"Dieselpunk gauge reduced to dial and needle: no gears, raised parts, gems or centre percentage."}),
             new Entry(79, "3.8.3", new String[]{"Manometro Dieselpunk semplificato: niente tubi, vapore e crepe, risoluzione più alta."}, new String[]{"Simplified Dieselpunk gauge: no pipes, steam or cracks, higher resolution."}),

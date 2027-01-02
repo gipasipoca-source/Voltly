@@ -1,6 +1,10 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.8.5 (versionCode 81). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.8.6 (versionCode 82). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.8.6
+
+- Dieselpunk: la cornice dorata dello schermo ha gli angoli arrotondati, così gli angoli dello schermo del telefono non la tagliano più.
 
 ## Novità della 3.8.5
 
