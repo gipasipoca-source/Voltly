@@ -32,6 +32,7 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(84, "3.8.8", new String[]{"Con lo swipe tra le schede cornice, titoli e barra non si spostano più verso l'alto."}, new String[]{"Swiping between screens no longer pushes the frame, titles and tab bar upwards."}),
             new Entry(83, "3.8.7", new String[]{"Dieselpunk: la cornice dorata ha gli angoli arrotondati e non viene più tagliata."}, new String[]{"Dieselpunk: the golden frame has rounded corners and is no longer cut off."}),
             new Entry(82, "3.8.6", new String[]{"Dieselpunk: la cornice dorata ha gli angoli arrotondati e non viene più tagliata."}, new String[]{"Dieselpunk: the golden frame has rounded corners and is no longer cut off."}),
             new Entry(81, "3.8.5", new String[]{"Dieselpunk: tolto il manometro (troppo lento). Ora barra d'ottone con scala da 0 a 100 e indice."}, new String[]{"Dieselpunk: gauge removed (too slow). Now a brass bar with a 0-100 scale and a pointer."}),

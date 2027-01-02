@@ -120,6 +120,7 @@ public class MainActivity extends Activity implements Runnable {
                 .processNameSuffix("shizuku")
                 .version(BuildConfig.VERSION_CODE);
         web = new WebView(this);
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);   // niente effetto elastico del WebView: con lo swipe tra le schede spostava in alto cornice, scritte e barra
         web.getSettings().setJavaScriptEnabled(true);
         design = designCapacity();
         // La pagina è solo quella inclusa nell'app: l'unica funzione esposta è il limite di carica.

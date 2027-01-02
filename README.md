@@ -19,6 +19,10 @@ Voltly is a free and open source Android app to check your phone's battery.
 - Updates from GitHub: manual check from the Details tab or automatic (on by default, every hour, when you open the app and in the background), with download and install inside the app; the automatic check can be turned off in Details
 - A what's new window after each update, and a reminder at the top of the app if you postpone an update or the news
 
+## What's new in 3.8.8
+
+- Swiping between screens no longer pushes the frame, titles and tab bar upwards (the WebView's elastic overscroll is turned off).
+
 ## What's new in 3.8.7
 
 - Same as 3.8.6: the Dieselpunk golden screen frame has rounded corners and is no longer cut off (3.8.6 was not published).

@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Versione da pubblicare, uguale a versionName in app/build.gradle (per esempio 3.8.7)
+        description: Versione da pubblicare, uguale a versionName in app/build.gradle (per esempio 3.8.8)
         required: true
-        default: '3.8.7'
+        default: '3.8.8'
         type: string
 
 # Permessi minimi: contents per creare tag e Release, actions per scaricare l'artefatto.
