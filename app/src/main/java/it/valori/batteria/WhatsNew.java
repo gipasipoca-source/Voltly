@@ -32,6 +32,7 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(85, "3.8.9", new String[]{"Swipe tra le schede più stabile: niente titolo doppio, cornice e barra non saltano."}, new String[]{"More stable swiping between screens: no double title, frame and tab bar no longer jump."}),
             new Entry(84, "3.8.8", new String[]{"Con lo swipe tra le schede cornice, titoli e barra non si spostano più verso l'alto."}, new String[]{"Swiping between screens no longer pushes the frame, titles and tab bar upwards."}),
             new Entry(83, "3.8.7", new String[]{"Dieselpunk: la cornice dorata ha gli angoli arrotondati e non viene più tagliata."}, new String[]{"Dieselpunk: the golden frame has rounded corners and is no longer cut off."}),
             new Entry(82, "3.8.6", new String[]{"Dieselpunk: la cornice dorata ha gli angoli arrotondati e non viene più tagliata."}, new String[]{"Dieselpunk: the golden frame has rounded corners and is no longer cut off."}),

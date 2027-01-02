@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1">
 <title data-i18n="app_name">Voltly</title>
 <script>
 if (window.__gauge) document.documentElement.setAttribute('data-gauge', '');   // manometro a canvas spento di default (lento da caricare): solo per le prove
@@ -597,17 +597,21 @@ function openTab(b, dir){
   [].forEach.call(document.querySelectorAll('section'), function(x){ x.classList.toggle('on', x.id === 't-' + b.dataset.tab); });
   el('title').textContent = el('bar').textContent = b.dataset.title;
   window.scrollTo(0, 0);
+  if (window.hdrPaint) window.hdrPaint();   // l'intestazione torna grande subito (prima aspettava l'evento di scorrimento: per qualche fotogramma restava ridotta)
   if (el('title').animate) el('title').animate([{opacity: 0, transform: 'translateY(-50%) scale(.94)'}, {opacity: 1, transform: 'translateY(-50%)'}], {duration: 240, easing: 'ease-out'});
   if (b.dataset.tab === 'dettagli' && window.refreshDevices) refreshDevices();
   if (b.dataset.tab === 'consumi'){ drawUsage(); askUsage(false); }
   if (b.dataset.tab === 'telefono') askDevice(true);
-  // Con lo swipe la scheda entra scorrendo dal lato da cui si arriva.
+  // Con lo swipe la scheda entra scorrendo dal lato da cui si arriva. Lo spostamento resta dentro il margine delle schede (10 px):
+  // se la pagina diventasse più larga dello schermo, il WebView rimpicciolirebbe tutto (cornice e barra si spostavano).
   var sec = el('t-' + b.dataset.tab);
   if (dir && sec.animate){
-    sec.animate([{transform: 'translateX(' + dir * 36 + 'px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 220, easing: 'ease-out'});
+    sec.animate([{transform: 'translateX(' + dir * 10 + 'px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 220, easing: 'ease-out'});
   }
   // La barra in basso segue la scheda attiva.
-  if (b.scrollIntoView) b.scrollIntoView({inline: 'nearest', block: 'nearest'});
+  // (niente scrollIntoView: su un elemento fisso poteva spostare la vista del WebView)
+  var nv = b.parentNode;
+  if (nv && nv.scrollWidth > nv.clientWidth) nv.scrollLeft = b.offsetLeft - (nv.clientWidth - b.offsetWidth) / 2;
 }
 tabs.forEach(function(b){ b.onclick = function(){ openTab(b, 0); }; });
 
@@ -650,6 +654,7 @@ tabs.forEach(function(b){ b.onclick = function(){ openTab(b, 0); }; });
   }
   window.addEventListener('scroll', paint, {passive: true});
   window.addEventListener('resize', layout);
+  window.hdrPaint = paint;
   layout();
 })();
 // ---- Feedback aptico degli slider: un tick leggero per ogni valore cambiato dall'utente, un po' più forte a 0, 50 e 100 (lo sceglie Java).

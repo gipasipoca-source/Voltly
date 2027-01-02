@@ -1,6 +1,10 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.8.8 (versionCode 84). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.8.9 (versionCode 85). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.8.9
+
+- Con lo swipe tra le schede la pagina non salta più: l'intestazione torna grande subito (niente titolo doppio), la scheda che entra non allarga la pagina e la barra in basso non sposta più la vista.
 
 ## Novità della 3.8.8
 
