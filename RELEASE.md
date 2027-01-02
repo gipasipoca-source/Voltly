@@ -1,6 +1,10 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 4.0.0 (versionCode 86). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 4.0.1 (versionCode 87). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 4.0.1
+
+- Tolto il tema Liquid Glass. Chi lo aveva scelto torna al tema Automatico
 
 ## Novità della 4.0.0
 

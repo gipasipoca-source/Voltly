@@ -32,6 +32,7 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(87, "4.0.1", new String[]{"Tolto il tema Liquid Glass."}, new String[]{"Removed the Liquid Glass theme."}),
             new Entry(86, "4.0.0", new String[]{"Nuovo tema Liquid Glass: vetro traslucido con riflessi morbidi e sfumature chiare.", "Dieselpunk: tolta la cornice a tutto schermo.", "Pixel: sistemata la pagina Stato (batteria che cambiava misura, testo sotto la barra)."}, new String[]{"New Liquid Glass theme: translucent glass with soft highlights and light gradients.", "Dieselpunk: the full-screen frame is gone.", "Pixel: fixed the Status page (battery changing size, text under the bar)."}),
             new Entry(85, "3.8.9", new String[]{"Swipe tra le schede più stabile: niente titolo doppio, cornice e barra non saltano."}, new String[]{"More stable swiping between screens: no double title, frame and tab bar no longer jump."}),
             new Entry(84, "3.8.8", new String[]{"Con lo swipe tra le schede cornice, titoli e barra non si spostano più verso l'alto."}, new String[]{"Swiping between screens no longer pushes the frame, titles and tab bar upwards."}),
