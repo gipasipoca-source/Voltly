@@ -1,6 +1,10 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.8.6 (versionCode 82). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.8.7 (versionCode 83). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.8.7
+
+- Come la 3.8.6 (non pubblicata): la cornice dorata del Dieselpunk ha gli angoli arrotondati e non viene più tagliata.
 
 ## Novità della 3.8.6
 
