@@ -1,6 +1,10 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.8.4 (versionCode 80). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.8.5 (versionCode 81). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.8.5
+
+- Dieselpunk: tolto il manometro a canvas (troppo lento a caricarsi). La card della batteria è quella normale, con barra d'ottone, scala da 0 a 100 e indice. La pagina si apre subito.
 
 ## Novità della 3.8.4
 

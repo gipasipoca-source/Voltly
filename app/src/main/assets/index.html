@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title data-i18n="app_name">Voltly</title>
 <script>
+if (window.__gauge) document.documentElement.setAttribute('data-gauge', '');   // manometro a canvas spento di default (lento da caricare): solo per le prove
 // Tema: data-theme e, per "dynamic", i valori delle STESSE variabili CSS (colori di Android 12+ passati da Java).
 (function(){
   var VARS = ['--bg', '--card', '--text', '--muted', '--label', '--line', '--edge', '--glass', '--sel', '--track', '--accent'];
@@ -287,7 +288,12 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
 :root[data-theme=dieselpunk] #slider::-webkit-slider-thumb,:root[data-theme=dieselpunk] .sl::-webkit-slider-thumb{background:radial-gradient(circle at 35% 30%,#d4bf84,#a07f35 55%,#54401a);border:3px solid #2e2106;box-shadow:0 2px 5px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,240,200,.3)}
 :root[data-theme=dieselpunk] .seg{border-radius:6px;background:#08100f}
 :root[data-theme=dieselpunk] .seg button{border-radius:4px}
-:root[data-theme=dieselpunk] .track{border-radius:3px;box-shadow:inset 0 2px 4px rgba(0,0,0,.8)}
+:root[data-theme=dieselpunk] .track{border-radius:3px;overflow:visible;position:relative;margin-bottom:34px;box-shadow:inset 0 0 0 2px #9a7c34,inset 0 2px 6px rgba(0,0,0,.8)}
+/* barra a tacche con indice d'ottone (solo CSS): scala 0-100 sotto la barra, triangolo sulla punta del riempimento */
+:root[data-theme=dieselpunk] #fill{position:relative;border-radius:3px}
+:root[data-theme=dieselpunk] #fill::after{content:'';position:absolute;right:0;top:-15px;border:7px solid transparent;border-top:12px solid #c9a227;border-bottom:0;transform:translateX(7px);filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+:root[data-theme=dieselpunk] .track::after{content:'';position:absolute;left:0;right:-1px;top:100%;margin-top:4px;height:9px;background:linear-gradient(90deg,rgba(228,216,182,.55) 1px,transparent 1px) 0 0/5% 100% repeat-x,linear-gradient(90deg,rgba(228,216,182,.9) 2px,transparent 2px) 0 0/20% 100% repeat-x}
+:root[data-theme=dieselpunk] .track::before{content:'0 20 40 60 80 100';position:absolute;left:0;right:0;top:100%;margin-top:17px;font-size:12px;line-height:1;color:var(--label);text-align:justify;text-align-last:justify;white-space:normal}
 :root[data-theme=dieselpunk] #fill{border-radius:3px}
 :root[data-theme=dieselpunk] .don .dbtn{border-radius:6px}
 /* Grafico: griglia tratteggiata leggera e riempimento leggero sotto le linee */
@@ -298,14 +304,14 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
    Gli elementi veri restano nella pagina (la pagina li aggiorna come sempre) ma fuori vista, così li legge anche TalkBack. */
 #gauge{display:none}
 #dpFrame{display:block;position:fixed;top:0;left:0;width:100%;height:100%;z-index:5;pointer-events:none}
-:root[data-theme=dieselpunk] #hero{position:relative;padding:16px 12px}
-:root[data-theme=dieselpunk] #gauge{display:block;width:100%;max-width:400px;aspect-ratio:1/.98;margin:0 auto}
+:root[data-theme=dieselpunk][data-gauge] #hero{position:relative;padding:16px 12px}
+:root[data-theme=dieselpunk][data-gauge] #gauge{display:block;width:100%;max-width:400px;aspect-ratio:1/.98;margin:0 auto}
 /* Tenda all'avvio (solo Dieselpunk): la pagina compare tutta insieme, non a pezzi; si alza appena la cornice è pronta (al massimo dopo 0,9 s). Il manometro si scopre per ultimo, con le texture giuste. */
 :root[data-theme=dieselpunk] body{transition:opacity .16s ease}
 :root.dpwait body{opacity:0}
 :root[data-theme=dieselpunk] #gauge{transition:opacity .22s ease}
-:root[data-theme=dieselpunk] #gauge:not(.rdy){opacity:0}
-:root[data-theme=dieselpunk] #hero #pct,:root[data-theme=dieselpunk] #hero #state,:root[data-theme=dieselpunk] #hero .track{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:root[data-theme=dieselpunk][data-gauge] #gauge:not(.rdy){opacity:0}
+:root[data-theme=dieselpunk][data-gauge] #hero #pct,:root[data-theme=dieselpunk][data-gauge] #hero #state,:root[data-theme=dieselpunk][data-gauge] #hero .track{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* Pixel: videogioco retrò anni '80-'90. Blu notte, finestre con bordo a gradini (angoli mancanti come negli RPG), barra a segmenti, font a pixel disegnato da codice (incorporato, nessun file),
    batteria in pixel art nella scheda dello stato. Stesse variabili CSS degli altri temi; solo colori, ombre dure e font: misure e contenuto restano quelli degli altri temi. Sempre scuro. */
@@ -1544,7 +1550,7 @@ var DPM = (function(){
   var reduce = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : {matches: false};
   var MAXP = 40, MAXC = 130, ncol = 0, FRAME = 50;     // massimo di particelle degli sbuffi e, a parte, della colonna in carica
 
-  function on(){ return document.documentElement.dataset.theme === 'dieselpunk'; }
+  function on(){ return !!window.__gauge && document.documentElement.dataset.theme === 'dieselpunk'; }   // il manometro è spento (troppo lento a caricarsi): con Dieselpunk la card è quella normale; i test lo accendono con window.__gauge
   function css(n, d){ var v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v || d; }
   function layer(w, h){ var c = document.createElement('canvas'); c.width = w; c.height = h || w; return c; }
   function ang(v){ return A0 + SWEEP * Math.max(0, Math.min(100, v)) / 100; }
@@ -2490,7 +2496,7 @@ var DPM = (function(){
 (function(){
   var root = document.documentElement, frameCv = null;
   var TAU = 2 * Math.PI, made = false;
-  function on(){ return root.dataset.theme === 'dieselpunk'; }
+  function on(){ return !!window.__gauge && root.dataset.theme === 'dieselpunk'; }
   function layer(w, h){ var c = document.createElement('canvas'); c.width = w; c.height = h || w; return c; }
   function rng(seed){ var s = seed >>> 0; return function(){ s = (s + 0x6D2B79F5) >>> 0; var t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function stepRect(g, x, y, w, h, st, n){
