@@ -2134,6 +2134,10 @@ var DPM = (function(){
     return c;
   }
   function rebuild(){
+    if (LITE){   // versione leggera: solo quadrante, anello, medaglione e vetro fermo (niente placca in rilievo, gemme, ingranaggi, tubi, vapore)
+      base = buildBase(); hub = buildHub(); glass = buildGlass(); gears = []; mv = {gears: [], back: null, front: null}; GEMS = [];
+      return;
+    }
     cracks = buildCracks(); back = buildBack(); base = buildBase(); hub = buildHub(); glass = buildGlass(); glare = buildGlare(); spec = buildSpec(); lamp = buildLamp(); fog = buildFog(); gears = buildGears(); mv = buildMove(); wheelSp = buildWheel(); if (!puff) puff = buildPuff();
   }
   function size(){
@@ -2215,11 +2219,13 @@ var DPM = (function(){
     var tgt = data.plugged ? 16 + 8 * load() : 9 + 4 * load();      // scollegato girano più veloci di prima (erano 4), in carica come prima
     spTarget = tgt; spCur += (spTarget - spCur) * (1 - Math.exp(-dt / 1.1));
     var i;
+    if (!LITE){
     gears[0].ang += gears[0].dir * spCur * Math.PI / 180 * dt;
     gears[2].ang += gears[2].dir * spCur * .95 * Math.PI / 180 * dt;
     gearSync(gears);
     mv.gears[0].ang += mv.gears[0].dir * spCur * 2.2 * Math.PI / 180 * dt;     // meccanismo nella finestra: più svelto delle ruote esterne
     gearSync(mv.gears);
+    }   // (versione leggera: ingranaggi fermi, si muove solo la lancetta)
     // temperatura addolcita (costante di tempo 4 s e al massimo 1,2 °C al secondo): le fasce si fondono, mai accensioni o spegnimenti bruschi
     if (data.temp !== null) tS = tS === null ? data.temp : tS + clamp((data.temp - tS) * (1 - Math.exp(-dt / 4)), -1.2 * dt, 1.2 * dt);
     var T = temp(), cl = contLight(T), ch = contHeavy(T);
@@ -2251,7 +2257,7 @@ var DPM = (function(){
     for (i = 0; i < steps; i++){ var acc = 90 * (target - cur) - 12 * vel; vel += acc * h; cur += vel * h; }
     if (Math.abs(target - cur) < .03 && Math.abs(vel) < .15){ cur = target; vel = 0; }
     var amp = .1 + .2 * load() + (data.plugged ? .05 : 0) + 1.3 * crackAmt(temp());   // da 40 °C trema molto di più, come sotto pressione
-    tre = frozen ? 0 : amp * (Math.sin(clock * 37) + .6 * Math.sin(clock * 53 + 1.3) + .4 * Math.sin(clock * 91 + .4) + crackAmt(temp()) * .5 * Math.sin(clock * 23 + 2.1)) / 2;
+    tre = (frozen || LITE) ? 0 : amp * (Math.sin(clock * 37) + .6 * Math.sin(clock * 53 + 1.3) + .4 * Math.sin(clock * 91 + .4) + crackAmt(temp()) * .5 * Math.sin(clock * 23 + 2.1)) / 2;
   }
 
   function draw(){
@@ -2271,23 +2277,27 @@ var DPM = (function(){
       ctx.drawImage(gr.lit, gr.cx - h, gr.cy - h);
     }
     gears.forEach(function(gr){ drawGear(gr, k); });
+    if (!LITE){
     // la placca fa ombra sulle ruote che le stanno dietro: ombra di contatto stretta e scura lungo il suo bordo (le ruote non sembrano più fuse con lei)
     [[.07 * W, -1], [.93 * W, 1]].forEach(function(e){
       var sg = ctx.createLinearGradient(e[0], 0, e[0] + e[1] * .05 * W, 0); sg.addColorStop(0, 'rgba(0,0,0,.7)'); sg.addColorStop(.45, 'rgba(0,0,0,.28)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = sg; ctx.fillRect(e[1] < 0 ? e[0] - .05 * W : e[0], .06 * W, .05 * W, .84 * W);
     });
     ctx.drawImage(back, 0, 0);
+    }
     // volantini sui tubi: si muovono un poco a ogni sbuffo
     for (i = 0; i < (LITE ? 0 : 2); i++){ var wh = wheelSp.width / 2; ctx.save(); ctx.translate((i ? 1 - TUBE_X : TUBE_X) * W, WHEEL_Y * W); ctx.rotate(wheelAng[i]); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = .008 * W; ctx.shadowOffsetX = .004 * W; ctx.shadowOffsetY = .007 * W; ctx.drawImage(wheelSp, -wh, -wh); ctx.restore(); }
     // quadrante
     ctx.save(); ctx.translate(OX, OY);
     ctx.drawImage(base, 0, 0);
     // finestra del meccanismo: fondo, ruote che girano, ponti e viti (tutto dentro il cerchio)
+    if (!LITE){
     ctx.save(); ctx.beginPath(); ctx.arc(m, m, MV_R * S, 0, TAU); ctx.clip();
     ctx.drawImage(mv.back, 0, 0);
     mv.gears.forEach(function(gr){ drawGear(gr, k); });
     ctx.restore();
     ctx.drawImage(mv.front, 0, 0);
+    }
     ctx.lineCap = 'round'; ctx.lineWidth = .014 * S;
     ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.beginPath(); ctx.arc(m, m, .245 * S, A0, A0 + SWEEP); ctx.stroke();
     if (cur > .3){ ctx.strokeStyle = tone; ctx.beginPath(); ctx.arc(m, m, .245 * S, A0, ang(cur)); ctx.stroke(); }
@@ -2320,8 +2330,10 @@ var DPM = (function(){
     }
     var x0 = m - w / 2, yb = m + .06 * S;
     ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = .006 * S; ctx.shadowOffsetX = .003 * S; ctx.shadowOffsetY = .004 * S;
+    if (!LITE){   // versione leggera: niente percentuale al centro del manometro
     ctx.font = '700 ' + big + 'px ' + SERIF; ctx.fillText(num, x0, yb);
     if (w2){ ctx.font = '600 ' + small + 'px ' + SERIF; ctx.fillText('%', x0 + w1 + gap, yb); }
+    }
     ctx.shadowColor = 'transparent';
     if (data.plugged){
       var bx = m, by = m - .105 * S, bs = .05 * S;
@@ -2394,6 +2406,7 @@ var DPM = (function(){
     if (ts - lastDraw < FRAME - 2){ raf = requestAnimationFrame(frame); return; }
     var dt = prev ? Math.min((ts - prev) / 1000, .1) : .016; prev = ts; lastDraw = ts;
     stepSim(dt); draw();
+    if (LITE && cur === target && vel === 0){ prev = 0; return; }   // versione leggera: a lancetta ferma il ciclo si ferma (niente consumo)
     raf = requestAnimationFrame(frame);
   }
   function go(){
@@ -2439,7 +2452,7 @@ var DPM = (function(){
       } catch (e) {}
     }, 2500);
   }
-  (window.requestAnimationFrame || setTimeout)(function(){ setTimeout(function(){ boot = true; if (on()){ draw(); go(); } }, window.__fastBoot ? 0 : 1200); });  // il manometro vivo parte a schermata già pronta (prima c'è l'istantanea)
+  (window.requestAnimationFrame || setTimeout)(function(){ setTimeout(function(){ boot = true; if (on()){ draw(); go(); } }, 0); });  // il manometro (ora leggero) parte subito dopo la prima schermata
   window.gauge = {
     // Cambio di sfondo Metallo/Legno: si ridisegnano le parti ferme con i nuovi colori.
     // La pagina dà livello (0-100 o null), testo dello stato, se c'è un caricatore, il segno «non disponibile» e (a parte) potenza in W e temperatura in °C.

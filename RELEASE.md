@@ -1,6 +1,10 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.8.3 (versionCode 79). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.8.4 (versionCode 80). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.8.4
+
+- Manometro Dieselpunk ridotto all'essenziale: quadrante, anello e lancetta. Niente ingranaggi, placca in rilievo, gemme né percentuale al centro; la lancetta non trema e il disegno si ferma quando è ferma. Parte subito dopo la prima schermata.
 
 ## Novità della 3.8.3
 
