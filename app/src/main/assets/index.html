@@ -254,7 +254,6 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
   clip-path:polygon(0 9px,3px 9px,3px 6px,6px 6px,6px 3px,9px 3px,9px 0,calc(100% - 9px) 0,calc(100% - 9px) 3px,calc(100% - 6px) 3px,calc(100% - 6px) 6px,calc(100% - 3px) 6px,calc(100% - 3px) 9px,100% 9px,100% calc(100% - 9px),calc(100% - 3px) calc(100% - 9px),calc(100% - 3px) calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) calc(100% - 3px),calc(100% - 9px) calc(100% - 3px),calc(100% - 9px) 100%,9px 100%,9px calc(100% - 3px),6px calc(100% - 3px),6px calc(100% - 6px),3px calc(100% - 6px),3px calc(100% - 9px),0 calc(100% - 9px))}
 :root[data-theme=dieselpunk] .card,:root[data-theme=dieselpunk] .tile{box-shadow:inset 0 0 22px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,236,170,.07),0 6px 14px rgba(0,0,0,.35)}
 :root[data-theme=dieselpunk] .card::after,:root[data-theme=dieselpunk] .tile::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;border:14px solid transparent;border-image:var(--dpFrame,none) 28/14px round}
-:root[data-theme=dieselpunk] section.on{filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
 :root[data-theme=dieselpunk] .rem,:root[data-theme=dieselpunk] .dlg{border-radius:10px;background:var(--dpTex,none),linear-gradient(165deg,#233230,#15201f 48%,#0e1716);box-shadow:inset 0 0 0 1px var(--edge),inset 0 0 0 4px #0e1716,inset 0 0 0 5px rgba(154,98,52,.6),0 3px 12px rgba(0,0,0,.55)}
 /* Barra in basso: placca di metallo con la stessa cornice; la voce selezionata ha una cornice sua e una luce calda */
 :root[data-theme=dieselpunk] nav{border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--dpTex,none),linear-gradient(180deg,#1d2b29,#101a19);box-shadow:none;
@@ -2502,20 +2501,6 @@ var DPM = (function(){
     g.fillStyle = fill; g.fill(); g.lineWidth = Math.max(.6, r * .14); g.strokeStyle = 'rgba(0,0,0,.6)'; g.stroke();
     g.beginPath(); g.moveTo(x, y - r); g.lineTo(x - r * .75, y); g.lineTo(x, y); g.closePath(); g.fillStyle = 'rgba(255,255,255,.25)'; g.fill();
   }
-  // grana del metallo: rumore frattale che si ripete (tessera di 256 px), con striature orizzontali spazzolate e puntini fini; chiaro e scuro con trasparenza, nessun contorno
-  function texture(){
-    var N = 256, c = layer(N), g = c.getContext('2d'), im = g.createImageData(N, N), d = im.data, x, y, i;
-    DPM.noise();
-    for (y = 0; y < N; y++) for (x = 0; x < N; x++){
-      var v = (DPM.at(x * .8, y * .8) - .5) * 2.4 + (DPM.at(x * .05 + 40, y * 1.7) - .5) * 1.6 + (DPM.hash(x, y) - .5) * .9;
-      i = (y * N + x) * 4;
-      if (v > 0){ d[i] = 255; d[i + 1] = 240; d[i + 2] = 200; d[i + 3] = Math.min(26, v * 22); } else { d[i] = 0; d[i + 1] = 0; d[i + 2] = 0; d[i + 3] = Math.min(60, -v * 38); }
-    }
-    g.putImageData(im, 0, 0);
-    var r = rng(5);
-    for (i = 0; i < 5; i++){ var px = r() * N, py = r() * N, rs = 30 + r() * 40, gr = g.createRadialGradient(px, py, 0, px, py, rs); gr.addColorStop(0, r() < .5 ? 'rgba(110,70,30,.06)' : 'rgba(72,150,130,.05)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(px - rs, py - rs, 2 * rs, 2 * rs); }
-    return c.toDataURL('image/png');
-  }
   // sfera di metallo: colore piatto e un profilo di altezze tondo; la luce fa il resto
   function bolt(g, hg, x, y, r, col){
     g.save(); g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = r * .9; g.shadowOffsetX = r * .3; g.shadowOffsetY = r * .5; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = col || '#a58a3c'; g.fill(); g.restore();
@@ -2568,11 +2553,11 @@ var DPM = (function(){
   function gemCol(){ return '#48a592'; }
   function make(){
     if (made) return; made = true;
-    css('--dpTex', cached('tex', texture)); css('--dpFrame', cached('frm', function(){ return frame(true); })); css('--dpFrameN', cached('frnm', function(){ return frame(false); }));
+    css('--dpFrame', cached('frm', function(){ return frame(true); })); css('--dpFrameN', cached('frnm', function(){ return frame(false); }));
     css('--dpOrnL', cached('olm', function(){ return ornament(false); })); css('--dpOrnR', cached('orm', function(){ return ornament(true); }));
   }
   // Pulizia una tantum delle immagini salvate dalla variante Legno (tolta): non servono più e occupano spazio.
-  try { for (var ci = localStorage.length - 1; ci >= 0; ci--){ var ck = localStorage.key(ci); if (ck && (/^dpc4:(wood|iron|irontex|frw|frnw|olw|orw)$/.test(ck) || /^dpf1:.*w$/.test(ck) || /^dpg1:ww?$/.test(ck))) localStorage.removeItem(ck); } } catch (e) {}
+  try { for (var ci = localStorage.length - 1; ci >= 0; ci--){ var ck = localStorage.key(ci); if (ck && (/^dpc4:(tex|wood|iron|irontex|frw|frnw|olw|orw)$/.test(ck) || /^dpf1:.*w$/.test(ck) || /^dpg1:ww?$/.test(ck))) localStorage.removeItem(ck); } } catch (e) {}
   var dpLate = 0;
   // Cornice dell'intero schermo: fasce d'ottone e di rame in rilievo con angoli a gradini, rombi déco e bulloni. Si dà il rilievo solo alle quattro fasce lungo i bordi, non a tutto lo schermo.
   function drawFrame(){
@@ -2629,7 +2614,7 @@ var DPM = (function(){
   // Se le texture non sono in memoria si disegnano dopo la prima schermata (la pagina compare subito con i colori di riserva); se ci sono, si usano subito.
   function apply(){
     if (on()){
-      var ready = hasCache(['tex', 'frm', 'frnm', 'olm', 'orm']);
+      var ready = hasCache(['frm', 'frnm', 'olm', 'orm']);
       if (ready || dpLate === -1){ make(); }
       else if (!dpLate){
         dpLate = 1;

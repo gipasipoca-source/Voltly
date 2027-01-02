@@ -1,6 +1,9 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.8.0 (versionCode 76). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.8.1 (versionCode 77). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.8.1
+- Dieselpunk più leggero: niente più grana metallica generata e niente ombra sotto i riquadri (restano cornici d'ottone, rivetti, manometro e cornice).
 
 ## Novità della 3.8.0
 - Nuovo tema Tramonto (Dettagli > Aspetto): sfumatura fissa dal viola all'arancio e schede di vetro scuro. Leggero: solo colori e sfumature, nessuna immagine né animazione. Nell'app è sempre scuro; il widget continua a seguire Android.
