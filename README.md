@@ -8,7 +8,7 @@ Voltly is a free and open source Android app to check your phone's battery.
 - Battery level, temperature and charging information
 - Resizable home screen widget, from 1x1 to 4x4
 - Battery usage chart for the last 6, 24 or 48 hours
-- Light, dark, AMOLED, Dynamic, Dieselpunk, Pixel and Newspaper themes (Dieselpunk is Art Deco brass, copper and deep teal, with the battery on an analog gauge; Dynamic follows your wallpaper colors, Material You, on Android 12 or later; Newspaper is ivory paper with black ink by day and black paper with cream ink by night, and follows your device theme)
+- Light, dark, AMOLED, Dynamic, Dieselpunk, Pixel, Sunset, Liquid Glass and Newspaper themes (Dieselpunk is Art Deco brass, copper and deep teal, with the battery on an analog gauge; Dynamic follows your wallpaper colors, Material You, on Android 12 or later; Newspaper is ivory paper with black ink by day and black paper with cream ink by night, and follows your device theme)
 - Battery level of connected Bluetooth devices, such as earbuds and watches
 - Optional advanced features with Shizuku, for example charge cycles on Samsung devices and per-app battery usage
 - Charge limit on Samsung phones: choose a level from 50% to 100% and charging stops there (requires Shizuku)
@@ -18,6 +18,12 @@ Voltly is a free and open source Android app to check your phone's battery.
 - Update notification: a background check about every hour (WorkManager) alerts you once for each new version, respecting "Later" for 24 hours; tap it to open the update window
 - Updates from GitHub: manual check from the Details tab or automatic (on by default, every hour, when you open the app and in the background), with download and install inside the app; the automatic check can be turned off in Details
 - A what's new window after each update, and a reminder at the top of the app if you postpone an update or the news
+
+## What's new in 4.0.0
+
+- New Liquid Glass theme: translucent glass, soft highlights and light gradients. It only uses colors and shadows, so it is as light as the Light theme
+- Dieselpunk: the full-screen frame is gone
+- Pixel: the drawn battery no longer appears small and shifts the Status page, and text no longer peeks out under the bottom bar
 
 ## What's new in 3.8.9
 

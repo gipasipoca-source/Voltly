@@ -1,6 +1,12 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.8.9 (versionCode 85). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 4.0.0 (versionCode 86). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 4.0.0
+
+- Nuovo tema Liquid Glass: vetro traslucido, riflessi morbidi e sfumature chiare. È solo colori e ombre, quindi leggero come il tema Chiaro
+- Dieselpunk: tolta la cornice a tutto schermo
+- Pixel: la batteria disegnata non compare più piccola spostando la pagina Stato, e sotto la barra in basso non spunta più il testo
 
 ## Novità della 3.8.9
 

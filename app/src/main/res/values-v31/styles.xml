@@ -10,6 +10,9 @@
     <style name="SplashSunset" parent="AppTheme">
         <item name="android:windowSplashScreenBackground">#2B1055</item>
     </style>
+    <style name="SplashGlass" parent="AppTheme">
+        <item name="android:windowSplashScreenBackground">#DCE6FF</item>
+    </style>
     <style name="SplashAmoled" parent="AppTheme">
         <item name="android:windowSplashScreenBackground">#000000</item>
     </style>
