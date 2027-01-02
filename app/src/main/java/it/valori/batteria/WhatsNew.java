@@ -32,7 +32,8 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
-            new Entry(77, "3.8.1",
+            new Entry(78, "3.8.2", new String[]{"Dieselpunk più leggero: cornici semplici, manometro meno pesante e avviato dopo la schermata."}, new String[]{"Lighter Dieselpunk: simpler frames, a lighter gauge that starts after the screen is ready."}),
+        new Entry(77, "3.8.1",
                     new String[]{
                             "Dieselpunk più leggero: tolte la grana metallica e l'ombra sotto i riquadri."},
                     new String[]{

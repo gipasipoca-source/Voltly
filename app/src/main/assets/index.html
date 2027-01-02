@@ -247,18 +247,17 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
 :root[data-theme=dieselpunk]{color-scheme:dark;--bg:#0a1413;--card:#15201f;--text:#efe4c6;--label:#dccfae;--muted:#a79e84;--line:#3a3a28;--edge:rgba(160,128,56,.75);--glass:rgba(16,26,25,.96);--sel:rgba(184,146,63,.2);--track:#08100f;--accent:#b8923f;--onacc:#0a1413;--thumb:#2a3735;--ok:#48a592;--chg:#3a917f;--okSoft:rgba(72,165,146,.18);--low:#e5896c;--cl1:#b8923f;--cl2:#48a592;--copper:#9a6234;--brassHi:#d9c58a;--serif:Georgia,'Noto Serif','Droid Serif','Times New Roman',serif}
 /* Placche di metallo (dal riferimento art déco anni '30): grana e usura generate da codice (--dpTex), cornice a gradini in 9 parti (--dpFrame, --dpFrameN) disegnata a Canvas e ritagliata con gli stessi gradini.
    Il bordo è uno pseudo-elemento fuori dal flusso: misure, margini e contenuto non cambiano. */
+:root[data-theme=dieselpunk] body::after{content:'';position:fixed;top:0;right:0;bottom:0;left:0;z-index:5;pointer-events:none;box-shadow:inset 0 0 0 3px #9a7c34,inset 0 0 0 5px #0e1716,inset 0 0 0 7px #8a5a30,inset 0 0 0 9px #0e1716,inset 0 0 0 10px rgba(184,146,63,.5)}   /* cornice a tutto schermo: solo CSS */
 :root[data-theme=dieselpunk] body::before{content:'';position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 60% at 50% 0,rgba(36,62,56,.5),transparent 65%),radial-gradient(100% 50% at 50% 100%,rgba(0,0,0,.55),transparent 70%),var(--dpTex,none)}
 :root[data-theme=dieselpunk] #hdr{background-image:radial-gradient(120% 120% at 50% 0,rgba(36,62,56,.5),transparent 70%),var(--dpTex,none)}
 :root[data-theme=dieselpunk] .card,:root[data-theme=dieselpunk] .tile{position:relative;border-radius:0;
   background:var(--dpTex,none),linear-gradient(165deg,#233230,#15201f 48%,#0e1716);box-shadow:none;
   clip-path:polygon(0 9px,3px 9px,3px 6px,6px 6px,6px 3px,9px 3px,9px 0,calc(100% - 9px) 0,calc(100% - 9px) 3px,calc(100% - 6px) 3px,calc(100% - 6px) 6px,calc(100% - 3px) 6px,calc(100% - 3px) 9px,100% 9px,100% calc(100% - 9px),calc(100% - 3px) calc(100% - 9px),calc(100% - 3px) calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) calc(100% - 3px),calc(100% - 9px) calc(100% - 3px),calc(100% - 9px) 100%,9px 100%,9px calc(100% - 3px),6px calc(100% - 3px),6px calc(100% - 6px),3px calc(100% - 6px),3px calc(100% - 9px),0 calc(100% - 9px))}
-:root[data-theme=dieselpunk] .card,:root[data-theme=dieselpunk] .tile{box-shadow:inset 0 0 22px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,236,170,.07),0 6px 14px rgba(0,0,0,.35)}
-:root[data-theme=dieselpunk] .card::after,:root[data-theme=dieselpunk] .tile::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;border:14px solid transparent;border-image:var(--dpFrame,none) 28/14px round}
+:root[data-theme=dieselpunk] .card,:root[data-theme=dieselpunk] .tile{box-shadow:inset 0 0 0 2px #9a7c34,inset 0 0 0 4px #0e1716,inset 0 0 0 5px #8a5a30,inset 0 0 22px rgba(0,0,0,.5)}   /* cornice d'ottone e rame a bordi semplici (niente immagini né rivetti) */
 :root[data-theme=dieselpunk] .rem,:root[data-theme=dieselpunk] .dlg{border-radius:10px;background:var(--dpTex,none),linear-gradient(165deg,#233230,#15201f 48%,#0e1716);box-shadow:inset 0 0 0 1px var(--edge),inset 0 0 0 4px #0e1716,inset 0 0 0 5px rgba(154,98,52,.6),0 3px 12px rgba(0,0,0,.55)}
 /* Barra in basso: placca di metallo con la stessa cornice; la voce selezionata ha una cornice sua e una luce calda */
-:root[data-theme=dieselpunk] nav{border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--dpTex,none),linear-gradient(180deg,#1d2b29,#101a19);box-shadow:none;
+:root[data-theme=dieselpunk] nav{border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--dpTex,none),linear-gradient(180deg,#1d2b29,#101a19);box-shadow:inset 0 0 0 2px #9a7c34,inset 0 0 0 4px #0e1716,inset 0 0 0 5px #8a5a30;
   clip-path:polygon(0 9px,3px 9px,3px 6px,6px 6px,6px 3px,9px 3px,9px 0,calc(100% - 9px) 0,calc(100% - 9px) 3px,calc(100% - 6px) 3px,calc(100% - 6px) 6px,calc(100% - 3px) 6px,calc(100% - 3px) 9px,100% 9px,100% calc(100% - 9px),calc(100% - 3px) calc(100% - 9px),calc(100% - 3px) calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) calc(100% - 3px),calc(100% - 9px) calc(100% - 3px),calc(100% - 9px) 100%,9px 100%,9px calc(100% - 3px),6px calc(100% - 3px),6px calc(100% - 6px),3px calc(100% - 6px),3px calc(100% - 9px),0 calc(100% - 9px))}
-:root[data-theme=dieselpunk] nav::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;border:14px solid transparent;border-image:var(--dpFrameN,none) 28/14px round}
 :root[data-theme=dieselpunk] nav button{border-radius:0;color:var(--muted)}
 :root[data-theme=dieselpunk] nav button.on{color:var(--text);background:radial-gradient(90% 70% at 50% 105%,rgba(214,150,64,.42),rgba(214,150,64,0) 70%),linear-gradient(180deg,#223230,#16211f);
   box-shadow:inset 0 0 0 1px rgba(184,146,63,.85),inset 0 0 0 3px #0c1413,inset 0 0 0 4px rgba(154,98,52,.6),0 0 14px rgba(214,150,64,.25);
@@ -1542,7 +1541,7 @@ var DPM = (function(){
   var tS = null, cracks = null, puffCount = 0;                        // temperatura "addolcita" (gradi) che guida vapore, crepe e tremolio; sprite delle crepe
   var spCur = 9, spTarget = 9, colAmt = 0, colAcc = [0, 0];     // velocità degli ingranaggi; colonna di vapore in carica (0-1, sale e scende piano) e il suo conteggio per tubo
   var reduce = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : {matches: false};
-  var MAXP = 40, MAXC = 130, ncol = 0, FRAME = 33;     // massimo di particelle degli sbuffi e, a parte, della colonna in carica
+  var MAXP = 40, MAXC = 130, ncol = 0, FRAME = 50;     // massimo di particelle degli sbuffi e, a parte, della colonna in carica
 
   function on(){ return document.documentElement.dataset.theme === 'dieselpunk'; }
   function css(n, d){ var v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v || d; }
@@ -2137,7 +2136,7 @@ var DPM = (function(){
     cracks = buildCracks(); back = buildBack(); base = buildBase(); hub = buildHub(); glass = buildGlass(); glare = buildGlare(); spec = buildSpec(); lamp = buildLamp(); fog = buildFog(); gears = buildGears(); mv = buildMove(); wheelSp = buildWheel(); if (!puff) puff = buildPuff();
   }
   function size(){
-    var w = Math.round(cv.clientWidth * Math.min(window.devicePixelRatio || 1, 2.25));
+    var w = Math.round(cv.clientWidth * Math.min(window.devicePixelRatio || 1, 1.5));
     if (!w) return false;
     if (w !== W || !base){
       W = w; H = Math.round(W * .98); D = Math.round(W * .74); OX = Math.round((W - D) / 2); OY = Math.round(.48 * W - D / 2);
@@ -2435,7 +2434,7 @@ var DPM = (function(){
       } catch (e) {}
     }, 2500);
   }
-  (window.requestAnimationFrame || setTimeout)(function(){ setTimeout(function(){ boot = true; if (on()){ draw(); go(); } }, 0); });
+  (window.requestAnimationFrame || setTimeout)(function(){ setTimeout(function(){ boot = true; if (on()){ draw(); go(); } }, window.__fastBoot ? 0 : 1200); });  // il manometro vivo parte a schermata già pronta (prima c'è l'istantanea)
   window.gauge = {
     // Cambio di sfondo Metallo/Legno: si ridisegnano le parti ferme con i nuovi colori.
     // La pagina dà livello (0-100 o null), testo dello stato, se c'è un caricatore, il segno «non disponibile» e (a parte) potenza in W e temperatura in °C.
@@ -2510,18 +2509,6 @@ var DPM = (function(){
     g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r * .75, y); g.lineTo(x, y + r); g.lineTo(x - r * .75, y); g.closePath(); g.fillStyle = col; g.fill();
     hg.beginPath(); hg.moveTo(x, y - r); hg.lineTo(x + r * .75, y); hg.lineTo(x, y + r); hg.lineTo(x - r * .75, y); hg.closePath(); hg.fillStyle = '#f2f2f2'; hg.fill();
   }
-  // cornice in 9 parti, 72x72 (2 pixel per pixel CSS): fascia d'ottone spessa e fascia di rame dentro, in rilievo (luce da in alto a sinistra), gola scura, bulloni agli angoli; angoli a gradini
-  function frame(rivets){
-    var N = 72, c = layer(N), g = c.getContext('2d'), hc = layer(N), hg = hc.getContext('2d'), st = 6;
-    var c1 = '#9a7c34', c2 = '#8a5a30';
-    function line(gc, o, w, style){ stepRect(gc, o, o, N - 2 * o, N - 2 * o, st, 3); gc.lineWidth = w; gc.strokeStyle = style; gc.stroke(); }
-    g.save(); g.shadowColor = 'rgba(0,0,0,.65)'; g.shadowBlur = 3; g.shadowOffsetX = 1; g.shadowOffsetY = 2; line(g, 2.2, 4, c1); g.restore();
-    line(g, 2.2, 4, c1); line(g, 7.2, 2.4, c2); line(g, 10.6, 1.6, '#060a0a');
-    line(hg, 2.2, 4, '#e8e8e8'); line(hg, 7.2, 2.4, '#8c8c8c'); line(hg, 10.6, 1.6, '#000');
-    if (rivets){ [[22.5, 22.5], [N - 22.5, 22.5], [22.5, N - 22.5], [N - 22.5, N - 22.5]].forEach(function(p){ bolt(g, hg, p[0], p[1], 3.4); }); }
-    DPM.materialize(c, {height: hc, bevel: 1, depth: 4.5, grain: .5, mottle: .35, spec: .45, shin: 20, gs: .7});
-    return c.toDataURL('image/png');
-  }
   // ornamento del titolo: fascia d'ottone in rilievo, rombo e due tacche; lo stesso, specchiato, a destra
   function ornament(mirror){
     var w = 200, h = 36, c = layer(w, h), g = c.getContext('2d'), hc = layer(w, h), hg = hc.getContext('2d');
@@ -2553,59 +2540,15 @@ var DPM = (function(){
   function gemCol(){ return '#48a592'; }
   function make(){
     if (made) return; made = true;
-    css('--dpFrame', cached('frm', function(){ return frame(true); })); css('--dpFrameN', cached('frnm', function(){ return frame(false); }));
     css('--dpOrnL', cached('olm', function(){ return ornament(false); })); css('--dpOrnR', cached('orm', function(){ return ornament(true); }));
   }
   // Pulizia una tantum delle immagini salvate dalla variante Legno (tolta): non servono più e occupano spazio.
-  try { for (var ci = localStorage.length - 1; ci >= 0; ci--){ var ck = localStorage.key(ci); if (ck && (/^dpc4:(tex|wood|iron|irontex|frw|frnw|olw|orw)$/.test(ck) || /^dpf1:.*w$/.test(ck) || /^dpg1:ww?$/.test(ck))) localStorage.removeItem(ck); } } catch (e) {}
+  try { for (var ci = localStorage.length - 1; ci >= 0; ci--){ var ck = localStorage.key(ci); if (ck && (/^dpc4:(tex|frm|frnm|wood|iron|irontex|frw|frnw|olw|orw)$/.test(ck) || /^dpf1:/.test(ck) || /^dpg1:ww?$/.test(ck))) localStorage.removeItem(ck); } } catch (e) {}
   var dpLate = 0;
-  // Cornice dell'intero schermo: fasce d'ottone e di rame in rilievo con angoli a gradini, rombi déco e bulloni. Si dà il rilievo solo alle quattro fasce lungo i bordi, non a tutto lo schermo.
+  // La cornice a tutto schermo ora è solo CSS (body::after): se era rimasto il vecchio canvas lo si toglie.
   function drawFrame(){
-    // la cornice dell'intero schermo esiste solo col tema Dieselpunk (con gli altri temi la pagina non ha nessun elemento in più)
-    if (!on()){ if (frameCv && frameCv.parentNode) frameCv.parentNode.removeChild(frameCv); frameCv = null; return; }
-    if (!frameCv){ frameCv = document.createElement('canvas'); frameCv.id = 'dpFrame'; frameCv.setAttribute('aria-hidden', 'true'); document.body.insertBefore(frameCv, document.body.firstChild); }
-    var dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
-    if (!w || !h){ window.dpF = true; return; }
-    frameCv.width = w; frameCv.height = h;
-    // Cornice già disegnata in un avvio precedente (stessa misura e stesso sfondo): si rimette l'immagine salvata invece di rifare tutto.
-    var fkey = 'dpf1:' + w + 'x' + h + 'm', fsaved = null;
-    try { fsaved = localStorage.getItem(fkey); } catch (e) {}
-    if (fsaved){
-      var fim = new Image(), fcv = frameCv;
-      fim.onload = function(){ if (frameCv === fcv && fcv.width === w && fcv.height === h){ var fx = fcv.getContext('2d'); fx.clearRect(0, 0, w, h); fx.drawImage(fim, 0, 0); } window.dpF = true; };
-      fim.onerror = function(){ try { localStorage.removeItem(fkey); } catch (e) {} window.dpF = true; };
-      fim.src = fsaved;
-      return;
-    }
-    var out = frameCv.getContext('2d'), k = dpr, m = 5 * k, st = 7 * k, i;
-    out.clearRect(0, 0, w, h);
-    var A = layer(w, h), g = A.getContext('2d'), Hc = layer(w, h), hg = Hc.getContext('2d');
-    function path(gc, o, n){ stepRect(gc, m + o, m + o, w - 2 * (m + o), h - 2 * (m + o), st, n); }
-    function band(o, wd, col, hv){ path(g, o, 3); g.lineWidth = wd; g.strokeStyle = col; g.stroke(); path(hg, o, 3); hg.lineWidth = wd; hg.strokeStyle = hv; hg.stroke(); }
-    var gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#b89a48'); gr.addColorStop(.5, '#9a7c34'); gr.addColorStop(1, '#7a6224');
-    g.save(); g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 3 * k; g.shadowOffsetY = 1.5 * k; path(g, 0, 3); g.lineWidth = 3.2 * k; g.strokeStyle = gr; g.stroke(); g.restore();
-    band(0, 3.2 * k, gr, '#e6e6e6'); band(3.6 * k, 1.8 * k, '#8a5a30', '#8c8c8c'); band(6.2 * k, 1 * k, '#060a0a', '#000');
-    [[m + st * 1.5, m + st * 1.5], [w - m - st * 1.5, m + st * 1.5], [m + st * 1.5, h - m - st * 1.5], [w - m - st * 1.5, h - m - st * 1.5]].forEach(function(p){ gem(g, hg, p[0], p[1], 3.6 * k, gemCol()); });
-    gem(g, hg, w / 2, m, 5 * k, '#a98a3a'); gem(g, hg, w / 2, h - m, 5 * k, '#a98a3a');
-    for (i = 0; i < 2; i++){ var x = w / 2 + (i ? 1 : -1) * 16 * k; gem(g, hg, x, m, 2.4 * k, gemCol()); gem(g, hg, x, h - m, 2.4 * k, gemCol()); }
-    for (i = 1; i < 6; i++){ var py = h * i / 6; bolt(g, hg, m, py, 1.8 * k); bolt(g, hg, w - m, py, 1.8 * k); }
-    var T = Math.round(24 * k), opt = {bevel: Math.max(1, Math.round(k)), depth: 4 * k, grain: .5, mottle: .3, spec: .4, shin: 20, gs: .7 * k};
-    [[0, 0, w, T], [0, h - T, w, T], [0, T, T, h - 2 * T], [w - T, T, T, h - 2 * T]].forEach(function(r){
-      var a = layer(r[2], r[3]), hh = layer(r[2], r[3]);
-      a.getContext('2d').drawImage(A, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]); hh.getContext('2d').drawImage(Hc, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
-      opt.height = hh; DPM.materialize(a, opt); out.drawImage(a, r[0], r[1]);
-    });
-    // velo scuro ai bordi (come una vecchia placca), sopra il metallo
-    var vg = out.createLinearGradient(0, 0, 0, h); vg.addColorStop(0, 'rgba(0,0,0,.18)'); vg.addColorStop(.12, 'rgba(0,0,0,0)'); vg.addColorStop(.88, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.25)');
-    out.save(); out.globalCompositeOperation = 'destination-over'; out.fillStyle = vg; out.fillRect(0, 0, w, h); out.restore();
-    try {                                                   // si salva per il prossimo avvio (una sola misura alla volta; se il WebView non dà WebP con trasparenza non si salva)
-      var fu = frameCv.toDataURL('image/webp', .9);
-      if (fu.indexOf('data:image/webp') === 0){
-        for (var q = localStorage.length - 1; q >= 0; q--){ var qk = localStorage.key(q); if (qk && qk.indexOf('dpf1:') === 0 && qk.slice(-1) === fkey.slice(-1)) localStorage.removeItem(qk); }
-        localStorage.setItem(fkey, fu);
-      }
-    } catch (e) {}
-    window.dpF = true;
+    if (frameCv && frameCv.parentNode) frameCv.parentNode.removeChild(frameCv);
+    frameCv = null; window.dpF = true;
   }
   // Gli ornamenti ai lati stanno bene solo col nome breve (Voltly); con titoli lunghi passerebbero sotto le lettere.
   function shortTitle(){ var t = document.getElementById('title'); if (t) t.classList.toggle('dpshort', (t.textContent || '').trim().length <= 10); }
@@ -2614,7 +2557,7 @@ var DPM = (function(){
   // Se le texture non sono in memoria si disegnano dopo la prima schermata (la pagina compare subito con i colori di riserva); se ci sono, si usano subito.
   function apply(){
     if (on()){
-      var ready = hasCache(['frm', 'frnm', 'olm', 'orm']);
+      var ready = hasCache(['olm', 'orm']);
       if (ready || dpLate === -1){ make(); }
       else if (!dpLate){
         dpLate = 1;

@@ -1,6 +1,10 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.8.1 (versionCode 77). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.8.2 (versionCode 78). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.8.2
+
+- Dieselpunk più leggero: cornici a semplici bordi CSS (niente immagini), tolto il canvas a schermo intero, manometro a risoluzione e fotogrammi ridotti e avviato dopo che la schermata è pronta.
 
 ## Novità della 3.8.1
 - Dieselpunk più leggero: niente più grana metallica generata e niente ombra sotto i riquadri (restano cornici d'ottone, rivetti, manometro e cornice).
