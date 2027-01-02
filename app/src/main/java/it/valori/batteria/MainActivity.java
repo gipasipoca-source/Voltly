@@ -316,18 +316,6 @@ public class MainActivity extends Activity implements Runnable {
                 Theme.setPixelFps(MainActivity.this, fps);
             }
 
-            /** Sfondo del Dieselpunk: legno (vero) o metallo (falso, predefinito). */
-            @JavascriptInterface
-            public boolean getDieselWood() {
-                return Theme.dieselWood(MainActivity.this);
-            }
-
-            @JavascriptInterface
-            public void setDieselWood(boolean wood) {
-                Theme.setDieselWood(MainActivity.this, wood);
-                runOnUiThread(MainActivity.this::applyChrome);
-            }
-
             /** Vero se ora Android è in modalità scura (o il tema fisso è scuro): il Giornale sceglie da qui carta bianca o nera. */
             @JavascriptInterface
             public boolean isNight() {
@@ -867,7 +855,7 @@ public class MainActivity extends Activity implements Runnable {
         // Dieselpunk: verde petrolio scuro, sempre, e icone chiare nelle barre di sistema (solo l'app: Theme.night() resta quello di Android per il widget).
         if (Theme.dieselpunk(this)) {
             night = true;
-            bg = Theme.dieselWood(this) ? Theme.DIESEL_WOOD_BG : Theme.DIESEL_BG;
+            bg = Theme.DIESEL_BG;
         }
         // Pixel: blu notte, sempre, con icone chiare nelle barre di sistema (come il Dieselpunk, solo nell'app).
         if (Theme.pixel(this)) {
@@ -890,7 +878,7 @@ public class MainActivity extends Activity implements Runnable {
         // Schermata di avvio con lo stesso colore del tema (Android 13 e successivi, vale dall'apertura successiva); con gli altri temi torna a quella di sistema.
         if (Build.VERSION.SDK_INT >= 33) {
             int splash = 0;
-            if (Theme.dieselpunk(this)) splash = Theme.dieselWood(this) ? R.style.SplashWood : R.style.SplashDiesel;
+            if (Theme.dieselpunk(this)) splash = R.style.SplashDiesel;
             else if (Theme.pixel(this)) splash = R.style.SplashPixel;
             else if ("amoled".equals(Theme.get(this))) splash = R.style.SplashAmoled;
             try { getSplashScreen().setSplashScreenTheme(splash); } catch (RuntimeException ignored) { }

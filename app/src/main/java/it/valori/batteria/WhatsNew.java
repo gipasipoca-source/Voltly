@@ -32,6 +32,11 @@ final class WhatsNew {
 
     /** Dalla più recente alla più vecchia. */
     static final Entry[] ENTRIES = {
+            new Entry(75, "3.7.0",
+                    new String[]{
+                            "Dieselpunk: tolta la variante Legno, era troppo pesante."},
+                    new String[]{
+                            "Dieselpunk: the Wood variant is removed, it was too heavy."}),
             new Entry(74, "3.6.11",
                     new String[]{
                             "Dieselpunk: all'apertura la pagina compare tutta insieme, il manometro per ultimo."},

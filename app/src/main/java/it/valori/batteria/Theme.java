@@ -16,11 +16,9 @@ final class Theme {
     static final int PAPER_LIGHT = 0xFFF4ECD8, PAPER_DARK = 0xFF0D0B08;
     /** Sfondo del Dieselpunk (verde petrolio scuro): stesso valore della pagina (--bg). */
     static final int DIESEL_BG = 0xFF0E1A1A;
-    /** Barre di sistema e sfondo del Dieselpunk con lo sfondo di legno: marrone quasi nero, senza verde. */
-    static final int DIESEL_WOOD_BG = 0xFF1B1008;
     /** Sfondo del Pixel (blu notte): stesso valore della pagina (--bg). */
     static final int PIXEL_BG = 0xFF14122B;
-    private static final String PREFS = "settings", KEY = "theme", KEY_FPS = "pixelFps", KEY_WOOD = "dieselWood";
+    private static final String PREFS = "settings", KEY = "theme", KEY_FPS = "pixelFps";
     /** Fotogrammi al secondo del labirinto del tema Pixel: 30 (predefinito) o 60. */
     static final int FPS_DEFAULT = 30, FPS_HIGH = 60;
 
@@ -83,15 +81,6 @@ final class Theme {
     static void setPixelFps(Context context, int fps) {
         if (!validFps(fps)) return;
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_FPS, fps).apply();
-    }
-
-    /** Sfondo di legno del tema Dieselpunk (falso = metallo, come prima). */
-    static boolean dieselWood(Context context) {
-        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_WOOD, false);
-    }
-
-    static void setDieselWood(Context context, boolean wood) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_WOOD, wood).apply();
     }
 
     static boolean amoled(Context context) {

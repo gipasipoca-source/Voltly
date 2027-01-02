@@ -1,6 +1,9 @@
 # Pubblicare Voltly su Google Play
 
-Versione del progetto: 3.6.11 (versionCode 74). In questo progetto non c'è nessuna chiave né password.
+Versione del progetto: 3.7.0 (versionCode 75). In questo progetto non c'è nessuna chiave né password.
+
+## Novità della 3.7.0
+- Dieselpunk: tolta la variante Legno (era troppo pesante); il tema torna solo in metallo. Sparisce l'opzione in Dettagli > Aspetto e si cancellano le immagini del legno salvate.
 
 ## Novità della 3.6.11
 - Dieselpunk: all'apertura la pagina compare tutta insieme (niente più caricamento a pezzi); il manometro si scopre per ultimo, con le texture giuste.

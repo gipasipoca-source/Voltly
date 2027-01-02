@@ -1,9 +1,6 @@
 <resources>
     <!-- Schermata di avvio (Android 12 e successivi): stesso colore dello sfondo del tema scelto, così all'apertura non compare un lampo chiaro.
          MainActivity.applyChrome sceglie quale usare con setSplashScreenTheme (Android 13 e successivi): vale dall'apertura successiva. -->
-    <style name="SplashWood" parent="AppTheme">
-        <item name="android:windowSplashScreenBackground">#1B1008</item>
-    </style>
     <style name="SplashDiesel" parent="AppTheme">
         <item name="android:windowSplashScreenBackground">#0E1A1A</item>
     </style>

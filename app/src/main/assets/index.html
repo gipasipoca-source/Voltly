@@ -242,22 +242,6 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
    Il bordo è uno pseudo-elemento fuori dal flusso: misure, margini e contenuto non cambiano. */
 :root[data-theme=dieselpunk] body::before{content:'';position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 60% at 50% 0,rgba(36,62,56,.5),transparent 65%),radial-gradient(100% 50% at 50% 100%,rgba(0,0,0,.55),transparent 70%),var(--dpTex,none)}
 :root[data-theme=dieselpunk] #hdr{background-image:radial-gradient(120% 120% at 50% 0,rgba(36,62,56,.5),transparent 70%),var(--dpTex,none)}
-/* Variante Legno (Dettagli > Aspetto): assi di rovere chiaro verniciato disegnate da codice (--dpWood) dietro la pagina e la testata, schede in ferro nero con rivetti (--dpIron); manometro, barra in basso e pulsanti restano quelli del Dieselpunk */
-/* Variante Legno (Dettagli > Aspetto): assi di noce scuro verniciato disegnate da codice (--dpWood) dietro la pagina e la testata, schede in ferro nero con rivetti (--dpIron); niente verde: le tinte "ok" e la barra in basso passano a ferro e ambra, e il manometro ricolora le sue parti verdi (vedi wc() nello script del manometro) */
-:root[data-theme=dieselpunk][data-wood]{--ok:#e0a848;--chg:#c8903a;--okSoft:rgba(224,168,72,.18);--cl2:#c8833a;--track:#0c0d0e;--muted:#d9cba7;--label:#eadfc0;--accent:#c9a04a}
-:root[data-theme=dieselpunk][data-wood] body::before{background:radial-gradient(120% 60% at 50% 0,rgba(255,220,160,.04),transparent 65%),linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.22)),radial-gradient(100% 50% at 50% 100%,rgba(20,8,0,.6),transparent 70%),radial-gradient(140% 100% at 50% 50%,transparent 55%,rgba(10,4,0,.45)),var(--dpWood,none),#2a1a0d}
-:root[data-theme=dieselpunk][data-wood] #hdr{background-image:linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.22)),linear-gradient(180deg,rgba(20,8,0,.3),rgba(20,8,0,.05)),var(--dpWood,none);background-color:#2a1a0d}
-:root[data-theme=dieselpunk][data-wood] #title,:root[data-theme=dieselpunk][data-wood] #bar{color:#f3e4bc;text-shadow:0 0 8px rgba(8,3,0,.95),0 2px 3px rgba(8,3,0,.9)}
-:root[data-theme=dieselpunk][data-wood] h2{color:#ecd9a0;text-shadow:0 0 6px rgba(8,3,0,.95),0 1px 2px rgba(8,3,0,.9)}
-:root[data-theme=dieselpunk][data-wood] .card,:root[data-theme=dieselpunk][data-wood] .tile{background-image:radial-gradient(circle 5.5px at 22px 7px,#a4a7ac 0,#63666b 22%,#26272a 55%,#08080a 82%,transparent 100%),radial-gradient(circle 5.5px at 22px 7px,#a4a7ac 0,#63666b 22%,#26272a 55%,#08080a 82%,transparent 100%),var(--dpTex,none),var(--dpIronTex,none);background-size:44px 14px,44px 14px,auto,auto;background-repeat:repeat-x,repeat-x,repeat,repeat;background-position:0 7px,left 0 bottom 7px,0 0,0 0;background-color:#26272a;box-shadow:inset 2px 2px 0 rgba(255,255,255,.16),inset -2px -2px 0 rgba(0,0,0,.75),inset 5px 5px 9px rgba(255,255,255,.07),inset -8px -8px 16px rgba(0,0,0,.55),0 8px 16px rgba(0,0,0,.55)}
-:root[data-theme=dieselpunk][data-wood] .card::after,:root[data-theme=dieselpunk][data-wood] .tile::after{border:20px solid transparent;border-image:var(--dpIron,none) 28/20px round}
-:root[data-theme=dieselpunk][data-wood] nav{background:var(--dpTex,none),var(--dpIronTex,none),#26272a}
-:root[data-theme=dieselpunk][data-wood] nav button.on{background:radial-gradient(90% 70% at 50% 105%,rgba(214,150,64,.42),rgba(214,150,64,0) 70%),linear-gradient(180deg,#3a3835,#1f1e1d);box-shadow:inset 0 0 0 1px rgba(184,146,63,.85),inset 0 0 0 3px #0c0c0c,inset 0 0 0 4px rgba(154,98,52,.6),0 0 14px rgba(214,150,64,.25)}
-:root[data-theme=dieselpunk][data-wood] .rem,:root[data-theme=dieselpunk][data-wood] .dlg{background:var(--dpTex,none),var(--dpIronTex,none),#26272a}
-:root[data-theme=dieselpunk][data-wood] #slider,:root[data-theme=dieselpunk][data-wood] .sl{background:linear-gradient(to right,#9a6234 calc(20px + (100% - 40px) * var(--f,.6)),#0c0d0e 0)}
-:root[data-theme=dieselpunk][data-wood] .seg{background:#0c0d0e}
-#woodBox{display:none}
-:root[data-theme=dieselpunk] #woodBox{display:block}   /* la scelta dello sfondo si vede solo col tema Dieselpunk */
 :root[data-theme=dieselpunk] .card,:root[data-theme=dieselpunk] .tile{position:relative;border-radius:0;
   background:var(--dpTex,none),linear-gradient(165deg,#233230,#15201f 48%,#0e1716);box-shadow:none;
   clip-path:polygon(0 9px,3px 9px,3px 6px,6px 6px,6px 3px,9px 3px,9px 0,calc(100% - 9px) 0,calc(100% - 9px) 3px,calc(100% - 6px) 3px,calc(100% - 6px) 6px,calc(100% - 3px) 6px,calc(100% - 3px) 9px,100% 9px,100% calc(100% - 9px),calc(100% - 3px) calc(100% - 9px),calc(100% - 3px) calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) calc(100% - 3px),calc(100% - 9px) calc(100% - 3px),calc(100% - 9px) 100%,9px 100%,9px calc(100% - 3px),6px calc(100% - 3px),6px calc(100% - 6px),3px calc(100% - 6px),3px calc(100% - 9px),0 calc(100% - 9px))}
@@ -470,11 +454,6 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
     </div>
     <p id="dynNote" hidden data-i18n="requires_android_12_or_higher">Richiede Android 12 o superiore</p>
     <p data-i18n="auto_follows_the_android_theme_amoled">Automatico segue il tema di Android. Amoled usa il nero puro, che sugli schermi OLED spegne i pixel e risparmia batteria. La scelta vale anche per il widget.</p>
-    <div id="woodBox">
-      <div class="row" style="padding:0;border:0;margin-top:18px"><span data-i18n="dp_background">Sfondo del Dieselpunk</span></div>
-      <div class="seg full" id="woodSeg" style="margin-top:10px"><button data-w="0" data-i18n="dp_metal">Metallo</button><button data-w="1" data-i18n="dp_wood">Legno</button></div>
-      <p data-i18n="dp_wood_note">Con il legno cambiano lo sfondo e la testata, e le schede diventano in ferro nero con rivetti. Vale solo per il tema Dieselpunk.</p>
-    </div>
     <div id="fpsBox">
       <div class="row" style="padding:0;border:0;margin-top:18px"><span data-i18n="pixel_motion">Animazione del labirinto</span></div>
       <div class="seg full" id="fpsSeg" style="margin-top:10px"><button data-f="30">30 fps</button><button data-f="60">60 fps</button></div>
@@ -1542,41 +1521,6 @@ var DPM = (function(){
   var cv = document.getElementById('gauge');
   if (!cv || !cv.getContext) return;
   var ctx = cv.getContext('2d');
-  // Variante Legno: le parti verde acqua del manometro (placca, gemme, spie) diventano ferro scuro e ambra. Le tinte verdi e turchesi passano da qui, tutto il resto (ottone, rame, grigi) resta com'è.
-  function woodOn(){ var r = document.documentElement; return r.dataset.theme === 'dieselpunk' && r.hasAttribute('data-wood'); }
-  var wcCache = {};
-  function wc(v){
-    if (typeof v !== 'string' || !woodOn()) return v;
-    if (wcCache[v] !== undefined) return wcCache[v];
-    var r, g, b, a = 1, m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(v), out = v;
-    if (m){ var h = m[1]; if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2]; r = parseInt(h.substr(0, 2), 16); g = parseInt(h.substr(2, 2), 16); b = parseInt(h.substr(4, 2), 16); }
-    else { m = /^rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,\/]+([\d.]+))?\s*\)$/i.exec(v); if (m){ r = +m[1]; g = +m[2]; b = +m[3]; if (m[4] !== undefined) a = +m[4]; } }
-    if (r !== undefined){
-      var mx = Math.max(r, g, b) / 255, mn = Math.min(r, g, b) / 255, l = (mx + mn) / 2, d = mx - mn, s = d ? d / (1 - Math.abs(2 * l - 1)) : 0, hu = 0;
-      if (d){ var R = r / 255, G = g / 255, B = b / 255; hu = mx === R ? ((G - B) / d) % 6 : mx === G ? (B - R) / d + 2 : (R - G) / d + 4; hu = (hu * 60 + 360) % 360; }
-      if (s > .08 && hu >= 120 && hu <= 205){
-        hu = 30 + (hu - 165) * .12; s = Math.min(1, s * .6 + .04); l = l * .97;
-        var c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((hu / 60) % 2 - 1)), mm = l - c / 2, q = hu < 60 ? [c, x, 0] : [x, c, 0];
-        out = 'rgba(' + Math.round((q[0] + mm) * 255) + ',' + Math.round((q[1] + mm) * 255) + ',' + Math.round((q[2] + mm) * 255) + ',' + a + ')';
-      }
-    }
-    wcCache[v] = out; return out;
-  }
-  function wrapCtx(x){
-    if (!x || x.__wc) return x;
-    x.__wc = 1;
-    var proto = Object.getPrototypeOf(x);
-    ['fillStyle', 'strokeStyle', 'shadowColor'].forEach(function(k){
-      var d = Object.getOwnPropertyDescriptor(proto, k);
-      if (d && d.set) Object.defineProperty(x, k, {configurable: true, get: function(){ return d.get.call(x); }, set: function(v){ d.set.call(x, wc(v)); }});
-    });
-    ['createLinearGradient', 'createRadialGradient', 'createConicGradient'].forEach(function(n){
-      var o = x[n]; if (!o) return;
-      x[n] = function(){ var gr = o.apply(x, arguments), a = gr.addColorStop; gr.addColorStop = function(p, c){ return a.call(gr, p, wc(c)); }; return gr; };
-    });
-    return x;
-  }
-  wrapCtx(ctx);
   var SERIF = "Georgia,'Noto Serif','Droid Serif','Times New Roman',serif";
   var TAU = 2 * Math.PI;
   var A0 = 0.75 * Math.PI, SWEEP = 1.5 * Math.PI;      // 0% in basso a sinistra, 100% in basso a destra: 270 gradi
@@ -1596,7 +1540,7 @@ var DPM = (function(){
 
   function on(){ return document.documentElement.dataset.theme === 'dieselpunk'; }
   function css(n, d){ var v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v || d; }
-  function layer(w, h){ var c = document.createElement('canvas'); c.width = w; c.height = h || w; var gc = c.getContext; c.getContext = function(){ return wrapCtx(gc.apply(c, arguments)); }; return c; }
+  function layer(w, h){ var c = document.createElement('canvas'); c.width = w; c.height = h || w; return c; }
   function ang(v){ return A0 + SWEEP * Math.max(0, Math.min(100, v)) / 100; }
   function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
   function rng(seed){ var s = seed >>> 0; return function(){ s = (s + 0x6D2B79F5) >>> 0; var t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -2455,7 +2399,7 @@ var DPM = (function(){
   // ---- Istantanea della parte ferma (piastra, cornice, quadrante): salvata una volta e mostrata subito al prossimo avvio, finché il manometro vero non è pronto.
   //      Chiave per larghezza in pixel e sfondo; se il WebView non sa fare WebP con trasparenza, non si salva niente.
   var root = document.documentElement;
-  function snapKey(){ return 'dpg1:' + (root.hasAttribute('data-wood') ? 'w' : 'm'); }   // una per sfondo; la pagina la scala (proporzioni fisse)
+  function snapKey(){ return 'dpg1:m'; }   // la pagina la scala (proporzioni fisse)
   function snapShow(){
     try {
       if (cv.classList.contains('rdy')) return true;
@@ -2488,7 +2432,6 @@ var DPM = (function(){
   (window.requestAnimationFrame || setTimeout)(function(){ setTimeout(function(){ boot = true; if (on()){ draw(); go(); } }, 0); });
   window.gauge = {
     // Cambio di sfondo Metallo/Legno: si ridisegnano le parti ferme con i nuovi colori.
-    recolor: function(){ W = 0; base = null; if (boot && cv.clientWidth && size()){ draw(); if (on()) go(); snapLater(); } },
     // La pagina dà livello (0-100 o null), testo dello stato, se c'è un caricatore, il segno «non disponibile» e (a parte) potenza in W e temperatura in °C.
     set: function(level, text, plugged, nd, extra){
       var was = data.plugged;
@@ -2576,14 +2519,14 @@ var DPM = (function(){
     hg.beginPath(); hg.moveTo(x, y - r); hg.lineTo(x + r * .75, y); hg.lineTo(x, y + r); hg.lineTo(x - r * .75, y); hg.closePath(); hg.fillStyle = '#f2f2f2'; hg.fill();
   }
   // cornice in 9 parti, 72x72 (2 pixel per pixel CSS): fascia d'ottone spessa e fascia di rame dentro, in rilievo (luce da in alto a sinistra), gola scura, bulloni agli angoli; angoli a gradini
-  function frame(rivets, iron){
+  function frame(rivets){
     var N = 72, c = layer(N), g = c.getContext('2d'), hc = layer(N), hg = hc.getContext('2d'), st = 6;
-    var c1 = iron ? '#565a60' : '#9a7c34', c2 = iron ? '#2f3336' : '#8a5a30';
+    var c1 = '#9a7c34', c2 = '#8a5a30';
     function line(gc, o, w, style){ stepRect(gc, o, o, N - 2 * o, N - 2 * o, st, 3); gc.lineWidth = w; gc.strokeStyle = style; gc.stroke(); }
     g.save(); g.shadowColor = 'rgba(0,0,0,.65)'; g.shadowBlur = 3; g.shadowOffsetX = 1; g.shadowOffsetY = 2; line(g, 2.2, 4, c1); g.restore();
     line(g, 2.2, 4, c1); line(g, 7.2, 2.4, c2); line(g, 10.6, 1.6, '#060a0a');
     line(hg, 2.2, 4, '#e8e8e8'); line(hg, 7.2, 2.4, '#8c8c8c'); line(hg, 10.6, 1.6, '#000');
-    if (rivets){ [[22.5, 22.5], [N - 22.5, 22.5], [22.5, N - 22.5], [N - 22.5, N - 22.5]].forEach(function(p){ iron ? bolt(g, hg, p[0] + (p[0] < N / 2 ? 1.5 : -1.5), p[1] + (p[1] < N / 2 ? 1.5 : -1.5), 7.2, '#26272a') : bolt(g, hg, p[0], p[1], 3.4); }); }
+    if (rivets){ [[22.5, 22.5], [N - 22.5, 22.5], [22.5, N - 22.5], [N - 22.5, N - 22.5]].forEach(function(p){ bolt(g, hg, p[0], p[1], 3.4); }); }
     DPM.materialize(c, {height: hc, bevel: 1, depth: 4.5, grain: .5, mottle: .35, spec: .45, shin: 20, gs: .7});
     return c.toDataURL('image/png');
   }
@@ -2600,98 +2543,6 @@ var DPM = (function(){
     var m2 = layer(w, h), mg = m2.getContext('2d'); mg.translate(w, 0); mg.scale(-1, 1); mg.drawImage(c, 0, 0);
     return m2.toDataURL('image/png');
   }
-  // legno: assi verticali di rovere chiaro (tessera di 256 px, quattro assi da 64), venatura lunga, anelli, pori e giunto scuro tra le assi; la metà inferiore è lo specchio della superiore, così la tessera si ripete senza giunzioni in verticale
-  function wood(){
-    var N = 384, P = 64, HH = N / 2, c = layer(N), g = c.getContext('2d'), im = g.createImageData(N, N), d = im.data, x, y, i;
-    var tone = [1, .8, 1.1, .9, .75, 1.05];
-    function ss(a, b, v){ var u = Math.max(0, Math.min(1, (v - a) / (b - a))); return u * u * (3 - 2 * u); }
-    DPM.noise();
-    var sd = 1234567, rn = function(){ sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; }, k, rg, knots = [];
-    for (k = 0; k < 4; k++) knots.push([20 + rn() * (N - 40), 24 + rn() * (HH - 48), 5 + rn() * 7]);
-    for (y = 0; y < N; y++){
-      var yy = y < N / 2 ? y : N - 1 - y;
-      for (x = 0; x < N; x++){
-        var pl = Math.floor(x / P), px = x - pl * P;
-        // venatura ondulata: le linee seguono una deformazione lenta; zone chiare color ambra tra zone quasi nere, come legno bruciato e spazzolato
-        var cxp = P / 2 + 15 * Math.sin(yy * .017 + pl * 2.3) + (pl % 2 ? 6 : -6);
-        var t = Math.abs(px - cxp) * .24 + yy * .02 + pl * 1.3 + (DPM.at(x * .02 + pl * 11, yy * .012 + 5) - .5) * 5 + (DPM.at(x * .12, yy * .05 + 9) - .5) * .9;
-        var kk;
-        for (kk = 0; kk < knots.length; kk++){   // gli anelli si piegano attorno ai nodi e li circondano
-          var ddx = x - knots[kk][0], ddy = (yy - knots[kk][1]) * .55, r2 = knots[kk][2] * knots[kk][2], d2 = ddx * ddx + ddy * ddy;
-          t += 4.5 * Math.exp(-d2 / (r2 * 9)) + 26 * r2 / (d2 + r2 * 14);
-        }
-        var fr = t - Math.floor(t);
-        var late = ss(.5, .92, fr) * (1 - ss(.92, 1, fr));            // legno tardivo: anello scuro e netto
-        var broad = ss(.3, .75, DPM.at(x * .02 + pl * 9 + 3, yy * .008 + 40));
-        var fib = DPM.at(x * 2.4 + 11, yy * .035 + pl * 7) - .5;        // fibre lunghe
-        var a = (.62 - .5 * late) * (.55 + .7 * broad) + fib * .3 + (DPM.at(x * 3.3, yy * .25 + 60) - .5) * .08;
-        var pore = DPM.hash(x, yy) > .965 && DPM.at(x * .5, yy * .5) > .45 ? .45 : 1;
-        var seam = px < 2 ? .08 : px < 4 ? .35 : px > P - 3 ? .5 : 1;
-        var v = Math.max(0, a) * tone[pl] * pore * seam;
-        i = (y * N + x) * 4;
-        d[i] = Math.min(255, 17 + 88 * v); d[i + 1] = Math.min(255, 10 + 52 * v); d[i + 2] = Math.min(255, 5 + 24 * v); d[i + 3] = 255;
-      }
-    }
-    g.putImageData(im, 0, 0);
-    // nodi, crepe, graffi e buchi di chiodi: tutto nella metà alta e poi specchiato, così la tessera si ripete senza giunzioni in verticale
-    var half = layer(N), hg2 = half.getContext('2d');
-    for (k = 0; k < knots.length; k++){
-      var kx = knots[k][0], ky = knots[k][1], kr = knots[k][2];
-      hg2.beginPath(); hg2.ellipse(kx, ky, kr * 1.5, kr * 2.7, 0, 0, TAU); hg2.fillStyle = 'rgba(8,3,0,.38)'; hg2.fill();
-      for (rg = 3; rg >= 1; rg--){
-        hg2.beginPath(); hg2.ellipse(kx, ky, kr * rg * .32, kr * rg * .6, 0, 0, TAU);
-        hg2.strokeStyle = rg % 2 ? 'rgba(10,4,0,.6)' : 'rgba(190,125,60,.38)'; hg2.lineWidth = 1 + rn() * .8; hg2.stroke();
-      }
-      hg2.beginPath(); hg2.ellipse(kx, ky, kr * .3, kr * .55, 0, 0, TAU); hg2.fillStyle = 'rgba(6,2,0,.92)'; hg2.fill();
-    }
-    for (k = 0; k < 380; k++){   // graffi e fibre sollevate
-      var sx = rn() * N, sy = rn() * (HH - 8), ln = 8 + rn() * (rn() < .15 ? 70 : 26), an = Math.PI / 2 + (rn() - .5) * (rn() < .2 ? 1.4 : .16);
-      hg2.beginPath(); hg2.moveTo(sx, sy); hg2.lineTo(sx + Math.cos(an) * ln, Math.min(HH - 1, sy + Math.sin(an) * ln));
-      hg2.strokeStyle = rn() < .55 ? 'rgba(6,2,0,' + (.3 + rn() * .4) + ')' : 'rgba(205,140,70,' + (.14 + rn() * .22) + ')';
-      hg2.lineWidth = .5 + rn() * .9; hg2.stroke();
-    }
-    for (k = 0; k < 12; k++){   // crepe lungo la venatura, con qualche scarto
-      var fx = 6 + rn() * (N - 12), fy = rn() * 60, fl = 30 + rn() * 80, cxx = fx;
-      hg2.beginPath(); hg2.moveTo(fx, fy);
-      for (var fyy = fy; fyy < Math.min(HH - 1, fy + fl); fyy += 3 + rn() * 5){ cxx += (rn() - .5) * 2.4; hg2.lineTo(cxx, fyy); }
-      hg2.strokeStyle = 'rgba(4,1,0,.85)'; hg2.lineWidth = .8 + rn() * .9; hg2.stroke();
-      hg2.strokeStyle = 'rgba(200,135,65,.22)'; hg2.lineWidth = .6; hg2.translate(1.3, 0); hg2.stroke(); hg2.translate(-1.3, 0);
-    }
-    for (k = 0; k < 10; k++){   // buchi di chiodi
-      var nx = 8 + rn() * (N - 16), ny = 8 + rn() * (HH - 16);
-      hg2.beginPath(); hg2.arc(nx, ny, 1.2 + rn() * 1.2, 0, TAU); hg2.fillStyle = 'rgba(4,1,0,.9)'; hg2.fill();
-      hg2.beginPath(); hg2.arc(nx, ny, 3 + rn() * 3, 0, TAU); hg2.fillStyle = 'rgba(8,3,0,.28)'; hg2.fill();
-    }
-    g.drawImage(half, 0, 0, N, HH, 0, 0, N, HH);
-    g.save(); g.translate(0, N); g.scale(1, -1); g.drawImage(half, 0, 0, N, HH, 0, 0, N, HH); g.restore();
-    return c.toDataURL('image/jpeg', .8);
-  }
-  // ferro battuto (tessera di 256 px): grigio scuro antracite con chiazze più chiare di usura, piccoli crateri e graffi, opaco; i picchi chiari restano scuri abbastanza per il testo color crema
-  function ironTex(){
-    var N = 256, c = layer(N), g = c.getContext('2d'), im = g.createImageData(N, N), d = im.data, x, y, i;
-    var hc = layer(N), hg = hc.getContext('2d'), hm = hg.createImageData(N, N), hd = hm.data;   // altezze: martellatura, crateri e graffi in rilievo, la luce fa il resto
-    DPM.noise();
-    for (y = 0; y < N; y++) for (x = 0; x < N; x++){
-      var big = DPM.at(x * .02 + 7, y * .02 + 3), mid = DPM.at(x * .09 + 30, y * .09 + 50), fine = DPM.hash(x, y);
-      var patch = Math.max(0, big - .5) * 2.2 + Math.max(0, mid - .62) * 1.6;
-      var v = 22 + patch * 20 + (fine - .5) * 12 + (DPM.at(x * 1.3, y * 1.3) - .5) * 14;
-      if (fine > .985) v += 14; else if (fine < .012) v -= 20;
-      i = (y * N + x) * 4;
-      var hv = 118 + (big - .5) * 90 + (mid - .5) * 110 + (DPM.at(x * .33 + 5, y * .33 + 5) - .5) * 70 + (fine < .012 ? -70 : fine > .985 ? 40 : 0);
-      hd[i] = hd[i + 1] = hd[i + 2] = Math.max(0, Math.min(255, hv)); hd[i + 3] = 255;
-      d[i] = Math.max(0, Math.min(255, v + 1)); d[i + 1] = Math.max(0, Math.min(255, v)); d[i + 2] = Math.max(0, Math.min(255, v + 3)); d[i + 3] = 255;
-    }
-    g.putImageData(im, 0, 0); hg.putImageData(hm, 0, 0);
-    var r = rng(9), k;
-    for (k = 0; k < 70; k++){
-      var sx = r() * N, sy = r() * N, ln = 6 + r() * 30, an = r() * Math.PI, ex = sx + Math.cos(an) * ln, ey = sy + Math.sin(an) * ln, lw = .5 + r() * .7;
-      g.beginPath(); g.moveTo(sx, sy); g.lineTo(ex, ey); g.strokeStyle = r() < .5 ? 'rgba(10,10,12,.5)' : 'rgba(150,148,142,.2)'; g.lineWidth = lw; g.stroke();
-      hg.beginPath(); hg.moveTo(sx, sy); hg.lineTo(ex, ey); hg.strokeStyle = 'rgba(0,0,0,.8)'; hg.lineWidth = lw + .4; hg.stroke();
-    }
-    DPM.materialize(c, {height: hc, bevel: 1, depth: 5, grain: 1, mottle: .25, spec: .2, shin: 24, gs: 1});
-    g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 0, N, N);
-    return c.toDataURL('image/jpeg', .82);
-  }
   function css(name, url){ root.style.setProperty(name, 'url("' + url + '")'); }
   // Le texture sono sempre le stesse (semi fissi): si conservano nella memoria della pagina, così dalla seconda apertura non si rigenerano (erano circa 2-3 secondi di schermo vuoto all'avvio). Se il cambio di codice le cambia, si aumenta DPC.
   var DPC = 'dpc4:';
@@ -2706,18 +2557,15 @@ var DPM = (function(){
   function hasCache(keys){
     try { for (var i = 0; i < keys.length; i++) if (!localStorage.getItem(DPC + keys[i])) return false; return true; } catch (e) { return false; }
   }
-  var woodMade = false;
-  function makeWood(){ if (woodMade) return; woodMade = true; css('--dpWood', cached('wood', wood)); css('--dpIron', cached('iron', function(){ return frame(true, true); })); css('--dpIronTex', cached('irontex', ironTex)); }
-  // le gemme sono turchesi; con lo sfondo di legno diventano ambra (niente verde)
-  function gemCol(){ return root.hasAttribute('data-wood') ? '#d8923a' : '#48a592'; }
-  var gemWood = false;
+  // le gemme sono turchesi
+  function gemCol(){ return '#48a592'; }
   function make(){
-    var w = root.hasAttribute('data-wood');
-    if (made && w === gemWood) return; made = true; gemWood = w;
-    var q = w ? 'w' : 'm';
-    css('--dpTex', cached('tex', texture)); css('--dpFrame', cached('fr' + q, function(){ return frame(true); })); css('--dpFrameN', cached('frn' + q, function(){ return frame(false); }));
-    css('--dpOrnL', cached('ol' + q, function(){ return ornament(false); })); css('--dpOrnR', cached('or' + q, function(){ return ornament(true); }));
+    if (made) return; made = true;
+    css('--dpTex', cached('tex', texture)); css('--dpFrame', cached('frm', function(){ return frame(true); })); css('--dpFrameN', cached('frnm', function(){ return frame(false); }));
+    css('--dpOrnL', cached('olm', function(){ return ornament(false); })); css('--dpOrnR', cached('orm', function(){ return ornament(true); }));
   }
+  // Pulizia una tantum delle immagini salvate dalla variante Legno (tolta): non servono più e occupano spazio.
+  try { for (var ci = localStorage.length - 1; ci >= 0; ci--){ var ck = localStorage.key(ci); if (ck && (/^dpc4:(wood|iron|irontex|frw|frnw|olw|orw)$/.test(ck) || /^dpf1:.*w$/.test(ck) || /^dpg1:ww?$/.test(ck))) localStorage.removeItem(ck); } } catch (e) {}
   var dpLate = 0;
   // Cornice dell'intero schermo: fasce d'ottone e di rame in rilievo con angoli a gradini, rombi déco e bulloni. Si dà il rilievo solo alle quattro fasce lungo i bordi, non a tutto lo schermo.
   function drawFrame(){
@@ -2728,7 +2576,7 @@ var DPM = (function(){
     if (!w || !h){ window.dpF = true; return; }
     frameCv.width = w; frameCv.height = h;
     // Cornice già disegnata in un avvio precedente (stessa misura e stesso sfondo): si rimette l'immagine salvata invece di rifare tutto.
-    var fkey = 'dpf1:' + w + 'x' + h + (root.hasAttribute('data-wood') ? 'w' : 'm'), fsaved = null;
+    var fkey = 'dpf1:' + w + 'x' + h + 'm', fsaved = null;
     try { fsaved = localStorage.getItem(fkey); } catch (e) {}
     if (fsaved){
       var fim = new Image(), fcv = frameCv;
@@ -2774,9 +2622,8 @@ var DPM = (function(){
   // Se le texture non sono in memoria si disegnano dopo la prima schermata (la pagina compare subito con i colori di riserva); se ci sono, si usano subito.
   function apply(){
     if (on()){
-      var w = root.hasAttribute('data-wood'), q = w ? 'w' : 'm';
-      var ready = hasCache(['tex', 'fr' + q, 'frn' + q, 'ol' + q, 'or' + q].concat(w ? ['wood', 'iron', 'irontex'] : []));
-      if (ready || dpLate === -1){ make(); if (w) makeWood(); }
+      var ready = hasCache(['tex', 'frm', 'frnm', 'olm', 'orm']);
+      if (ready || dpLate === -1){ make(); }
       else if (!dpLate){
         dpLate = 1;
         (window.requestAnimationFrame || setTimeout)(function(){ setTimeout(function(){ dpLate = -1; try { apply(); } finally { dpLate = 0; } }, 0); });
@@ -2793,7 +2640,7 @@ var DPM = (function(){
     setTimeout(dpUp, 1200);
     (function chk(){ if (!root.classList.contains('dpwait')) return; if (window.dpF || Date.now() - dpT0 > 900) dpUp(); else (window.requestAnimationFrame || setTimeout)(chk); })();
   }
-  new MutationObserver(apply).observe(root, {attributes: true, attributeFilter: ['data-theme', 'data-wood']});
+  new MutationObserver(apply).observe(root, {attributes: true, attributeFilter: ['data-theme']});
   window.addEventListener('resize', function(){ if (on()) drawFrame(); });
   apply();
 })();
@@ -3226,26 +3073,6 @@ try {
   document.addEventListener('visibilitychange', function(){ maybeNews(); maybeNotice(); maybeTap(); });
   var first = read();
   if (first) window.updateChanged(first, true);
-})();
-
-// ---- Dieselpunk: sfondo Metallo o Legno (Dettagli > Aspetto); Java ricorda la scelta
-(function(){
-  var seg = el('woodSeg'), wood = false;
-  try { wood = !!(window.app && window.app.getDieselWood && window.app.getDieselWood()); } catch (x) {}
-  function show(){
-    [].forEach.call(seg.querySelectorAll('button'), function(b){ b.classList.toggle('on', (b.dataset.w === '1') === wood); });
-    document.documentElement.toggleAttribute('data-wood', wood);
-    if (window.dpRefresh) window.dpRefresh();
-    if (window.gauge && window.gauge.recolor) window.gauge.recolor();
-  }
-  [].forEach.call(seg.querySelectorAll('button'), function(b){
-    b.onclick = function(){
-      wood = b.dataset.w === '1';
-      try { if (window.app && window.app.setDieselWood) window.app.setDieselWood(wood); } catch (x) {}
-      show();
-    };
-  });
-  show();
 })();
 
 // ---- Lingua: Automatico (segue il telefono), Italiano, English, Deutsch, Español o Français; cambiandola la pagina si ricarica su Dettagli
